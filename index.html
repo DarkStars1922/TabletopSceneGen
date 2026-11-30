@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabletopSceneGen — Real-World Photos to Simulation-Ready 3D Digital Twins</title>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --card: #141a24;
+      --border: #263042;
+      --text: #e8eef7;
+      --muted: #93a4bd;
+      --accent: #4c8bf5;
+      --ok: #2ebd85;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 36px 20px 72px; }
+    header { text-align: center; padding: 28px 0 34px; }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #93c5fd, #5eead4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      font-size: 16.5px;
+      color: var(--muted);
+      max-width: 820px;
+      margin: 0 auto 24px;
+    }
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.green { background: #1c7c57; border-color: #2ebd85; color: #fff; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 26px 0 36px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      text-align: center;
+    }
+    .stat-val { font-size: 28px; font-weight: 800; color: var(--ok); }
+    .stat-label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    section { margin-top: 42px; }
+    h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    p.desc { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
+    .demo-frame-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f131a;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+    iframe.demo-frame { width: 100%; height: 640px; border: none; display: block; }
+    .fig-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .fig-card img {
+      width: 100%;
+      border-radius: 8px;
+      display: block;
+      background: #fff;
+    }
+    .fig-cap { font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: center; }
+    th { background: #1a2230; color: #cbd5e1; font-weight: 600; }
+    td:first-child, th:first-child { text-align: left; }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: #82b1ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TabletopSceneGen</h1>
+      <p class="subtitle">
+        从真实桌面照片到可仿真实例级 3D 场景：基于开源 <strong>Hunyuan3D-2</strong>、<strong>VLM 物理先验</strong>、
+        <strong>DRO 旋转对齐</strong>、<strong>无碰撞布局求解</strong>、<strong>URDF / MuJoCo 导出</strong>与 <strong>Meta ShapeR</strong> 多视角对照
+      </p>
+      <div class="btn-row">
+        <a class="btn primary" href="demo_standalone.html" target="_blank">打开交互式 3D 查看器</a>
+        <a class="btn green" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank">GitHub Repository</a>
+        <a class="btn" href="colab/01_TabletopGen_OpenSource_Colab.ipynb" target="_blank">TabletopGen Notebook</a>
+        <a class="btn" href="colab/02_ShapeR_MultiView_Colab.ipynb" target="_blank">ShapeR Notebook</a>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-val">100.0%</div>
+        <div class="stat-label">精修后解析静态稳定率（4 场景均值）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">0.32 mm</div>
+        <div class="stat-label">平均最大穿透深度（原始 241.5 mm）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">5.37 mm</div>
+        <div class="stat-label">RANSAC 桌面平面拟合平均 RMSE</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">~3k faces</div>
+        <div class="stat-label">QEM 简化后单物体仿真网格面数</div>
+      </div>
+    </div>
+
+    <section id="live-3d">
+      <h2>1. 交互式 3D 场景预览（Hunyuan3D-2 + VLM 先验）</h2>
+      <p class="desc">
+        在下方 WebGL 视口中可旋转缩放、切换 4 组真实桌面重建结果，点击任意实例查看 6DoF 位姿、尺寸、质量与支撑关系，或开启 AABB 包围盒检查碰撞状态。
+      </p>
+      <div class="demo-frame-wrap">
+        <iframe class="demo-frame" src="demo_standalone.html" title="TabletopSceneGen Live 3D Viewer"></iframe>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <h2>2. 四组真实桌面场景重建结果</h2>
+      <p class="desc">
+        基于 Grounding DINO + SAM-Huge + Depth Anything V2 Large + Hunyuan3D-2 生成单物体 3D 网格，结合 VLM 物理先验、DRO 与无碰撞布局求解，并导出 GLB / URDF / MuJoCo MJCF 文件。
+      </p>
+      <div class="fig-card">
+        <img src="outputs/final_hero_showcase.png" alt="All 4 Real-World Tabletop Scenes Showcase" />
+        <div class="fig-cap">图 1：4 组真实桌面场景的「输入照片 | 3D 重建结果 | 俯视布局」对比。</div>
+      </div>
+    </section>
+
+    <section id="ablation">
+      <h2>3. 消融实验与典型异常修复</h2>
+      <p class="desc">
+        评估 VLM 物理先验与无碰撞布局优化对背景离群误检（如背景冰箱）及透明材质单目深度尺度失真（如半透明深色水壶）的改善效果。
+      </p>
+      <div class="fig-card">
+        <img src="outputs/vlm_failure_case_rescue.png" alt="Before vs After VLM Failure Case Rescue" />
+        <div class="fig-cap">图 2：异常案例修复前后对比（real_image_3 剔除背景误检与重复部件；real_image_4 校正透明水壶深度尺度并去除重叠香蕉检测）。</div>
+      </div>
+      <div class="two-col">
+        <div class="fig-card">
+          <img src="outputs/colab_vlm_ablation.png" alt="Neural Colab Raw vs +VLM Ablation" />
+          <div class="fig-cap">图 3：神经 3D 重建消融：无 VLM 原始输出 vs 引入 VLM 物理先验与无碰撞布局。</div>
+        </div>
+        <div class="fig-card">
+          <img src="outputs/ablation_summary.png" alt="3-Stage Geometric Ablation" />
+          <div class="fig-cap">图 4：本地基准三阶段几何消融（Raw Init → +DRO → +TSA：轮廓 IoU 53.2% → 83.0%，最大穿透 61.8 mm → 0.00 mm）。</div>
+        </div>
+      </div>
+      <div class="fig-card">
+        <img src="outputs/local_baseline/real_image_2/dro_convergence.png" alt="DRO Convergence Diagnostics" />
+        <div class="fig-cap">图 5：DRO 旋转优化器 360° 全局能量分布与连续精修收敛曲线。</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>神经 3D 重建配置</th>
+            <th>平均穿透物体对数 ↓</th>
+            <th>平均最大穿透深度 ↓</th>
+            <th>物理稳定率 ↑</th>
+            <th>剔除异常检测数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Colab Raw（无 VLM 先验，PyBullet 检测）</td>
+            <td>8.00</td>
+            <td>241.47 mm</td>
+            <td>29.8%</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><strong>+ VLM 物理先验 + 无碰撞 TSA（本地解析审计）</strong></td>
+            <td><strong>0.50</strong></td>
+            <td><strong>0.32 mm</strong></td>
+            <td><strong>100.0%</strong></td>
+            <td><strong>4</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="shaper">
+      <h2>4. 多视角方法对照：Meta ShapeR</h2>
+      <p class="desc">
+        在 Colab G4 上以 <code>quality</code> 配置（16 视角、50 步流匹配）复现 <code>facebookresearch/ShapeR</code>，对比单图场景生成与多视角稀疏点云重建的适用条件与特点。
+      </p>
+      <div class="fig-card">
+        <img src="outputs/shaper_eval/shaper_4way_showcase.png" alt="Meta ShapeR 4-way showcase" />
+        <div class="fig-cap">图 6：Meta ShapeR 在 4 组官方评测样例（bowl, box, coffeecup, coffeetable）上的预测网格与 Ground Truth 对比。</div>
+      </div>
+    </section>
+
+    <footer>
+      TabletopSceneGen · Computer Graphics Final Project ·
+      <a href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank">GitHub Repository</a> ·
+      <a href="demo_standalone.html" target="_blank">Standalone 3D Viewer</a>
+    </footer>
+  </div>
+</body>
+</html>

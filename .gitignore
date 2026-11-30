@@ -9,10 +9,12 @@ __pycache__/
 Thumbs.db
 *.tmp
 
-# Secrets (NEVER commit API keys!)
+# Secrets & local report builds
 .env
 .env.local
 *.key
+docs/*.docx
+scripts/generate_report_docx.py
 
 # Raw archives & massive 500k-face un-decimated backups (reproducible via Colab)
 downloads_raw/
