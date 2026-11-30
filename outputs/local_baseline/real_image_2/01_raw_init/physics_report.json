@@ -1,0 +1,67 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_2",
+  "settle_steps": 0,
+  "total_objects": 6,
+  "stable_objects": 0,
+  "stability_rate": 0.0,
+  "collision_pairs": 5,
+  "max_penetration_mm": 56.78730694536882,
+  "mean_displacement_mm": 42.704577114237914,
+  "per_object": [
+    {
+      "instance_id": "pink_plate",
+      "displacement_m": 0.036806203114392644,
+      "tilt_deg": 14.175910653939303,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.043301415428697226,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "red_pomegranate",
+      "displacement_m": 0.06173977357103211,
+      "tilt_deg": 44.11394234932085,
+      "floating_gap_m": 0.013470562667468617,
+      "max_penetration_m": 0.05678730694536882,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "green_apple",
+      "displacement_m": 0.03420259374312755,
+      "tilt_deg": 24.27147351634486,
+      "floating_gap_m": 0.011753315806367733,
+      "max_penetration_m": 0.026410915219717425,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "orange_persimmon",
+      "displacement_m": 0.05338149396462589,
+      "tilt_deg": 42.095744298344194,
+      "floating_gap_m": 0.005112283061062396,
+      "max_penetration_m": 0.05678730694536882,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "red_grapes",
+      "displacement_m": 0.04091209123498254,
+      "tilt_deg": 40.096438736083286,
+      "floating_gap_m": 0.004105888120589894,
+      "max_penetration_m": 0.043301415428697226,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "tissue_box",
+      "displacement_m": 0.02918530705726672,
+      "tilt_deg": 14.738425354085878,
+      "floating_gap_m": 0.009220778642864332,
+      "max_penetration_m": 0.02348768048753222,
+      "in_table_bounds": true,
+      "stable": false
+    }
+  ]
+}

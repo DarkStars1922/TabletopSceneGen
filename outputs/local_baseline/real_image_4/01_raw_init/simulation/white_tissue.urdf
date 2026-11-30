@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="white_tissue">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.04750" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.000626" ixy="0.0" ixz="0.0" iyy="0.000418" iyz="0.0" izz="0.000668"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/white_tissue.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="white_tissue_mat">
+        <color rgba="0.930 0.920 0.910 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/white_tissue.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

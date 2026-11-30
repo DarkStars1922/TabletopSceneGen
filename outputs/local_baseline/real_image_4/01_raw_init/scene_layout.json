@@ -1,0 +1,445 @@
+{
+  "scene_id": "real_image_4",
+  "source_image": "data/raw_images/real_world/real_image_4.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 47.0,
+    "eye": [
+      0.0,
+      -1.12,
+      0.84
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.08
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "rect",
+    "width_m": 1.28,
+    "depth_m": 0.66,
+    "thickness_m": 0.026,
+    "height_m": 0.74,
+    "surface_z": 0.0,
+    "pedestal_style": "four_legs",
+    "color_rgb": [
+      0.88,
+      0.82,
+      0.77
+    ],
+    "leg_color_rgb": [
+      0.74,
+      0.72,
+      0.7
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "left_plant",
+      "name": "Left Potted Plant",
+      "category": "plant",
+      "mesh_path": "assets/left_plant.glb",
+      "pose": {
+        "position_m": [
+          -0.4690023082477917,
+          0.1434361256555369,
+          0.017209631853186424
+        ],
+        "yaw_deg": 100.68986242710986,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.15,
+        0.15,
+        0.19
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.14,
+        0.3,
+        0.15
+      ],
+      "mass_kg": 0.45,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "water_jug",
+      "name": "Dark Water Jug",
+      "category": "jug",
+      "mesh_path": "assets/water_jug.glb",
+      "pose": {
+        "position_m": [
+          -0.4212818163218437,
+          0.0173263115354233,
+          0.008644633427752353
+        ],
+        "yaw_deg": 70.68245336582196,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.135,
+        0.135,
+        0.24
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.21,
+        0.19,
+        0.18
+      ],
+      "mass_kg": 0.85,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "white_tissue",
+      "name": "White Tissue Box",
+      "category": "box",
+      "mesh_path": "assets/white_tissue.glb",
+      "pose": {
+        "position_m": [
+          -0.3380731711365804,
+          0.13126081769862474,
+          0.005431094363410695
+        ],
+        "yaw_deg": 129.33310825645398,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.105,
+        0.145,
+        0.095
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.93,
+        0.92,
+        0.91
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "drawer_stack",
+      "name": "3-Tier Drawer Organizer",
+      "category": "drawer",
+      "mesh_path": "assets/drawer_stack.glb",
+      "pose": {
+        "position_m": [
+          -0.17097986531938597,
+          0.2000424075227168,
+          0.0030583825409077805
+        ],
+        "yaw_deg": 273.0078954180955,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.16,
+        0.18,
+        0.195
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.84,
+        0.48,
+        0.26
+      ],
+      "mass_kg": 0.68,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "bananas",
+      "name": "Two Bananas",
+      "category": "banana",
+      "mesh_path": "assets/bananas.glb",
+      "pose": {
+        "position_m": [
+          -0.10147790157482026,
+          0.02293135488773554,
+          -0.00019295865099901166
+        ],
+        "yaw_deg": 310.52543992345215,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.18,
+        0.085,
+        0.042
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.92,
+        0.81,
+        0.18
+      ],
+      "mass_kg": 0.24,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "monitor",
+      "name": "Desktop Monitor",
+      "category": "monitor",
+      "mesh_path": "assets/monitor.glb",
+      "pose": {
+        "position_m": [
+          0.20200304960915597,
+          0.162374547451282,
+          0.008742918981449962
+        ],
+        "yaw_deg": 59.973273651298456,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.46,
+        0.18,
+        0.4
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.1,
+        0.1,
+        0.11
+      ],
+      "mass_kg": 3.2,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "keyboard",
+      "name": "Slim Keyboard",
+      "category": "box",
+      "mesh_path": "assets/keyboard.glb",
+      "pose": {
+        "position_m": [
+          0.1341778971989301,
+          -0.08545077225404124,
+          -0.009527958886840512
+        ],
+        "yaw_deg": 68.0788619408562,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.32,
+        0.115,
+        0.016
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.46,
+        0.47,
+        0.49
+      ],
+      "mass_kg": 0.42,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "mouse",
+      "name": "Wireless Mouse",
+      "category": "box",
+      "mesh_path": "assets/mouse.glb",
+      "pose": {
+        "position_m": [
+          0.3804016303351625,
+          -0.1767100064337856,
+          0.013035965159485914
+        ],
+        "yaw_deg": 290.288431017042,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.064,
+        0.105,
+        0.038
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.12,
+        0.12,
+        0.13
+      ],
+      "mass_kg": 0.11,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "right_plant",
+      "name": "Right Potted Plant",
+      "category": "plant",
+      "mesh_path": "assets/right_plant.glb",
+      "pose": {
+        "position_m": [
+          0.5206322417417878,
+          0.08848012524799082,
+          0.01667934648986784
+        ],
+        "yaw_deg": 257.8291259029237,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.125,
+        0.125,
+        0.17
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.16,
+        0.34,
+        0.17
+      ],
+      "mass_kg": 0.38,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    }
+  ],
+  "pipeline_mode": "01_raw_init",
+  "metadata": {
+    "display_title": "Real Scene 4 — Office Desk (Monitor, Keyboard, Mouse, Jug, Drawers, Plants, Bananas) [Ablation 1: Raw Init]"
+  }
+}

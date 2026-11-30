@@ -1,0 +1,176 @@
+{
+  "scenes": [
+    {
+      "scene_id": "real_image_1",
+      "plane_fit_rmse_mm": 1.927,
+      "plane_fit_inlier_ratio": 1.0,
+      "modes": {
+        "01_raw_init": {
+          "silhouette_iou": 0.5207,
+          "collision_pairs": 1,
+          "max_penetration_mm": 17.508,
+          "mean_displacement_mm": 13.506,
+          "stability_rate": 0.6,
+          "stable_objects": 3,
+          "total_objects": 5,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "02_dro_only": {
+          "silhouette_iou": 0.5066,
+          "collision_pairs": 1,
+          "max_penetration_mm": 17.508,
+          "mean_displacement_mm": 13.506,
+          "stability_rate": 0.6,
+          "stable_objects": 3,
+          "total_objects": 5,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "03_full_pipeline": {
+          "silhouette_iou": 0.91,
+          "collision_pairs": 0,
+          "max_penetration_mm": 0.0,
+          "mean_displacement_mm": 0.0,
+          "stability_rate": 1.0,
+          "stable_objects": 5,
+          "total_objects": 5,
+          "physics_backend": "analytical_rigid_body"
+        }
+      }
+    },
+    {
+      "scene_id": "real_image_2",
+      "plane_fit_rmse_mm": 2.087,
+      "plane_fit_inlier_ratio": 1.0,
+      "modes": {
+        "01_raw_init": {
+          "silhouette_iou": 0.7048,
+          "collision_pairs": 5,
+          "max_penetration_mm": 56.787,
+          "mean_displacement_mm": 42.705,
+          "stability_rate": 0.0,
+          "stable_objects": 0,
+          "total_objects": 6,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "02_dro_only": {
+          "silhouette_iou": 0.7146,
+          "collision_pairs": 3,
+          "max_penetration_mm": 56.787,
+          "mean_displacement_mm": 27.108,
+          "stability_rate": 0.5,
+          "stable_objects": 3,
+          "total_objects": 6,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "03_full_pipeline": {
+          "silhouette_iou": 0.8774,
+          "collision_pairs": 0,
+          "max_penetration_mm": 0.0,
+          "mean_displacement_mm": 0.0,
+          "stability_rate": 1.0,
+          "stable_objects": 6,
+          "total_objects": 6,
+          "physics_backend": "analytical_rigid_body"
+        }
+      }
+    },
+    {
+      "scene_id": "real_image_3",
+      "plane_fit_rmse_mm": 1.924,
+      "plane_fit_inlier_ratio": 1.0,
+      "modes": {
+        "01_raw_init": {
+          "silhouette_iou": 0.4685,
+          "collision_pairs": 7,
+          "max_penetration_mm": 114.327,
+          "mean_displacement_mm": 72.75,
+          "stability_rate": 0.0,
+          "stable_objects": 0,
+          "total_objects": 7,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "02_dro_only": {
+          "silhouette_iou": 0.5433,
+          "collision_pairs": 7,
+          "max_penetration_mm": 103.983,
+          "mean_displacement_mm": 67.702,
+          "stability_rate": 0.0,
+          "stable_objects": 0,
+          "total_objects": 7,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "03_full_pipeline": {
+          "silhouette_iou": 0.6181,
+          "collision_pairs": 0,
+          "max_penetration_mm": 0.0,
+          "mean_displacement_mm": 0.0,
+          "stability_rate": 1.0,
+          "stable_objects": 7,
+          "total_objects": 7,
+          "physics_backend": "analytical_rigid_body"
+        }
+      }
+    },
+    {
+      "scene_id": "real_image_4",
+      "plane_fit_rmse_mm": 1.773,
+      "plane_fit_inlier_ratio": 1.0,
+      "modes": {
+        "01_raw_init": {
+          "silhouette_iou": 0.4349,
+          "collision_pairs": 5,
+          "max_penetration_mm": 58.654,
+          "mean_displacement_mm": 26.472,
+          "stability_rate": 0.5556,
+          "stable_objects": 5,
+          "total_objects": 9,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "02_dro_only": {
+          "silhouette_iou": 0.6418,
+          "collision_pairs": 6,
+          "max_penetration_mm": 55.577,
+          "mean_displacement_mm": 31.25,
+          "stability_rate": 0.3333,
+          "stable_objects": 3,
+          "total_objects": 9,
+          "physics_backend": "analytical_rigid_body"
+        },
+        "03_full_pipeline": {
+          "silhouette_iou": 0.915,
+          "collision_pairs": 0,
+          "max_penetration_mm": 0.0,
+          "mean_displacement_mm": 0.0,
+          "stability_rate": 1.0,
+          "stable_objects": 9,
+          "total_objects": 9,
+          "physics_backend": "analytical_rigid_body"
+        }
+      }
+    }
+  ],
+  "ablation_summary": {
+    "01_raw_init": {
+      "mean_silhouette_iou": 0.5322,
+      "mean_collision_pairs": 4.5,
+      "mean_max_penetration_mm": 61.819,
+      "mean_displacement_mm": 38.858,
+      "mean_stability_rate": 0.2889
+    },
+    "02_dro_only": {
+      "mean_silhouette_iou": 0.6016,
+      "mean_collision_pairs": 4.25,
+      "mean_max_penetration_mm": 58.464,
+      "mean_displacement_mm": 34.892,
+      "mean_stability_rate": 0.3583
+    },
+    "03_full_pipeline": {
+      "mean_silhouette_iou": 0.8301,
+      "mean_collision_pairs": 0.0,
+      "mean_max_penetration_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "mean_stability_rate": 1.0
+    }
+  },
+  "elapsed_sec": 43.35
+}

@@ -1,0 +1,76 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_3",
+  "settle_steps": 0,
+  "total_objects": 7,
+  "stable_objects": 0,
+  "stability_rate": 0.0,
+  "collision_pairs": 7,
+  "max_penetration_mm": 103.9832899808105,
+  "mean_displacement_mm": 67.70173061144797,
+  "per_object": [
+    {
+      "instance_id": "lint_roller",
+      "displacement_m": 0.03850627800445617,
+      "tilt_deg": 22.67929584888389,
+      "floating_gap_m": 0.0017175141185878668,
+      "max_penetration_m": 0.04328089868925683,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "folding_fan",
+      "displacement_m": 0.055020175795274344,
+      "tilt_deg": 73.75396904661238,
+      "floating_gap_m": 0.0008478752300471806,
+      "max_penetration_m": 0.06373211831203196,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "massage_gun",
+      "displacement_m": 0.05419904438290424,
+      "tilt_deg": 31.60583887117252,
+      "floating_gap_m": 2.6743817677074566e-05,
+      "max_penetration_m": 0.06373211831203196,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "ceramic_mug",
+      "displacement_m": 0.06462604534578947,
+      "tilt_deg": 41.819463849894476,
+      "floating_gap_m": 0.014649841049052544,
+      "max_penetration_m": 0.05879553446674933,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "green_tissue_pack",
+      "displacement_m": 0.08923821237344659,
+      "tilt_deg": 56.87244240689299,
+      "floating_gap_m": 0.0008524158897576656,
+      "max_penetration_m": 0.1039832899808105,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "scissors",
+      "displacement_m": 0.09069720311493447,
+      "tilt_deg": 65.93922327358402,
+      "floating_gap_m": 0.0023114066312455474,
+      "max_penetration_m": 0.1039832899808105,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "ac_remote",
+      "displacement_m": 0.08162515526333056,
+      "tilt_deg": 64.32951603047054,
+      "floating_gap_m": 0.01088513770622809,
+      "max_penetration_m": 0.08322355006717937,
+      "in_table_bounds": true,
+      "stable": false
+    }
+  ]
+}

@@ -1,0 +1,434 @@
+{
+  "scene_id": "real_image_3",
+  "source_image": "colab_stage/real_image_3/input_resized.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 45.0,
+    "eye": [
+      0.0,
+      -0.86,
+      0.72
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "oval",
+    "width_m": 0.92,
+    "depth_m": 0.48,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "shelf_oval",
+    "color_rgb": [
+      0.72,
+      0.56,
+      0.39
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_ceramic_mug",
+      "name": "Ceramic Mug",
+      "category": "ceramic mug",
+      "mesh_path": "assets/00_ceramic_mug.glb",
+      "pose": {
+        "position_m": [
+          0.17001087663518313,
+          -0.1547755167834338,
+          0.0
+        ],
+        "yaw_deg": 347.42578125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.12814092636108398,
+        0.10507234185934067,
+        0.09555705636739731
+      ],
+      "bbox_2d_norm": [
+        0.5391947746276855,
+        0.3297315173678928,
+        0.6499120712280273,
+        0.5322785271538628
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.73,
+        0.71,
+        0.607
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8212,
+        "final_iou": 0.8951,
+        "optimized_yaw_deg": 347.43
+      }
+    },
+    {
+      "instance_id": "01_scissors",
+      "name": "Scissors",
+      "category": "scissors",
+      "mesh_path": "assets/01_scissors.glb",
+      "pose": {
+        "position_m": [
+          0.11232103490796107,
+          -0.040214793078799944,
+          0.0
+        ],
+        "yaw_deg": 31.6875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.4310627579689026,
+        0.17451578378677368,
+        0.025609629228711128
+      ],
+      "bbox_2d_norm": [
+        0.628354835510254,
+        0.3095893647935655,
+        0.7533724784851075,
+        0.4518524593777127
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.362,
+        0.353,
+        0.231
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.284,
+        "final_iou": 0.6284,
+        "optimized_yaw_deg": 31.69
+      }
+    },
+    {
+      "instance_id": "02_green_tissue_box",
+      "name": "Green Tissue Box",
+      "category": "green tissue box",
+      "mesh_path": "assets/02_green_tissue_box.glb",
+      "pose": {
+        "position_m": [
+          0.3334959585110408,
+          0.15312238050729754,
+          0.0
+        ],
+        "yaw_deg": 177.46875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.16771981120109558,
+        0.1264714151620865,
+        0.13560955226421356
+      ],
+      "bbox_2d_norm": [
+        0.5774424552917481,
+        0.16961705949571398,
+        0.6982107639312745,
+        0.3452602598402235
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.562,
+        0.649,
+        0.337
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.897,
+        "final_iou": 0.9111,
+        "optimized_yaw_deg": 177.47
+      }
+    },
+    {
+      "instance_id": "03_black_massage_gun",
+      "name": "Black Massage Gun",
+      "category": "black massage gun",
+      "mesh_path": "assets/03_black_massage_gun.glb",
+      "pose": {
+        "position_m": [
+          0.098187857643417,
+          0.14806374947321768,
+          0.0
+        ],
+        "yaw_deg": 0.00025,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.14379814267158508,
+        0.14387187361717224,
+        0.05746666342020035
+      ],
+      "bbox_2d_norm": [
+        0.4742877960205078,
+        0.2257470236884223,
+        0.57420654296875,
+        0.4068297915988498
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.222,
+        0.223,
+        0.189
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8176,
+        "final_iou": 0.8176,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "04_remote_control",
+      "name": "Remote Control",
+      "category": "remote control",
+      "mesh_path": "assets/04_remote_control.glb",
+      "pose": {
+        "position_m": [
+          0.3449868949654767,
+          -0.022019768628277578,
+          0.0
+        ],
+        "yaw_deg": 318.568359375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.08742009103298187,
+        0.18811920285224915,
+        0.019999999552965164
+      ],
+      "bbox_2d_norm": [
+        0.6707542419433594,
+        0.3911590152316623,
+        0.778256607055664,
+        0.5397177378336588
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.536,
+        0.477,
+        0.344
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.4313,
+        "final_iou": 0.9375,
+        "optimized_yaw_deg": 318.57
+      }
+    },
+    {
+      "instance_id": "05_white_lint_roller",
+      "name": "White Lint Roller",
+      "category": "white lint roller",
+      "mesh_path": "assets/05_white_lint_roller.glb",
+      "pose": {
+        "position_m": [
+          -0.22761758189814213,
+          0.10374460235661788,
+          0.0
+        ],
+        "yaw_deg": 352.546875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.26344186067581177,
+        0.2000284045934677,
+        0.046486057341098785
+      ],
+      "bbox_2d_norm": [
+        0.18427660465240478,
+        0.2427130593193902,
+        0.38559296131134035,
+        0.445458009507921
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.717,
+        0.712,
+        0.644
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7013,
+        "final_iou": 0.8468,
+        "optimized_yaw_deg": 352.55
+      }
+    },
+    {
+      "instance_id": "06_fan",
+      "name": "Fan",
+      "category": "fan",
+      "mesh_path": "assets/06_fan.glb",
+      "pose": {
+        "position_m": [
+          -0.2276175818981421,
+          -0.05,
+          0.0
+        ],
+        "yaw_deg": 0.00025,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.3268020451068878,
+        0.347636342048645,
+        0.36928102374076843
+      ],
+      "bbox_2d_norm": [
+        0.0012147873640060425,
+        0.0017148852348327637,
+        0.14143028259277343,
+        0.28760662078857424
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.328,
+        0.322,
+        0.279
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7665,
+        "final_iou": 0.7665,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "07_obj",
+      "name": "",
+      "category": "",
+      "mesh_path": "assets/07_obj.glb",
+      "pose": {
+        "position_m": [
+          -0.3891621982537071,
+          0.13017564020607045,
+          0.0
+        ],
+        "yaw_deg": 342.169921875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0514276959002018,
+        0.17217141389846802,
+        0.047670792788267136
+      ],
+      "bbox_2d_norm": [
+        0.18517608642578126,
+        0.24285670386420355,
+        0.25923986434936525,
+        0.4300911797417535
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.7,
+        0.685,
+        0.611
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.5467,
+        "final_iou": 0.8191,
+        "optimized_yaw_deg": 342.17
+      }
+    }
+  ],
+  "pipeline_mode": "colab_neural",
+  "metadata": {
+    "display_title": "real_image_3 (Colab Neural 3D + DRO + Collision-Free TSA)",
+    "plane_fit_rmse_mm": 5.562
+  }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="red_pomegranate">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.03800" rpy="0 0 0"/>
+      <mass value="0.2200"/>
+      <inertia ixx="0.000229" ixy="0.0" ixz="0.0" iyy="0.000229" iyz="0.0" izz="0.000247"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/red_pomegranate.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="red_pomegranate_mat">
+        <color rgba="0.620 0.130 0.100 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/red_pomegranate.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

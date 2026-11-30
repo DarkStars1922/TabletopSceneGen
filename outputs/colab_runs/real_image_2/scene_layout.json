@@ -1,0 +1,338 @@
+{
+  "scene_id": "real_image_2",
+  "source_image": "colab_stage/real_image_2/input_resized.png",
+  "camera": {
+    "width": 640,
+    "height": 532,
+    "fov_y_deg": 46.0,
+    "eye": [
+      0.0,
+      -0.82,
+      0.78
+    ],
+    "target": [
+      0.0,
+      0.0,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "round",
+    "width_m": 0.68,
+    "depth_m": 0.68,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "single_post",
+    "color_rgb": [
+      0.94,
+      0.93,
+      0.92
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_bunch",
+      "name": "Bunch",
+      "category": "bunch",
+      "mesh_path": "assets/00_bunch.glb",
+      "pose": {
+        "position_m": [
+          -0.003982034473693413,
+          -0.052255627661298876,
+          0.0
+        ],
+        "yaw_deg": 357.9375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.09900571405887604,
+        0.07728292793035507,
+        0.04534146562218666
+      ],
+      "bbox_2d_norm": [
+        0.42272381782531737,
+        0.4649916296283367,
+        0.5714797019958496,
+        0.5524672672418862
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.195,
+        0.102,
+        0.082
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.6907,
+        "final_iou": 0.7406,
+        "optimized_yaw_deg": 357.94
+      }
+    },
+    {
+      "instance_id": "01_green_apple",
+      "name": "Green Apple",
+      "category": "green apple",
+      "mesh_path": "assets/01_green_apple.glb",
+      "pose": {
+        "position_m": [
+          -0.12073735855863071,
+          0.20103616499219965,
+          0.012
+        ],
+        "yaw_deg": 54.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.06322001665830612,
+        0.06209152936935425,
+        0.06438123434782028
+      ],
+      "bbox_2d_norm": [
+        0.38030827045440674,
+        0.23000385216240152,
+        0.46482272148132325,
+        0.33422452508562145
+      ],
+      "support_parent": "05_pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.435,
+        0.456,
+        0.174
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8609,
+        "final_iou": 0.8726,
+        "optimized_yaw_deg": 54.0
+      }
+    },
+    {
+      "instance_id": "02_white_tissue_box",
+      "name": "White Tissue Box",
+      "category": "white tissue box",
+      "mesh_path": "assets/02_white_tissue_box.glb",
+      "pose": {
+        "position_m": [
+          0.18664964362297481,
+          0.16978134911394677,
+          0.0
+        ],
+        "yaw_deg": 337.9921875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.13094213604927063,
+        0.16284233331680298,
+        0.2102057933807373
+      ],
+      "bbox_2d_norm": [
+        0.5878167152404785,
+        0.12727822476922623,
+        0.7474509239196777,
+        0.4278504164400576
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.664,
+        0.617,
+        0.595
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7817,
+        "final_iou": 0.8691,
+        "optimized_yaw_deg": 337.99
+      }
+    },
+    {
+      "instance_id": "03_red_apple",
+      "name": "Red Apple",
+      "category": "red apple",
+      "mesh_path": "assets/03_red_apple.glb",
+      "pose": {
+        "position_m": [
+          -0.19747023094054636,
+          0.21655117096784732,
+          0.012
+        ],
+        "yaw_deg": 50.0625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.07231498509645462,
+        0.07317521423101425,
+        0.08062850683927536
+      ],
+      "bbox_2d_norm": [
+        0.2899969816207886,
+        0.2132690659358831,
+        0.3726334095001221,
+        0.31580537237990947
+      ],
+      "support_parent": "05_pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.437,
+        0.137,
+        0.093
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9127,
+        "final_iou": 0.9441,
+        "optimized_yaw_deg": 50.06
+      }
+    },
+    {
+      "instance_id": "04_orange_persimmon",
+      "name": "Orange Persimmon",
+      "category": "orange persimmon",
+      "mesh_path": "assets/04_orange_persimmon.glb",
+      "pose": {
+        "position_m": [
+          -0.15049141028706078,
+          0.1284490043549149,
+          0.012
+        ],
+        "yaw_deg": 264.09375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.08211404830217361,
+        0.08216450363397598,
+        0.06035126373171806
+      ],
+      "bbox_2d_norm": [
+        0.3287921190261841,
+        0.29945911827338606,
+        0.4241455078125,
+        0.4043301773430151
+      ],
+      "support_parent": "05_pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.566,
+        0.204,
+        0.086
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9253,
+        "final_iou": 0.9434,
+        "optimized_yaw_deg": 264.09
+      }
+    },
+    {
+      "instance_id": "05_pink_plate",
+      "name": "Pink Plate",
+      "category": "pink plate",
+      "mesh_path": "assets/05_pink_plate.glb",
+      "pose": {
+        "position_m": [
+          -0.16744408991565785,
+          0.17170622709697383,
+          0.0
+        ],
+        "yaw_deg": 17.25,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.18106146156787872,
+        0.18127386271953583,
+        0.08422088623046875
+      ],
+      "bbox_2d_norm": [
+        0.25103330612182617,
+        0.23821692767282307,
+        0.48292341232299807,
+        0.4219723806444026
+      ],
+      "support_parent": "table",
+      "is_container": true,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.706,
+        0.459,
+        0.399
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.3825,
+        "final_iou": 0.3842,
+        "optimized_yaw_deg": 17.25
+      }
+    }
+  ],
+  "pipeline_mode": "colab_neural",
+  "metadata": {
+    "display_title": "real_image_2 (Colab Neural 3D + DRO + Collision-Free TSA)",
+    "plane_fit_rmse_mm": 5.284
+  }
+}

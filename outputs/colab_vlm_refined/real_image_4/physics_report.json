@@ -1,0 +1,94 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_4",
+  "settle_steps": 0,
+  "total_objects": 9,
+  "stable_objects": 9,
+  "stability_rate": 1.0,
+  "collision_pairs": 0,
+  "max_penetration_mm": 0.0,
+  "mean_displacement_mm": 0.0,
+  "per_object": [
+    {
+      "instance_id": "00_computer_mouse",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "01_keyboard",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "02_dark_water_bottle",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "03_computer_monitor",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "04_white_tissue_box",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "05_drawer_organizer",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "06_potted_plant",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "07_banana",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "08_potted_plant",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="lint_roller">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.02900" rpy="0 0 0"/>
+      <mass value="0.1800"/>
+      <inertia ixx="0.000366" ixy="0.0" ixz="0.0" iyy="0.000988" iyz="0.0" izz="0.001253"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/lint_roller.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="lint_roller_mat">
+        <color rgba="0.900 0.890 0.860 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/lint_roller.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

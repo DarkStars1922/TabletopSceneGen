@@ -1,0 +1,124 @@
+{
+  "table": {
+    "shape": "rect",
+    "width_m": 0.82,
+    "depth_m": 0.82,
+    "height_m": 0.72
+  },
+  "objects": [
+    {
+      "instance_id": "00_blue_cup",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Blue handled cup",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.088,
+        0.074,
+        0.116
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.14,
+        0.06
+      ],
+      "mass_kg": 0.09
+    },
+    {
+      "instance_id": "01_black_box",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Closed black product box",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.123,
+        0.112,
+        0.061
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.34,
+        0.23
+      ],
+      "mass_kg": 0.12
+    },
+    {
+      "instance_id": "02_pink_plate",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Shallow pink dish",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.145,
+        0.145,
+        0.033
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.02,
+        0.04
+      ],
+      "mass_kg": 0.14
+    },
+    {
+      "instance_id": "03_green_block",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Green rectangular block",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.062,
+        0.032,
+        0.03
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.24,
+        0.03
+      ],
+      "mass_kg": 0.032
+    },
+    {
+      "instance_id": "04_orange_cube",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Small orange cube",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.029,
+        0.029,
+        0.029
+      ],
+      "fix_elongation": true,
+      "table_xy_norm": [
+        -0.11,
+        0.25
+      ],
+      "mass_kg": 0.014
+    }
+  ],
+  "audit_notes": "All five objects rest directly on the tabletop; the pink dish is empty. The orange cube's excessive reconstructed depth was reduced to match its approximately equal sides, while the green block retains its rectangular proportions.",
+  "_meta": {
+    "model_used": "gpt-6.2-astra",
+    "usage": {
+      "prompt_tokens": 1945,
+      "completion_tokens": 660,
+      "total_tokens": 2605,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  }
+}

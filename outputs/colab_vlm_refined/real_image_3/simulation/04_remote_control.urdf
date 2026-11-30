@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="04_remote_control">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.00894" rpy="0 0 0"/>
+      <mass value="0.0950"/>
+      <inertia ixx="0.000227" ixy="0.0" ixz="0.0" iyy="0.000051" iyz="0.0" izz="0.000273"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/04_remote_control.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="04_remote_control_mat">
+        <color rgba="0.536 0.477 0.344 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/04_remote_control.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

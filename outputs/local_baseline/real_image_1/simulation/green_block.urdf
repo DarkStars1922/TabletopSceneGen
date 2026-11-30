@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="green_block">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.01800" rpy="0 0 0"/>
+      <mass value="0.0800"/>
+      <inertia ixx="0.000018" ixy="0.0" ixz="0.0" iyy="0.000039" iyz="0.0" izz="0.000040"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/green_block.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="green_block_mat">
+        <color rgba="0.460 0.770 0.250 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/green_block.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

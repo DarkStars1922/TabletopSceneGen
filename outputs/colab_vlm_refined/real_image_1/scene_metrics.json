@@ -1,0 +1,11 @@
+{
+  "scene_id": "real_image_1",
+  "mode": "colab_vlm_refined",
+  "kept_objects": 5,
+  "rejected_outliers": [],
+  "collisions_before": 0,
+  "collisions_after": 0,
+  "max_penetration_mm": 0.0,
+  "stability_rate": 1.0,
+  "vlm_notes": "All five objects rest directly on the tabletop; the pink dish is empty. The orange cube's excessive reconstructed depth was reduced to match its approximately equal sides, while the green block retains its rectangular proportions."
+}

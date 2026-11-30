@@ -1,0 +1,50 @@
+<mujoco model="real_image_1">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset>
+    <mesh name="table_mesh" file="../assets/table.obj"/>
+    <mesh name="green_block_mesh" file="../assets/green_block.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="orange_cube_mesh" file="../assets/orange_cube.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="pink_plate_mesh" file="../assets/pink_plate.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="blue_mug_mesh" file="../assets/blue_mug.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="realsense_box_mesh" file="../assets/realsense_box.obj" scale="1.00000 1.00000 1.00000"/>
+  </asset>
+  <worldbody>
+    <light pos="0.6 -0.8 1.8" dir="-0.3 0.4 -1" diffuse="0.9 0.9 0.9"/>
+    <geom name="floor" type="plane" pos="0 0 -0.7200" size="3 3 0.05" rgba="0.82 0.82 0.83 1"/>
+    <body name="table" pos="0 0 0">
+      <geom name="table_visual" type="mesh" mesh="table_mesh" rgba="0.950 0.950 0.940 1" contype="0" conaffinity="0"/>
+      <geom name="table_collider" type="box" pos="0 0 -0.0130" size="0.4100 0.4100 0.0130" rgba="0.950 0.950 0.940 1" friction="0.7 0.01 0.001"/>
+    </body>
+    <body name="green_block" pos="-0.21042 0.04283 0.00000" quat="-0.06806 -0.00000 0.00000 0.99768">
+      <freejoint name="green_block_free"/>
+      <inertial pos="0 0 0.01800" mass="0.0800" diaginertia="0.000018 0.000039 0.000040"/>
+      <geom name="green_block_visual" type="mesh" mesh="green_block_mesh" rgba="0.460 0.770 0.250 1" contype="0" conaffinity="0"/>
+      <geom name="green_block_col" type="box" pos="0 0 0.01800" size="0.03264 0.01824 0.01764" rgba="0.460 0.770 0.250 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="orange_cube" pos="-0.10261 0.23842 0.00000" quat="0.68756 0.00000 0.00000 0.72612">
+      <freejoint name="orange_cube_free"/>
+      <inertial pos="0 0 0.01800" mass="0.0500" diaginertia="0.000011 0.000011 0.000011"/>
+      <geom name="orange_cube_visual" type="mesh" mesh="orange_cube_mesh" rgba="0.930 0.450 0.140 1" contype="0" conaffinity="0"/>
+      <geom name="orange_cube_col" type="box" pos="0 0 0.01800" size="0.01728 0.01728 0.01764" rgba="0.930 0.450 0.140 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="pink_plate" pos="-0.03864 0.06264 0.00000" quat="0.49574 0.00000 0.00000 0.86847">
+      <freejoint name="pink_plate_free"/>
+      <inertial pos="0 0 0.01600" mass="0.2200" diaginertia="0.000613 0.000613 0.001188"/>
+      <geom name="pink_plate_visual" type="mesh" mesh="pink_plate_mesh" rgba="0.900 0.620 0.670 1" contype="0" conaffinity="0"/>
+      <geom name="pink_plate_col" type="box" pos="0 0 0.01600" size="0.08640 0.08640 0.01568" rgba="0.900 0.620 0.670 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="blue_mug" pos="0.10646 0.14536 0.00000" quat="-0.99627 -0.00000 0.00000 0.08634">
+      <freejoint name="blue_mug_free"/>
+      <inertial pos="0 0 0.06250" mass="0.2600" diaginertia="0.000495 0.000495 0.000313"/>
+      <geom name="blue_mug_visual" type="mesh" mesh="blue_mug_mesh" rgba="0.450 0.530 0.750 1" contype="0" conaffinity="0"/>
+      <geom name="blue_mug_col" type="box" pos="0 0 0.06250" size="0.04080 0.04080 0.06125" rgba="0.450 0.530 0.750 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="realsense_box" pos="0.26620 0.21928 0.00000" quat="-0.04508 -0.00000 0.00000 0.99898">
+      <freejoint name="realsense_box_free"/>
+      <inertial pos="0 0 0.03400" mass="0.3500" diaginertia="0.000398 0.000666 0.000795"/>
+      <geom name="realsense_box_visual" type="mesh" mesh="realsense_box_mesh" rgba="0.160 0.180 0.230 1" contype="0" conaffinity="0"/>
+      <geom name="realsense_box_col" type="box" pos="0 0 0.03400" size="0.06480 0.04560 0.03332" rgba="0.160 0.180 0.230 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,238 @@
+{
+  "table": {
+    "shape": "rect",
+    "width_m": 1.22,
+    "depth_m": 0.62,
+    "height_m": 0.72
+  },
+  "objects": [
+    {
+      "instance_id": "00_computer_mouse",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Wireless mouse",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.064,
+        0.105,
+        0.039
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.33,
+        -0.24
+      ],
+      "mass_kg": 0.09
+    },
+    {
+      "instance_id": "01_keyboard",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Slim compact keyboard",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.31,
+        0.118,
+        0.019
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.16,
+        -0.23
+      ],
+      "mass_kg": 0.46
+    },
+    {
+      "instance_id": "02_dark_water_bottle",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Smoked plastic water jug with carry handle",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.145,
+        0.14,
+        0.235
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.29,
+        -0.18
+      ],
+      "mass_kg": 0.32
+    },
+    {
+      "instance_id": "03_computer_monitor",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Flat-panel monitor on pedestal stand",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.56,
+        0.175,
+        0.415
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.16,
+        0.23
+      ],
+      "mass_kg": 3.6
+    },
+    {
+      "instance_id": "04_white_tissue_box",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "White tissue dispenser",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.11,
+        0.145,
+        0.09
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.21,
+        0.23
+      ],
+      "mass_kg": 0.22
+    },
+    {
+      "instance_id": "05_drawer_organizer",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Three-drawer desktop organizer",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.175,
+        0.18,
+        0.205
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.09,
+        0.24
+      ],
+      "mass_kg": 0.72
+    },
+    {
+      "instance_id": "06_potted_plant",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Broadleaf plant in white pot",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.225,
+        0.195,
+        0.235
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.36,
+        0.28
+      ],
+      "mass_kg": 0.68
+    },
+    {
+      "instance_id": "07_banana",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Two-banana bunch",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.165,
+        0.157,
+        0.047
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.08,
+        -0.12
+      ],
+      "mass_kg": 0.29
+    },
+    {
+      "instance_id": "08_potted_plant",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Small potted plant beside monitor",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.16,
+        0.15,
+        0.21
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.38,
+        0.29
+      ],
+      "mass_kg": 0.48
+    },
+    {
+      "instance_id": "09_banana",
+      "keep": false,
+      "reject_reason": "Overlapping detection of the right fruit in 07_banana.",
+      "refined_name": "Banana within retained bunch",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.085,
+        0.157,
+        0.042
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.06,
+        -0.12
+      ],
+      "mass_kg": 0.145
+    },
+    {
+      "instance_id": "10_banana",
+      "keep": false,
+      "reject_reason": "Overlapping detection of the left fruit in 07_banana.",
+      "refined_name": "Banana within retained bunch",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.14,
+        0.13,
+        0.042
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.1,
+        -0.11
+      ],
+      "mass_kg": 0.145
+    }
+  ],
+  "audit_notes": "The jug's meter-scale reconstruction was corrected to handheld size; its mass estimate assumes it is mostly empty. The banana bunch is represented once, and all retained objects are supported directly by the tabletop.",
+  "_meta": {
+    "model_used": "gpt-6.2-astra",
+    "usage": {
+      "prompt_tokens": 2515,
+      "completion_tokens": 1372,
+      "total_tokens": 3887,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  }
+}

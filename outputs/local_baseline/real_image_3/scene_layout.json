@@ -1,0 +1,401 @@
+{
+  "scene_id": "real_image_3",
+  "source_image": "data/raw_images/real_world/real_image_3.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 45.0,
+    "eye": [
+      0.0,
+      -0.86,
+      0.72
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "oval",
+    "width_m": 0.92,
+    "depth_m": 0.48,
+    "thickness_m": 0.022,
+    "height_m": 0.45,
+    "surface_z": 0.0,
+    "pedestal_style": "shelf_oval",
+    "color_rgb": [
+      0.72,
+      0.56,
+      0.39
+    ],
+    "leg_color_rgb": [
+      0.8,
+      0.68,
+      0.5
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "lint_roller",
+      "name": "White Lint Roller",
+      "category": "roller",
+      "mesh_path": "assets/lint_roller.glb",
+      "pose": {
+        "position_m": [
+          -0.3043001966430102,
+          0.051476679530044145,
+          0.0
+        ],
+        "yaw_deg": 350.126953125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.25,
+        0.145,
+        0.058
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.9,
+        0.89,
+        0.86
+      ],
+      "mass_kg": 0.18,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.703,
+        "final_loss": 0.1589,
+        "initial_iou": 0.36,
+        "final_iou": 0.8537,
+        "optimized_yaw_deg": 350.13
+      }
+    },
+    {
+      "instance_id": "folding_fan",
+      "name": "Wooden Folding Fan",
+      "category": "box",
+      "mesh_path": "assets/folding_fan.glb",
+      "pose": {
+        "position_m": [
+          -0.08653163551442444,
+          0.05480998401781203,
+          0.0
+        ],
+        "yaw_deg": 126.9375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.22,
+        0.026,
+        0.02
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.34,
+        0.21,
+        0.13
+      ],
+      "mass_kg": 0.09,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.9582,
+        "final_loss": 0.1243,
+        "initial_iou": 0.1093,
+        "final_iou": 0.8808,
+        "optimized_yaw_deg": 126.94
+      }
+    },
+    {
+      "instance_id": "massage_gun",
+      "name": "Black Massage Gun",
+      "category": "massage_gun",
+      "mesh_path": "assets/massage_gun.glb",
+      "pose": {
+        "position_m": [
+          0.07570535360614575,
+          0.11003254671366149,
+          0.0
+        ],
+        "yaw_deg": 354.34375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.145,
+        0.165,
+        0.052
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.22,
+        0.23,
+        0.24
+      ],
+      "mass_kg": 0.48,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.6183,
+        "final_loss": 0.1618,
+        "initial_iou": 0.4251,
+        "final_iou": 0.8466,
+        "optimized_yaw_deg": 354.34
+      }
+    },
+    {
+      "instance_id": "ceramic_mug",
+      "name": "Ceramic Mug",
+      "category": "mug",
+      "mesh_path": "assets/ceramic_mug.glb",
+      "pose": {
+        "position_m": [
+          0.11043281176000108,
+          -0.037682224989545744,
+          0.0
+        ],
+        "yaw_deg": 352.21875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.105,
+        0.092,
+        0.108
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.83,
+        0.8,
+        0.76
+      ],
+      "mass_kg": 0.31,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.3226,
+        "final_loss": 0.1377,
+        "initial_iou": 0.7088,
+        "final_iou": 0.875,
+        "optimized_yaw_deg": 352.22
+      }
+    },
+    {
+      "instance_id": "green_tissue_pack",
+      "name": "Green Tissue Pack",
+      "category": "box",
+      "mesh_path": "assets/green_tissue_pack.glb",
+      "pose": {
+        "position_m": [
+          0.24180891718362355,
+          0.16977256164480878,
+          0.0
+        ],
+        "yaw_deg": 182.0390625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.155,
+        0.095,
+        0.115
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.52,
+        0.77,
+        0.26
+      ],
+      "mass_kg": 0.22,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.3159,
+        "final_loss": 0.0828,
+        "initial_iou": 0.7157,
+        "final_iou": 0.9249,
+        "optimized_yaw_deg": 182.04
+      }
+    },
+    {
+      "instance_id": "scissors",
+      "name": "Kitchen Scissors",
+      "category": "box",
+      "mesh_path": "assets/scissors.glb",
+      "pose": {
+        "position_m": [
+          0.2699735782803327,
+          0.03646663679134907,
+          0.0
+        ],
+        "yaw_deg": 212.78125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.185,
+        0.065,
+        0.016
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.43,
+        0.54,
+        0.25
+      ],
+      "mass_kg": 0.14,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.6337,
+        "final_loss": 0.1451,
+        "initial_iou": 0.4098,
+        "final_iou": 0.8625,
+        "optimized_yaw_deg": 212.78
+      }
+    },
+    {
+      "instance_id": "ac_remote",
+      "name": "AC Remote Control",
+      "category": "box",
+      "mesh_path": "assets/ac_remote.glb",
+      "pose": {
+        "position_m": [
+          0.28626165463039044,
+          -0.11966273792862474,
+          0.0
+        ],
+        "yaw_deg": 228.916015625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.145,
+        0.056,
+        0.022
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.84,
+        0.78,
+        0.67
+      ],
+      "mass_kg": 0.12,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.7411,
+        "final_loss": 0.1069,
+        "initial_iou": 0.3264,
+        "final_iou": 0.9048,
+        "optimized_yaw_deg": 228.92
+      }
+    }
+  ],
+  "pipeline_mode": "03_full_pipeline",
+  "metadata": {
+    "display_title": "Real Scene 3 — Oval Coffee Table (Household Clutter: Roller, Fan, Massage Gun, Mug, Remote)",
+    "plane_fit_rmse_mm": 1.924,
+    "plane_fit_inlier_ratio": 1.0
+  }
+}

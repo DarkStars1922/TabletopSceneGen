@@ -1,0 +1,67 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_3",
+  "settle_steps": 0,
+  "total_objects": 6,
+  "stable_objects": 6,
+  "stability_rate": 1.0,
+  "collision_pairs": 2,
+  "max_penetration_mm": 1.2933452902088027,
+  "mean_displacement_mm": 0.549434119721307,
+  "per_object": [
+    {
+      "instance_id": "00_ceramic_mug",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "01_scissors",
+      "displacement_m": 0.0010993434966774824,
+      "tilt_deg": 1.136154642997132,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0012933452902088027,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "02_green_tissue_box",
+      "displacement_m": 0.0010993434966774824,
+      "tilt_deg": 0.9237357828619158,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0012933452902088027,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "03_black_massage_gun",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "04_remote_control",
+      "displacement_m": 0.0010979177249728772,
+      "tilt_deg": 1.3246995594234925,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0012916679117327967,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "05_white_lint_roller",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

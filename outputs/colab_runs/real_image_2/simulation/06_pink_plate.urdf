@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="06_pink_plate">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.06554" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.005670" ixy="0.0" ixz="0.0" iyy="0.005669" iyz="0.0" izz="0.010623"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/06_pink_plate.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="06_pink_plate_mat">
+        <color rgba="0.761 0.716 0.696 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/06_pink_plate.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

@@ -1,0 +1,292 @@
+{
+  "scene_id": "real_image_1",
+  "source_image": "data/raw_images/real_world/real_image_1.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 44.0,
+    "eye": [
+      0.0,
+      -0.96,
+      0.78
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "rect",
+    "width_m": 0.82,
+    "depth_m": 0.82,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "single_post",
+    "color_rgb": [
+      0.95,
+      0.95,
+      0.94
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_blue_cup",
+      "name": "Blue handled cup",
+      "category": "blue cup",
+      "mesh_path": "assets/00_blue_cup.glb",
+      "pose": {
+        "position_m": [
+          0.1148,
+          0.049199999999999994,
+          0.0
+        ],
+        "yaw_deg": 341.765625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0815,
+        0.0685,
+        0.1238
+      ],
+      "bbox_2d_norm": [
+        0.5271217823028564,
+        0.1695161289638943,
+        0.5860686302185059,
+        0.3230430391099718
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.459,
+        0.515,
+        0.62
+      ],
+      "mass_kg": 0.09,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7678,
+        "final_iou": 0.9207,
+        "optimized_yaw_deg": 341.77
+      }
+    },
+    {
+      "instance_id": "01_black_box",
+      "name": "Closed black product box",
+      "category": "black box",
+      "mesh_path": "assets/01_black_box.glb",
+      "pose": {
+        "position_m": [
+          0.2788,
+          0.1886,
+          0.0
+        ],
+        "yaw_deg": 189.8203125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1178,
+        0.1178,
+        0.0604
+      ],
+      "bbox_2d_norm": [
+        0.6161661624908448,
+        0.12381545172797309,
+        0.7076018333435059,
+        0.2562707901000977
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.462,
+        0.463,
+        0.473
+      ],
+      "mass_kg": 0.12,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8362,
+        "final_iou": 0.899,
+        "optimized_yaw_deg": 189.82
+      }
+    },
+    {
+      "instance_id": "02_pink_plate",
+      "name": "Shallow pink dish",
+      "category": "pink plate",
+      "mesh_path": "assets/02_pink_plate.glb",
+      "pose": {
+        "position_m": [
+          -0.016399999999999998,
+          0.032799999999999996,
+          0.0
+        ],
+        "yaw_deg": 315.24609375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1446,
+        0.1447,
+        0.0356
+      ],
+      "bbox_2d_norm": [
+        0.40644288063049316,
+        0.2470345179239909,
+        0.5054473876953125,
+        0.37252120971679686
+      ],
+      "support_parent": "table",
+      "is_container": true,
+      "interior_z_offset_m": 0.015,
+      "color_rgb": [
+        0.832,
+        0.62,
+        0.618
+      ],
+      "mass_kg": 0.14,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9386,
+        "final_iou": 0.9496,
+        "optimized_yaw_deg": 315.25
+      }
+    },
+    {
+      "instance_id": "03_green_block",
+      "name": "Green rectangular block",
+      "category": "green block",
+      "mesh_path": "assets/03_green_block.glb",
+      "pose": {
+        "position_m": [
+          -0.19679999999999997,
+          0.024599999999999997,
+          0.0
+        ],
+        "yaw_deg": 0.00025,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0569,
+        0.0321,
+        0.0387
+      ],
+      "bbox_2d_norm": [
+        0.3000839948654175,
+        0.29615565405951605,
+        0.3465386629104614,
+        0.3577598147922092
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.602,
+        0.814,
+        0.305
+      ],
+      "mass_kg": 0.032,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.918,
+        "final_iou": 0.918,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "04_orange_cube",
+      "name": "Small orange cube",
+      "category": "orange cube",
+      "mesh_path": "assets/04_orange_cube.glb",
+      "pose": {
+        "position_m": [
+          -0.09019999999999999,
+          0.205,
+          0.0
+        ],
+        "yaw_deg": 160.875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.029,
+        0.029,
+        0.029
+      ],
+      "bbox_2d_norm": [
+        0.39802260398864747,
+        0.17015870412190756,
+        0.42166810035705565,
+        0.2224125968085395
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.929,
+        0.603,
+        0.281
+      ],
+      "mass_kg": 0.03,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.4175,
+        "final_iou": 0.542,
+        "optimized_yaw_deg": 160.88
+      }
+    }
+  ],
+  "pipeline_mode": "colab_vlm_refined",
+  "metadata": {
+    "display_title": "real_image_1 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+    "plane_fit_rmse_mm": 5.524,
+    "vlm_audit_notes": "All five objects rest directly on the tabletop; the pink dish is empty. The orange cube's excessive reconstructed depth was reduced to match its approximately equal sides, while the green block retains its rectangular proportions.",
+    "rejected_outliers": []
+  }
+}

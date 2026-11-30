@@ -1,0 +1,313 @@
+{
+  "scene_id": "real_image_2",
+  "source_image": "data/raw_images/real_world/real_image_2.png",
+  "camera": {
+    "width": 640,
+    "height": 532,
+    "fov_y_deg": 46.0,
+    "eye": [
+      0.0,
+      -0.82,
+      0.78
+    ],
+    "target": [
+      0.0,
+      0.0,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "round",
+    "width_m": 0.68,
+    "depth_m": 0.68,
+    "thickness_m": 0.024,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "single_post",
+    "color_rgb": [
+      0.94,
+      0.93,
+      0.92
+    ],
+    "leg_color_rgb": [
+      0.66,
+      0.67,
+      0.69
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "pink_plate",
+      "name": "Pink Plate",
+      "category": "plate",
+      "mesh_path": "assets/pink_plate.glb",
+      "pose": {
+        "position_m": [
+          -0.14,
+          0.11,
+          0.0
+        ],
+        "yaw_deg": 97.35363180118941,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.24,
+        0.24,
+        0.034
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": true,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.92,
+        0.66,
+        0.67
+      ],
+      "mass_kg": 0.24,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "red_pomegranate",
+      "name": "Red Pomegranate",
+      "category": "pomegranate",
+      "mesh_path": "assets/red_pomegranate.glb",
+      "pose": {
+        "position_m": [
+          -0.16881715751118864,
+          0.15780152775020184,
+          0.025470562667468617
+        ],
+        "yaw_deg": 56.56412986063542,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.082,
+        0.082,
+        0.076
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.62,
+        0.13,
+        0.1
+      ],
+      "mass_kg": 0.22,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "green_apple",
+      "name": "Green Apple",
+      "category": "apple",
+      "mesh_path": "assets/green_apple.glb",
+      "pose": {
+        "position_m": [
+          -0.12089918506894715,
+          0.18597978645676547,
+          0.023753315806367734
+        ],
+        "yaw_deg": 64.37723941034136,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.082,
+        0.082,
+        0.078
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.47,
+        0.67,
+        0.19
+      ],
+      "mass_kg": 0.19,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "orange_persimmon",
+      "name": "Orange Persimmon",
+      "category": "persimmon",
+      "mesh_path": "assets/orange_persimmon.glb",
+      "pose": {
+        "position_m": [
+          -0.15875414212120462,
+          0.13144452164829834,
+          0.006887716938937604
+        ],
+        "yaw_deg": 297.324938625725,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.088,
+        0.088,
+        0.072
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.88,
+        0.3,
+        0.08
+      ],
+      "mass_kg": 0.21,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "red_grapes",
+      "name": "Red Grapes Bunch",
+      "category": "grapes",
+      "mesh_path": "assets/red_grapes.glb",
+      "pose": {
+        "position_m": [
+          -0.022166184063759625,
+          -0.06245968740741272,
+          -0.004105888120589894
+        ],
+        "yaw_deg": 43.859618710846426,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.16,
+        0.072,
+        0.044
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.35,
+        0.05,
+        0.09
+      ],
+      "mass_kg": 0.16,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    },
+    {
+      "instance_id": "tissue_box",
+      "name": "White Tissue Box",
+      "category": "tissue_box",
+      "mesh_path": "assets/tissue_box.glb",
+      "pose": {
+        "position_m": [
+          0.13164009881547564,
+          0.06824436122307444,
+          -0.009220778642864332
+        ],
+        "yaw_deg": 290.84350578419856,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.125,
+        0.155,
+        0.175
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "mass_kg": 0.32,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {}
+    }
+  ],
+  "pipeline_mode": "01_raw_init",
+  "metadata": {
+    "display_title": "Real Scene 2 — Round Pedestal Table (PPT Hero Scene: Fruit Plate, Grapes, Tissue Box) [Ablation 1: Raw Init]"
+  }
+}

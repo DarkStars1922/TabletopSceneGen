@@ -1,0 +1,181 @@
+{
+  "table": {
+    "shape": "oval",
+    "width_m": 0.92,
+    "depth_m": 0.48,
+    "height_m": 0.72
+  },
+  "objects": [
+    {
+      "instance_id": "00_ceramic_mug",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "White ceramic mug",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.145,
+        0.108,
+        0.106
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.14,
+        -0.15
+      ],
+      "mass_kg": 0.36
+    },
+    {
+      "instance_id": "01_scissors",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Green-handled scissors",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.23,
+        0.078,
+        0.012
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.29,
+        0.1
+      ],
+      "mass_kg": 0.095
+    },
+    {
+      "instance_id": "02_green_tissue_box",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Green tissue box",
+      "is_container": true,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.165,
+        0.105,
+        0.105
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.22,
+        0.28
+      ],
+      "mass_kg": 0.17
+    },
+    {
+      "instance_id": "03_black_massage_gun",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Compact black massage gun",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.14,
+        0.17,
+        0.05
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.045,
+        0.22
+      ],
+      "mass_kg": 0.48
+    },
+    {
+      "instance_id": "04_remote_control",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "Handheld remote control",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.061,
+        0.175,
+        0.019
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.33,
+        -0.095
+      ],
+      "mass_kg": 0.095
+    },
+    {
+      "instance_id": "05_white_lint_roller",
+      "keep": true,
+      "reject_reason": "",
+      "refined_name": "White T-handled lint roller",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.265,
+        0.19,
+        0.05
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        -0.285,
+        0.15
+      ],
+      "mass_kg": 0.16
+    },
+    {
+      "instance_id": "06_fan",
+      "keep": false,
+      "reject_reason": "Cropped appliance at the far left is behind the table.",
+      "refined_name": "Background appliance",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.0,
+        0.0
+      ],
+      "mass_kg": 0.0
+    },
+    {
+      "instance_id": "07_obj",
+      "keep": false,
+      "reject_reason": "The cylinder is the head of 05_white_lint_roller, not a separate object.",
+      "refined_name": "Lint roller head",
+      "is_container": false,
+      "support_parent": "table",
+      "target_extents_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fix_elongation": false,
+      "table_xy_norm": [
+        0.0,
+        0.0
+      ],
+      "mass_kg": 0.0
+    }
+  ],
+  "audit_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation.",
+  "_meta": {
+    "model_used": "gpt-6.2-astra",
+    "usage": {
+      "prompt_tokens": 2232,
+      "completion_tokens": 1023,
+      "total_tokens": 3255,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  }
+}

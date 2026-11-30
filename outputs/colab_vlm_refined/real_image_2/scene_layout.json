@@ -1,0 +1,340 @@
+{
+  "scene_id": "real_image_2",
+  "source_image": "data/raw_images/real_world/real_image_2.png",
+  "camera": {
+    "width": 640,
+    "height": 532,
+    "fov_y_deg": 46.0,
+    "eye": [
+      0.0,
+      -0.82,
+      0.78
+    ],
+    "target": [
+      0.0,
+      0.0,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "round",
+    "width_m": 0.68,
+    "depth_m": 0.68,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "single_post",
+    "color_rgb": [
+      0.94,
+      0.93,
+      0.92
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_bunch",
+      "name": "Small bunch of red grapes",
+      "category": "bunch",
+      "mesh_path": "assets/00_bunch.glb",
+      "pose": {
+        "position_m": [
+          0.0,
+          -0.10200000000000001,
+          0.0
+        ],
+        "yaw_deg": 357.9375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1257,
+        0.0981,
+        0.0576
+      ],
+      "bbox_2d_norm": [
+        0.42272381782531737,
+        0.4649916296283367,
+        0.5714797019958496,
+        0.5524672672418862
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.195,
+        0.102,
+        0.082
+      ],
+      "mass_kg": 0.08,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.6907,
+        "final_iou": 0.7406,
+        "optimized_yaw_deg": 357.94
+      }
+    },
+    {
+      "instance_id": "01_green_apple",
+      "name": "Green apple",
+      "category": "green apple",
+      "mesh_path": "assets/01_green_apple.glb",
+      "pose": {
+        "position_m": [
+          -0.0748,
+          0.136,
+          0.0456
+        ],
+        "yaw_deg": 54.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0833,
+        0.0818,
+        0.0848
+      ],
+      "bbox_2d_norm": [
+        0.38030827045440674,
+        0.23000385216240152,
+        0.46482272148132325,
+        0.33422452508562145
+      ],
+      "support_parent": "05_pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.435,
+        0.456,
+        0.174
+      ],
+      "mass_kg": 0.2,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8609,
+        "final_iou": 0.8726,
+        "optimized_yaw_deg": 54.0
+      }
+    },
+    {
+      "instance_id": "02_white_tissue_box",
+      "name": "White tissue dispenser with protruding tissue",
+      "category": "white tissue box",
+      "mesh_path": "assets/02_white_tissue_box.glb",
+      "pose": {
+        "position_m": [
+          0.17,
+          0.09520000000000002,
+          0.0
+        ],
+        "yaw_deg": 337.9921875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1279,
+        0.1591,
+        0.2053
+      ],
+      "bbox_2d_norm": [
+        0.5878167152404785,
+        0.12727822476922623,
+        0.7474509239196777,
+        0.4278504164400576
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.664,
+        0.617,
+        0.595
+      ],
+      "mass_kg": 0.32,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7817,
+        "final_iou": 0.8691,
+        "optimized_yaw_deg": 337.99
+      }
+    },
+    {
+      "instance_id": "03_red_apple",
+      "name": "Red apple",
+      "category": "red apple",
+      "mesh_path": "assets/03_red_apple.glb",
+      "pose": {
+        "position_m": [
+          -0.17,
+          0.1564,
+          0.0456
+        ],
+        "yaw_deg": 50.0625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0802,
+        0.0811,
+        0.0894
+      ],
+      "bbox_2d_norm": [
+        0.2899969816207886,
+        0.2132690659358831,
+        0.3726334095001221,
+        0.31580537237990947
+      ],
+      "support_parent": "05_pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.437,
+        0.137,
+        0.093
+      ],
+      "mass_kg": 0.2,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9127,
+        "final_iou": 0.9441,
+        "optimized_yaw_deg": 50.06
+      }
+    },
+    {
+      "instance_id": "04_orange_persimmon",
+      "name": "Orange persimmon",
+      "category": "orange persimmon",
+      "mesh_path": "assets/04_orange_persimmon.glb",
+      "pose": {
+        "position_m": [
+          -0.12240000000000001,
+          0.0408,
+          0.0456
+        ],
+        "yaw_deg": 264.09375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.095,
+        0.095,
+        0.0698
+      ],
+      "bbox_2d_norm": [
+        0.3287921190261841,
+        0.29945911827338606,
+        0.4241455078125,
+        0.4043301773430151
+      ],
+      "support_parent": "05_pink_plate",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.566,
+        0.204,
+        0.086
+      ],
+      "mass_kg": 0.24,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9253,
+        "final_iou": 0.9434,
+        "optimized_yaw_deg": 264.09
+      }
+    },
+    {
+      "instance_id": "05_pink_plate",
+      "name": "Shallow pink plate",
+      "category": "pink plate",
+      "mesh_path": "assets/05_pink_plate.glb",
+      "pose": {
+        "position_m": [
+          -0.1292,
+          0.10200000000000001,
+          0.0
+        ],
+        "yaw_deg": 17.25,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.2334,
+        0.2336,
+        0.1086
+      ],
+      "bbox_2d_norm": [
+        0.25103330612182617,
+        0.23821692767282307,
+        0.48292341232299807,
+        0.4219723806444026
+      ],
+      "support_parent": "table",
+      "is_container": true,
+      "interior_z_offset_m": 0.0456,
+      "color_rgb": [
+        0.706,
+        0.459,
+        0.399
+      ],
+      "mass_kg": 0.23,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.3825,
+        "final_iou": 0.3842,
+        "optimized_yaw_deg": 17.25
+      }
+    }
+  ],
+  "pipeline_mode": "colab_vlm_refined",
+  "metadata": {
+    "display_title": "real_image_2 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+    "plane_fit_rmse_mm": 5.284,
+    "vlm_audit_notes": "The pink plate supports both apples and the persimmon; its height was reduced to reflect the shallow rim rather than the fruit above it. The grapes and tissue dispenser rest directly on the tabletop, and the dispenser height includes the exposed tissue.",
+    "rejected_outliers": []
+  }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="08_potted_plant">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.24667" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.006808" ixy="0.0" ixz="0.0" iyy="0.006447" iyz="0.0" izz="0.003114"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/08_potted_plant.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="08_potted_plant_mat">
+        <color rgba="0.473 0.461 0.391 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/08_potted_plant.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

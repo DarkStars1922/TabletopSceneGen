@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="folding_fan">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.01000" rpy="0 0 0"/>
+      <mass value="0.0900"/>
+      <inertia ixx="0.000008" ixy="0.0" ixz="0.0" iyy="0.000366" iyz="0.0" izz="0.000368"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/folding_fan.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="folding_fan_mat">
+        <color rgba="0.340 0.210 0.130 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/folding_fan.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "real_image_1",
+    "path": "data\\raw_images\\real_world\\real_image_1.png",
+    "split": "real_world",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 1280,
+    "height": 720,
+    "mode": "RGB",
+    "description": "Real-world tabletop capture #1"
+  },
+  {
+    "id": "real_image_2",
+    "path": "data\\raw_images\\real_world\\real_image_2.png",
+    "split": "real_world",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2772,
+    "height": 2304,
+    "mode": "RGB",
+    "description": "Real-world tabletop capture #2"
+  },
+  {
+    "id": "real_image_3",
+    "path": "data\\raw_images\\real_world\\real_image_3.png",
+    "split": "real_world",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 4096,
+    "height": 2304,
+    "mode": "RGB",
+    "description": "Real-world tabletop capture #3"
+  },
+  {
+    "id": "real_image_4",
+    "path": "data\\raw_images\\real_world\\real_image_4.png",
+    "split": "real_world",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2848,
+    "height": 1600,
+    "mode": "RGB",
+    "description": "Real-world tabletop capture #4"
+  },
+  {
+    "id": "scene_image_1",
+    "path": "data\\raw_images\\benchmark_tabletop\\scene_image_1.png",
+    "split": "benchmark",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 1808,
+    "height": 1808,
+    "mode": "RGB",
+    "description": "TabletopGen benchmark scene #1"
+  },
+  {
+    "id": "scene_image_2",
+    "path": "data\\raw_images\\benchmark_tabletop\\scene_image_2.png",
+    "split": "benchmark",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2304,
+    "height": 1728,
+    "mode": "RGB",
+    "description": "TabletopGen benchmark scene #2"
+  },
+  {
+    "id": "scene_image_3",
+    "path": "data\\raw_images\\benchmark_tabletop\\scene_image_3.png",
+    "split": "benchmark",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2304,
+    "height": 1728,
+    "mode": "RGB",
+    "description": "TabletopGen benchmark scene #3"
+  },
+  {
+    "id": "scene_image_5",
+    "path": "data\\raw_images\\benchmark_tabletop\\scene_image_5.png",
+    "split": "benchmark",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2304,
+    "height": 1728,
+    "mode": "RGB",
+    "description": "TabletopGen benchmark scene #5"
+  },
+  {
+    "id": "scene_image_8",
+    "path": "data\\raw_images\\benchmark_tabletop\\scene_image_8.png",
+    "split": "benchmark",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2304,
+    "height": 1728,
+    "mode": "RGB",
+    "description": "TabletopGen benchmark scene #8"
+  },
+  {
+    "id": "scene_image_12",
+    "path": "data\\raw_images\\benchmark_tabletop\\scene_image_12.png",
+    "split": "benchmark",
+    "source": "D-Robotics-AI-Lab/TabletopGen",
+    "width": 2304,
+    "height": 1728,
+    "mode": "RGB",
+    "description": "TabletopGen benchmark scene #12"
+  }
+]

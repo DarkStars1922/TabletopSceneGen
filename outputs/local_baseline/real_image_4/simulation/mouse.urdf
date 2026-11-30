@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="mouse">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.01900" rpy="0 0 0"/>
+      <mass value="0.1100"/>
+      <inertia ixx="0.000114" ixy="0.0" ixz="0.0" iyy="0.000051" iyz="0.0" izz="0.000139"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/mouse.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="mouse_mat">
+        <color rgba="0.120 0.120 0.130 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/mouse.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

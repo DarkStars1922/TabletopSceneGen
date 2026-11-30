@@ -1,0 +1,11 @@
+{
+  "scene_id": "real_image_2",
+  "mode": "colab_vlm_refined",
+  "kept_objects": 6,
+  "rejected_outliers": [],
+  "collisions_before": 0,
+  "collisions_after": 0,
+  "max_penetration_mm": 0.0,
+  "stability_rate": 1.0,
+  "vlm_notes": "The pink plate supports both apples and the persimmon; its height was reduced to reflect the shallow rim rather than the fruit above it. The grapes and tissue dispenser rest directly on the tabletop, and the dispenser height includes the exposed tissue."
+}

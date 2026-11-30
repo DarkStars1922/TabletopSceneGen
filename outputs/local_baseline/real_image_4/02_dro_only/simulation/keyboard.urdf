@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="keyboard">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.00800" rpy="0 0 0"/>
+      <mass value="0.4200"/>
+      <inertia ixx="0.000472" ixy="0.0" ixz="0.0" iyy="0.003593" iyz="0.0" izz="0.004047"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/keyboard.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="keyboard_mat">
+        <color rgba="0.460 0.470 0.490 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/keyboard.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

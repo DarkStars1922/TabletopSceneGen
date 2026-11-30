@@ -1,0 +1,94 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_4",
+  "settle_steps": 0,
+  "total_objects": 9,
+  "stable_objects": 3,
+  "stability_rate": 0.3333333333333333,
+  "collision_pairs": 6,
+  "max_penetration_mm": 55.577400521831635,
+  "mean_displacement_mm": 31.24995004353805,
+  "per_object": [
+    {
+      "instance_id": "left_plant",
+      "displacement_m": 0.04391594867867464,
+      "tilt_deg": 16.343555174114535,
+      "floating_gap_m": 0.017209631853186424,
+      "max_penetration_m": 0.03141919626528025,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "water_jug",
+      "displacement_m": 0.05588542387130924,
+      "tilt_deg": 29.95735184196173,
+      "floating_gap_m": 0.008644633427752353,
+      "max_penetration_m": 0.05557740052183163,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "white_tissue",
+      "displacement_m": 0.05267188480696758,
+      "tilt_deg": 36.539629586768285,
+      "floating_gap_m": 0.005431094363410695,
+      "max_penetration_m": 0.05557740052183163,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "drawer_stack",
+      "displacement_m": 0.0064411636981921505,
+      "tilt_deg": 1.9943905581127026,
+      "floating_gap_m": 0.0030583825409077805,
+      "max_penetration_m": 0.003979742537981612,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "bananas",
+      "displacement_m": 0.025058491988073042,
+      "tilt_deg": 25.725859167707572,
+      "floating_gap_m": 0.00019295865099901166,
+      "max_penetration_m": 0.0292535686318518,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "monitor",
+      "displacement_m": 0.03316783347535747,
+      "tilt_deg": 12.598333810221211,
+      "floating_gap_m": 0.008742918981449962,
+      "max_penetration_m": 0.02873519352224413,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "keyboard",
+      "displacement_m": 0.034393492223914544,
+      "tilt_deg": 19.602360247274735,
+      "floating_gap_m": 0.009527958886840512,
+      "max_penetration_m": 0.0292535686318518,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "mouse",
+      "displacement_m": 0.013035965159485914,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.013035965159485914,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "right_plant",
+      "displacement_m": 0.01667934648986784,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.01667934648986784,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

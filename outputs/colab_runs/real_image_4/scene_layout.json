@@ -1,0 +1,578 @@
+{
+  "scene_id": "real_image_4",
+  "source_image": "colab_stage/real_image_4/input_resized.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 47.0,
+    "eye": [
+      0.0,
+      -1.12,
+      0.84
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.08
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "rect",
+    "width_m": 1.22,
+    "depth_m": 0.62,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "four_legs",
+    "color_rgb": [
+      0.88,
+      0.82,
+      0.77
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_computer_mouse",
+      "name": "Computer Mouse",
+      "category": "computer mouse",
+      "mesh_path": "assets/00_computer_mouse.glb",
+      "pose": {
+        "position_m": [
+          0.5419906295237134,
+          -0.2328218574904192,
+          0.0
+        ],
+        "yaw_deg": 24.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.061579298228025436,
+        0.09776166826486588,
+        0.04829224571585655
+      ],
+      "bbox_2d_norm": [
+        0.6994487762451171,
+        0.5436187871474053,
+        0.7428529739379883,
+        0.6337314653462925
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.152,
+        0.141,
+        0.127
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7244,
+        "final_iou": 0.8906,
+        "optimized_yaw_deg": 24.0
+      }
+    },
+    {
+      "instance_id": "01_keyboard",
+      "name": "Keyboard",
+      "category": "keyboard",
+      "mesh_path": "assets/01_keyboard.glb",
+      "pose": {
+        "position_m": [
+          0.40291092355805824,
+          -0.212725286826375,
+          0.0
+        ],
+        "yaw_deg": 176.0625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.3661351799964905,
+        0.1297137439250946,
+        0.019999999552965164
+      ],
+      "bbox_2d_norm": [
+        0.5079529285430908,
+        0.5359657934875913,
+        0.681023359298706,
+        0.6299116747435675
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.587,
+        0.584,
+        0.574
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7726,
+        "final_iou": 0.8391,
+        "optimized_yaw_deg": 176.06
+      }
+    },
+    {
+      "instance_id": "02_dark_water_bottle",
+      "name": "Dark Water Bottle",
+      "category": "dark water bottle",
+      "mesh_path": "assets/02_dark_water_bottle.glb",
+      "pose": {
+        "position_m": [
+          0.05,
+          -0.05,
+          0.0
+        ],
+        "yaw_deg": 315.4921875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        1.2484372854232788,
+        1.2157528400421143,
+        1.8226940631866455
+      ],
+      "bbox_2d_norm": [
+        0.18328641653060912,
+        0.3736837968043724,
+        0.3007063865661621,
+        0.6069552828771514
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.306,
+        0.264,
+        0.226
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7243,
+        "final_iou": 0.7449,
+        "optimized_yaw_deg": 315.49
+      }
+    },
+    {
+      "instance_id": "03_computer_monitor",
+      "name": "Computer Monitor",
+      "category": "computer monitor",
+      "mesh_path": "assets/03_computer_monitor.glb",
+      "pose": {
+        "position_m": [
+          0.30115818619728085,
+          0.14167916119098664,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.5776836276054382,
+        0.29664167761802673,
+        0.4247286319732666
+      ],
+      "bbox_2d_norm": [
+        0.4604167938232422,
+        0.08590124711207786,
+        0.7543449401855469,
+        0.44852512237591274
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.045,
+        0.046,
+        0.036
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8801,
+        "final_iou": 0.8801,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "04_white_tissue_box",
+      "name": "White Tissue Box",
+      "category": "white tissue box",
+      "mesh_path": "assets/04_white_tissue_box.glb",
+      "pose": {
+        "position_m": [
+          -0.5027844991744522,
+          0.2180134635394874,
+          0.0
+        ],
+        "yaw_deg": 85.21875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.13074971735477448,
+        0.16410383582115173,
+        0.16420438885688782
+      ],
+      "bbox_2d_norm": [
+        0.308868932723999,
+        0.3045265717698735,
+        0.37606287002563477,
+        0.4372120566759388
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.854,
+        0.807,
+        0.769
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8513,
+        "final_iou": 0.8789,
+        "optimized_yaw_deg": 85.22
+      }
+    },
+    {
+      "instance_id": "05_drawer_organizer",
+      "name": "Drawer Organizer",
+      "category": "drawer organizer",
+      "mesh_path": "assets/05_drawer_organizer.glb",
+      "pose": {
+        "position_m": [
+          -0.05796161451162821,
+          0.17724559011520674,
+          0.0
+        ],
+        "yaw_deg": 267.046875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.2138068825006485,
+        0.2326497733592987,
+        0.24328935146331787
+      ],
+      "bbox_2d_norm": [
+        0.3688488245010376,
+        0.21610379915409858,
+        0.46733741760253905,
+        0.4365978426661379
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.755,
+        0.553,
+        0.405
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9373,
+        "final_iou": 0.9397,
+        "optimized_yaw_deg": 267.05
+      }
+    },
+    {
+      "instance_id": "06_potted_plant",
+      "name": "Potted Plant",
+      "category": "potted plant",
+      "mesh_path": "assets/06_potted_plant.glb",
+      "pose": {
+        "position_m": [
+          -0.35911980070890903,
+          0.020627142063680676,
+          0.0
+        ],
+        "yaw_deg": 27.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.34351158142089844,
+        0.3429352343082428,
+        0.22896941006183624
+      ],
+      "bbox_2d_norm": [
+        0.18547341823577881,
+        0.21269905185832103,
+        0.2994698047637939,
+        0.4115108654462578
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.195,
+        0.221,
+        0.169
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7303,
+        "final_iou": 0.8543,
+        "optimized_yaw_deg": 27.0
+      }
+    },
+    {
+      "instance_id": "07_banana",
+      "name": "Banana",
+      "category": "banana",
+      "mesh_path": "assets/07_banana.glb",
+      "pose": {
+        "position_m": [
+          -0.4950665743380547,
+          0.08006515746668705,
+          0.0
+        ],
+        "yaw_deg": 9.5625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.16893839836120605,
+        0.14011186361312866,
+        0.030341560021042824
+      ],
+      "bbox_2d_norm": [
+        0.3664057493209839,
+        0.4702572033368828,
+        0.45943217277526854,
+        0.5861738308414465
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.882,
+        0.804,
+        0.455
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.6385,
+        "final_iou": 0.8242,
+        "optimized_yaw_deg": 9.56
+      }
+    },
+    {
+      "instance_id": "08_potted_plant",
+      "name": "Potted Plant",
+      "category": "potted plant",
+      "mesh_path": "assets/08_potted_plant.glb",
+      "pose": {
+        "position_m": [
+          0.3967120806749179,
+          -0.03310062940965164,
+          0.0
+        ],
+        "yaw_deg": 47.25,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.25705018639564514,
+        0.28882402181625366,
+        0.49333178997039795
+      ],
+      "bbox_2d_norm": [
+        0.6933618545532226,
+        0.23915178619936545,
+        0.765531063079834,
+        0.41667932926862394
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.473,
+        0.461,
+        0.391
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.5501,
+        "final_iou": 0.568,
+        "optimized_yaw_deg": 47.25
+      }
+    },
+    {
+      "instance_id": "09_banana",
+      "name": "Banana",
+      "category": "banana",
+      "mesh_path": "assets/09_banana.glb",
+      "pose": {
+        "position_m": [
+          -0.5094960451488492,
+          -0.08610451285339366,
+          0.0
+        ],
+        "yaw_deg": 331.998046875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.08596009761095047,
+        0.1812794953584671,
+        0.03093639947474003
+      ],
+      "bbox_2d_norm": [
+        0.40924344062805174,
+        0.4714597826707015,
+        0.45928354263305665,
+        0.5855814332922245
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.893,
+        0.819,
+        0.457
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.2696,
+        "final_iou": 0.7728,
+        "optimized_yaw_deg": 332.0
+      }
+    },
+    {
+      "instance_id": "10_banana",
+      "name": "Banana",
+      "category": "banana",
+      "mesh_path": "assets/10_banana.glb",
+      "pose": {
+        "position_m": [
+          -0.5124218147365325,
+          -0.22957968575264,
+          0.0
+        ],
+        "yaw_deg": 27.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.14186276495456696,
+        0.06333991885185242,
+        0.044343501329422
+      ],
+      "bbox_2d_norm": [
+        0.36698949337005615,
+        0.477312366554568,
+        0.44045200347900393,
+        0.5736965556138083
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.879,
+        0.801,
+        0.46
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.5214,
+        "final_iou": 0.8159,
+        "optimized_yaw_deg": 27.0
+      }
+    }
+  ],
+  "pipeline_mode": "colab_neural",
+  "metadata": {
+    "display_title": "real_image_4 (Colab Neural 3D + DRO + Collision-Free TSA)",
+    "plane_fit_rmse_mm": 5.104
+  }
+}

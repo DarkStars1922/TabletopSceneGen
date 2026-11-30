@@ -1,0 +1,719 @@
+"""Generate clean, standards-compliant Google Colab notebooks in lab/colab/.
+
+Optimized for Google Colab Pro/Pro+ (1,000 Compute Units -> A100 40GB / L4 24GB),
+with automatic graceful fallback to free T4 15GB.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+
+def md_cell(text: str) -> Dict[str, Any]:
+    return {
+        "cell_type": "markdown",
+        "metadata": {},
+        "source": [line + "\n" for line in text.strip("\n").splitlines()],
+    }
+
+
+def code_cell(code: str) -> Dict[str, Any]:
+    return {
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": [line + "\n" for line in code.strip("\n").splitlines()],
+    }
+
+
+def make_notebook(cells: List[Dict[str, Any]], title: str, gpu_type: str = "A100") -> Dict[str, Any]:
+    return {
+        "nbformat": 4,
+        "nbformat_minor": 5,
+        "metadata": {
+            "colab": {
+                "name": title,
+                "provenance": [],
+                "gpuType": gpu_type,
+                "collapsed_sections": [],
+            },
+            "kernelspec": {
+                "name": "python3",
+                "display_name": "Python 3",
+            },
+            "language_info": {
+                "name": "python",
+            },
+            "accelerator": "GPU",
+        },
+        "cells": cells,
+    }
+
+
+def build_tabletopgen_colab() -> Dict[str, Any]:
+    cells = [
+        md_cell(
+            """# TabletopSceneGen — 开源免 API 旗舰桌面场景生成与仿真流水线 (Colab A100/L4/T4)
+
+本 Notebook 对应计算机图形学最终大实验 **「推荐主题 3：桌面场景生成」**，深度复现并改进 `D-Robotics-AI-Lab/TabletopGen (ECCV 2026)`：
+- **零商业 API 费用**：将原版依赖的 3 个付费 API（Seedream / 腾讯混元云 API / GPT-4o）全部替换为 **100% 开源免费的旗舰权重**。
+- **充分利用 1,000 Compute Units（推荐 A100 40GB 或 L4 24GB）**：
+  1. **Stage 1（2D 实例检测与分割）**：`Grounding DINO` + `SAM ViT-Huge`（`facebook/sam-vit-huge`）高精度抠出桌面与所有桌面物体。
+  2. **Stage 2（尺度深度估计与桌面平面拟合）**：`Depth Anything V2 Metric Indoor Large` + **RANSAC 桌面平面拟合**。
+  3. **Stage 3（单图 3D 资产生成，支持双引擎消融对比）**：
+     - 旗舰模式（推荐 A100/L4）：开源 **`tencent/Hunyuan3D-2`**（`Hunyuan3DDiTFlowMatchingPipeline` + 可选 `Hunyuan3DPaintPipeline` PBR 贴图生成），正是 TabletopGen 同源 3D 生成模型！
+     - 轻量对照模式（适配 T4 / 消融对比）：**`stabilityai/TripoSR`**。
+  4. **Stage 4（DRO 旋转优化 + 俯视防穿模对齐 + 仿真资产组装）**：调用本仓库 `src/` 核心算法进行可微旋转优化与碰撞消解，导出 **GLB + URDF + MuJoCo MJCF**。
+  5. **Stage 5（真实 PyBullet + MuJoCo 刚体落桌仿真验证 & 视频导出）**：自动同步至 Google Drive 并打包下载回本地 `lab/outputs/`！
+
+> **运行前 1 步操作**：菜单栏 `代码执行程序 (Runtime)` → `更改运行时类型 (Change runtime type)` → 选择 **A100 GPU**（或 **L4 GPU**），然后点击 **全部运行 (Run all)**。"""
+        ),
+        code_cell(
+            """#@title 1. 检查 GPU 显存、挂载 Google Drive 并加载项目代码包
+import os, sys, zipfile
+from pathlib import Path
+import torch
+
+!nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+assert torch.cuda.is_available(), "未检测到 GPU！请在 Runtime -> Change runtime type 选择 A100 或 L4 GPU。"
+
+gpu_name = torch.cuda.get_device_name(0)
+vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+print(f"Detected GPU: {gpu_name} ({vram_gb:.1f} GB VRAM)")
+
+WORK_DIR = Path("/content/tabletop_lab")
+WORK_DIR.mkdir(parents=True, exist_ok=True)
+DRIVE_ROOT = Path("/content/drive/MyDrive/TabletopSceneGen")
+DRIVE_OUT_DIR = DRIVE_ROOT / "Outputs"
+DRIVE_BUNDLE_CANDIDATES = [
+    Path("/content/TabletopSceneGen_Colab_Bundle.zip"),
+    DRIVE_ROOT / "TabletopSceneGen_Colab_Bundle.zip",
+    Path("/content/drive/MyDrive/TabletopSceneGen_Colab_Bundle.zip"),
+]
+
+USE_GOOGLE_DRIVE = True #@param {type:"boolean"}
+if USE_GOOGLE_DRIVE:
+    try:
+        from google.colab import drive
+        drive.mount("/content/drive")
+        DRIVE_OUT_DIR.mkdir(parents=True, exist_ok=True)
+        print("Google Drive mounted ->", DRIVE_OUT_DIR)
+    except Exception as e:
+        print("Google Drive mount skipped:", e)
+        USE_GOOGLE_DRIVE = False
+
+bundle_found = next((p for p in DRIVE_BUNDLE_CANDIDATES if p.exists()), None)
+if bundle_found is None:
+    print("请在下方弹窗上传本地文件：lab/colab/TabletopSceneGen_Colab_Bundle.zip（约 3.5MB）")
+    from google.colab import files
+    uploaded = files.upload()
+    for fname in uploaded:
+        if fname.endswith(".zip"):
+            bundle_found = Path("/content") / fname
+            break
+
+assert bundle_found is not None and bundle_found.exists(), "请先上传 TabletopSceneGen_Colab_Bundle.zip！"
+with zipfile.ZipFile(bundle_found, "r") as zf:
+    zf.extractall(WORK_DIR)
+
+if str(WORK_DIR) not in sys.path:
+    sys.path.insert(0, str(WORK_DIR))
+
+print("Workspace ready:", WORK_DIR)
+for p in sorted((WORK_DIR / "data/raw_images/real_world").glob("*.png")):
+    print(" -", p.name)"""
+        ),
+        code_cell(
+            """#@title 2. 选择 3D 生成模型与待重建场景（A100 强烈推荐 hunyuan3d_2 + ALL_REAL）
+SCENE_SELECTION = "ALL_REAL" #@param ["real_image_2", "real_image_1", "real_image_3", "real_image_4", "ALL_REAL"]
+MESH_BACKEND = "hunyuan3d_2" #@param ["hunyuan3d_2", "triposr"]
+ENABLE_HUNYUAN_PAINT = True #@param {type:"boolean"}
+HUNYUAN_STEPS = 40 #@param {type:"slider", min:20, max:60, step:5}
+BOX_THRESHOLD = 0.22 #@param {type:"slider", min:0.15, max:0.55, step:0.01}
+RUN_TURNTABLE = True #@param {type:"boolean"}
+
+# 如果显存低于 20GB (如 T4)，自动安全降级为轻量模式防止 OOM
+if vram_gb < 20.0 and MESH_BACKEND == "hunyuan3d_2":
+    print("VRAM < 20GB detected -> switching to triposr (safe for T4 15GB).")
+    MESH_BACKEND = "triposr"
+    ENABLE_HUNYUAN_PAINT = False
+
+SAM_MODEL_ID = "facebook/sam-vit-huge" if vram_gb >= 20.0 else "facebook/sam-vit-base"
+DEPTH_MODEL_ID = (
+    "depth-anything/Depth-Anything-V2-Metric-Indoor-Large-hf"
+    if vram_gb >= 20.0
+    else "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf"
+)
+print(f"Profile -> MESH_BACKEND={MESH_BACKEND}, PAINT={ENABLE_HUNYUAN_PAINT}, SAM={SAM_MODEL_ID}, DEPTH={DEPTH_MODEL_ID}")
+
+SCENE_PROMPTS = {
+    "real_image_1": {
+        "prompt": "green block . orange cube . pink plate . blue cup . black box .",
+        "table_prompt": "white square table .",
+        "table": {"shape": "rect", "width_m": 0.82, "depth_m": 0.82, "pedestal_style": "single_post", "color_rgb": [0.95, 0.95, 0.94]},
+        "camera": {"fov_y_deg": 44.0, "eye": [0.0, -0.96, 0.78], "target": [0.0, 0.02, 0.02]},
+    },
+    "real_image_2": {
+        "prompt": "pink plate . red apple . green apple . orange persimmon . bunch of grapes . white tissue box .",
+        "table_prompt": "round white table .",
+        "table": {"shape": "round", "width_m": 0.68, "depth_m": 0.68, "pedestal_style": "single_post", "color_rgb": [0.94, 0.93, 0.92]},
+        "camera": {"fov_y_deg": 46.0, "eye": [0.0, -0.82, 0.78], "target": [0.0, 0.0, 0.02]},
+    },
+    "real_image_3": {
+        "prompt": "white lint roller . folding fan . black massage gun . ceramic mug . green tissue box . scissors . remote control .",
+        "table_prompt": "wooden coffee table .",
+        "table": {"shape": "oval", "width_m": 0.92, "depth_m": 0.48, "pedestal_style": "shelf_oval", "color_rgb": [0.72, 0.56, 0.39]},
+        "camera": {"fov_y_deg": 45.0, "eye": [0.0, -0.86, 0.72], "target": [0.0, 0.02, 0.02]},
+    },
+    "real_image_4": {
+        "prompt": "computer monitor . keyboard . computer mouse . dark water bottle . white tissue box . drawer organizer . banana . potted plant .",
+        "table_prompt": "wooden desk .",
+        "table": {"shape": "rect", "width_m": 1.22, "depth_m": 0.62, "pedestal_style": "four_legs", "color_rgb": [0.88, 0.82, 0.77]},
+        "camera": {"fov_y_deg": 47.0, "eye": [0.0, -1.12, 0.84], "target": [0.0, 0.02, 0.08]},
+    },
+}
+
+SCENES_TO_RUN = list(SCENE_PROMPTS.keys()) if SCENE_SELECTION == "ALL_REAL" else [SCENE_SELECTION]
+print("Queued scenes:", SCENES_TO_RUN)"""
+        ),
+        code_cell(
+            """%%bash
+# 3. 安装通用视觉、物理仿真（PyBullet + MuJoCo）与 3D 网格依赖
+# 锁定 transformers==4.49.0 以严格兼容 Hunyuan3D-2 的 DINOv2 state_dict 权重键名
+pip install -q "transformers==4.49.0" "diffusers==0.32.2" "huggingface-hub>=0.26.0,<1.0" accelerate timm einops omegaconf trimesh scipy scikit-image matplotlib "imageio[ffmpeg]" pybullet mujoco rembg onnxruntime-gpu pymeshlab xatlas
+echo "Core vision + physics libraries ready!" """
+        ),
+        code_cell(
+            """#@title 4. 安装选定的 3D 生成引擎（Hunyuan3D-2 或 TripoSR）
+import subprocess, os
+
+if MESH_BACKEND == "hunyuan3d_2":
+    if not os.path.exists("/content/Hunyuan3D-2"):
+        subprocess.run(["git", "clone", "-q", "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git", "/content/Hunyuan3D-2"], check=True)
+    subprocess.run(["pip", "install", "-q", "-r", "/content/Hunyuan3D-2/requirements.txt"], check=False)
+    subprocess.run(["pip", "install", "-q", "-e", "/content/Hunyuan3D-2"], check=True)
+    if ENABLE_HUNYUAN_PAINT:
+        # 尝试编译纹理光栅化扩展（若失败则自动优雅回退到纯几何 + 视角颜色投影，不影响流水线）
+        r1 = subprocess.run(["pip", "install", "-q", "."], cwd="/content/Hunyuan3D-2/hy3dgen/texgen/custom_rasterizer", check=False)
+        r2 = subprocess.run(["python", "setup.py", "build_ext", "--inplace"], cwd="/content/Hunyuan3D-2/hy3dgen/texgen/differentiable_renderer", check=False)
+        if r1.returncode != 0 or r2.returncode != 0:
+            print("[Notice] Texture rasterizer build skipped; will fall back cleanly to geometry + color projection if paint fails.")
+else:
+    if not os.path.exists("/content/TripoSR"):
+        subprocess.run(["git", "clone", "-q", "https://github.com/VAST-AI-Research/TripoSR.git", "/content/TripoSR"], check=True)
+    subprocess.run(["pip", "install", "-q", "PyMCubes"], check=True)
+
+print(f"3D engine ({MESH_BACKEND}) setup finished!")"""
+        ),
+        code_cell(
+            """#@title 5. Stage 1 & 2: GroundingDINO + SAM 高精度实例分割 + Depth Anything V2 尺度深度
+import gc, json
+import numpy as np
+from PIL import Image
+import matplotlib.pyplot as plt
+import torch
+from transformers import (
+    AutoProcessor,
+    AutoModelForZeroShotObjectDetection,
+    SamModel,
+    SamProcessor,
+    AutoImageProcessor,
+    AutoModelForDepthEstimation,
+)
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+print("Loading Grounding DINO...")
+gdino_id = "IDEA-Research/grounding-dino-tiny"
+gdino_proc = AutoProcessor.from_pretrained(gdino_id)
+gdino_model = AutoModelForZeroShotObjectDetection.from_pretrained(gdino_id).to(device).eval()
+
+print(f"Loading {SAM_MODEL_ID}...")
+sam_proc = SamProcessor.from_pretrained(SAM_MODEL_ID)
+sam_model = SamModel.from_pretrained(SAM_MODEL_ID).to(device).eval()
+
+print(f"Loading {DEPTH_MODEL_ID}...")
+depth_proc = AutoImageProcessor.from_pretrained(DEPTH_MODEL_ID)
+depth_model = AutoModelForDepthEstimation.from_pretrained(DEPTH_MODEL_ID).to(device).eval()
+
+
+def box_iou_xyxy(a, b):
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    return inter / max(area_a + area_b - inter, 1e-6)
+
+
+def run_stage1_and_stage2(scene_id: str) -> Path:
+    cfg = SCENE_PROMPTS[scene_id]
+    img_path = WORK_DIR / "data/raw_images/real_world" / f"{scene_id}.png"
+    image = Image.open(img_path).convert("RGB")
+    max_side = 1280
+    if max(image.size) > max_side:
+        scale = max_side / max(image.size)
+        image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
+    W, H = image.size
+    rgb_np = np.asarray(image, dtype=np.float32) / 255.0
+
+    stage_dir = WORK_DIR / "colab_stage" / scene_id
+    if stage_dir.exists():
+        import shutil as _shutil
+        _shutil.rmtree(stage_dir, ignore_errors=True)
+    for sub in ("masks", "crops", "raw_meshes"):
+        (stage_dir / sub).mkdir(parents=True, exist_ok=True)
+    image.save(stage_dir / "input_resized.png")
+
+    # 1) GroundingDINO 物体检测
+    inputs = gdino_proc(images=image, text=cfg["prompt"], return_tensors="pt").to(device)
+    with torch.no_grad():
+        outputs = gdino_model(**inputs)
+    res = gdino_proc.post_process_grounded_object_detection(
+        outputs, inputs.input_ids, threshold=BOX_THRESHOLD, text_threshold=0.24, target_sizes=[(H, W)]
+    )[0]
+
+    order = torch.argsort(res["scores"], descending=True).tolist()
+    kept = []
+    for idx in order:
+        box = res["boxes"][idx].cpu().tolist()
+        label = str(res["labels"][idx]).strip()
+        score = float(res["scores"][idx])
+        area_ratio = ((box[2] - box[0]) * (box[3] - box[1])) / (W * H)
+        if area_ratio > 0.28 or area_ratio < 0.0003:
+            continue
+        if any(box_iou_xyxy(box, k["box"]) > 0.72 for k in kept):
+            continue
+        kept.append({"box": box, "label": label, "score": score})
+
+    # 2) SAM 逐实例高精度分割 + 透明前景抠图
+    objects_meta = []
+    for i, det in enumerate(kept):
+        box = det["box"]
+        sam_in = sam_proc(image, input_boxes=[[[box]]], return_tensors="pt").to(device)
+        with torch.no_grad():
+            sam_out = sam_model(**sam_in)
+        masks = sam_proc.image_processor.post_process_masks(
+            sam_out.pred_masks.cpu(), sam_in["original_sizes"].cpu(), sam_in["reshaped_input_sizes"].cpu()
+        )[0][0]
+        best_m_idx = int(torch.argmax(sam_out.iou_scores[0, 0]).item())
+        mask = masks[best_m_idx].numpy().astype(np.uint8) * 255
+
+        safe_label = "".join(c if c.isalnum() else "_" for c in det["label"].lower()).strip("_") or "obj"
+        oid = f"{i:02d}_{safe_label[:20]}"
+        Image.fromarray(mask).save(stage_dir / "masks" / f"{oid}.png")
+
+        ys, xs = np.where(mask > 127)
+        if len(xs) < 25:
+            continue
+        pad = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 0.14) + 10
+        x0, y0 = max(0, int(xs.min()) - pad), max(0, int(ys.min()) - pad)
+        x1, y1 = min(W, int(xs.max()) + pad), min(H, int(ys.max()) + pad)
+        rgba = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+        rgba[..., :3] = np.asarray(image)[y0:y1, x0:x1]
+        rgba[..., 3] = mask[y0:y1, x0:x1]
+        Image.fromarray(rgba, mode="RGBA").save(stage_dir / "crops" / f"{oid}.png")
+
+        mean_rgb = rgb_np[mask > 127].mean(axis=0).tolist()
+        objects_meta.append({
+            "id": oid,
+            "name": det["label"].title(),
+            "category": det["label"].lower(),
+            "score": round(det["score"], 3),
+            "bbox_2d_norm": [box[0] / W, box[1] / H, box[2] / W, box[3] / H],
+            "mask_file": f"masks/{oid}.png",
+            "crop_file": f"crops/{oid}.png",
+            "mesh_file": f"raw_meshes/{oid}.glb",
+            "is_container": any(k in det["label"].lower() for k in ("plate", "bowl", "tray", "dish")),
+            "color_rgb": [round(float(c), 3) for c in mean_rgb],
+        })
+
+    # 3) 桌面区域分割 + Depth Anything V2 尺度深度
+    t_in = gdino_proc(images=image, text=cfg["table_prompt"], return_tensors="pt").to(device)
+    with torch.no_grad():
+        t_out = gdino_model(**t_in)
+    t_res = gdino_proc.post_process_grounded_object_detection(
+        t_out, t_in.input_ids, threshold=0.22, text_threshold=0.2, target_sizes=[(H, W)]
+    )[0]
+    if len(t_res["boxes"]) > 0:
+        t_box = t_res["boxes"][0].cpu().tolist()
+        ts_in = sam_proc(image, input_boxes=[[[t_box]]], return_tensors="pt").to(device)
+        with torch.no_grad():
+            ts_out = sam_model(**ts_in)
+        t_masks = sam_proc.image_processor.post_process_masks(
+            ts_out.pred_masks.cpu(), ts_in["original_sizes"].cpu(), ts_in["reshaped_input_sizes"].cpu()
+        )[0][0]
+        t_mask = t_masks[int(torch.argmax(ts_out.iou_scores[0, 0]).item())].numpy().astype(np.uint8) * 255
+        Image.fromarray(t_mask).save(stage_dir / "table_mask.png")
+
+    d_in = depth_proc(images=image, return_tensors="pt").to(device)
+    with torch.no_grad():
+        d_out = depth_model(**d_in)
+    depth_pred = torch.nn.functional.interpolate(
+        d_out.predicted_depth.unsqueeze(1), size=(H, W), mode="bicubic", align_corners=False
+    ).squeeze().cpu().numpy().astype(np.float32)
+    np.save(stage_dir / "depth.npy", depth_pred)
+
+    stage_manifest = {
+        "scene_id": scene_id,
+        "source_image": "input_resized.png",
+        "camera": {**cfg["camera"], "width": 640, "height": int(round(640 * H / W))},
+        "table": cfg["table"],
+        "objects": objects_meta,
+    }
+    (stage_dir / "stage_manifest.json").write_text(json.dumps(stage_manifest, indent=2), encoding="utf-8")
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    axes[0].imshow(image); axes[0].set_title(f"{scene_id}: Input ({len(objects_meta)} objs)"); axes[0].axis("off")
+    overlay = rgb_np.copy()
+    cmap = plt.get_cmap("tab10")
+    for idx, o in enumerate(objects_meta):
+        m = np.asarray(Image.open(stage_dir / o["mask_file"])) > 127
+        overlay[m] = 0.55 * overlay[m] + 0.45 * np.array(cmap(idx % 10)[:3])
+    axes[1].imshow(np.clip(overlay, 0, 1)); axes[1].set_title("GroundingDINO + SAM Masks"); axes[1].axis("off")
+    axes[2].imshow(depth_pred, cmap="inferno"); axes[2].set_title("Depth Anything V2 (Metric)"); axes[2].axis("off")
+    plt.tight_layout()
+    plt.savefig(stage_dir / "stage1_2_overview.png", dpi=140)
+    plt.show()
+    return stage_dir
+
+
+STAGE_DIRS = [run_stage1_and_stage2(sid) for sid in SCENES_TO_RUN]
+
+del gdino_model, sam_model, depth_model
+gc.collect()
+torch.cuda.empty_cache()
+print("Stage 1 & 2 complete! GPU memory cleared.")"""
+        ),
+        code_cell(
+            """#@title 6. Stage 3: 单图 3D 资产重建 (Hunyuan3D-2 旗舰模型 / TripoSR)
+import sys, gc, json
+import numpy as np
+from PIL import Image
+import torch
+import trimesh
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+if "STAGE_DIRS" not in globals() or not STAGE_DIRS:
+    STAGE_DIRS = [WORK_DIR / "colab_stage" / sid for sid in SCENES_TO_RUN]
+    print("Auto-restored STAGE_DIRS from disk:", [p.name for p in STAGE_DIRS])
+
+if MESH_BACKEND == "hunyuan3d_2":
+    if "/content/Hunyuan3D-2" not in sys.path:
+        sys.path.insert(0, "/content/Hunyuan3D-2")
+    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+
+    print("Loading tencent/Hunyuan3D-2 Shape Pipeline onto GPU...")
+    shape_pipe = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
+        "tencent/Hunyuan3D-2", torch_dtype=torch.float16, device=device
+    )
+
+    paint_pipe = None
+    if ENABLE_HUNYUAN_PAINT:
+        try:
+            from hy3dgen.texgen import Hunyuan3DPaintPipeline
+            print("Loading tencent/Hunyuan3D-2 Paint Pipeline (PBR Texture)...")
+            paint_pipe = Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")
+        except Exception as e:
+            print(f"[Notice] Paint pipeline unavailable ({e}); using clean shape + mean/crop vertex coloring.")
+            paint_pipe = None
+
+    for stage_dir in STAGE_DIRS:
+        manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
+        print(f"\\n=== [Hunyuan3D-2] Reconstructing {manifest['scene_id']} ({len(manifest['objects'])} objects) ===")
+        for obj in manifest["objects"]:
+            crop_im = Image.open(stage_dir / obj["crop_file"]).convert("RGBA")
+            mesh = shape_pipe(
+                image=crop_im,
+                num_inference_steps=int(HUNYUAN_STEPS),
+                octree_resolution=256,
+                generator=torch.manual_seed(42),
+            )[0]
+            if paint_pipe is not None:
+                try:
+                    mesh = paint_pipe(mesh, image=crop_im)
+                except Exception as pe:
+                    print(f"  [Warn] Paint skipped for {obj['id']}: {pe}")
+            # 如果未烘焙纹理，写入实例主色作为顶点色，保证所有查看器清晰着色
+            if isinstance(mesh, trimesh.Trimesh) and getattr(mesh.visual, "kind", None) != "texture":
+                rgba = [int(c * 255) for c in obj["color_rgb"]] + [255]
+                mesh.visual.vertex_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(mesh.vertices), 1))
+            mesh.export(str(stage_dir / obj["mesh_file"]))
+            print(f"  [OK] {obj['id']} -> exported {obj['mesh_file']}")
+
+    del shape_pipe
+    if paint_pipe is not None:
+        del paint_pipe
+else:
+    if "/content/TripoSR" not in sys.path:
+        sys.path.insert(0, "/content/TripoSR")
+    from tsr.system import TSR
+    from tsr.utils import resize_foreground
+
+    print("Loading stabilityai/TripoSR onto GPU...")
+    tsr_model = TSR.from_pretrained("stabilityai/TripoSR", config_name="config.yaml", weight_name="model.ckpt")
+    tsr_model.renderer.set_chunk_size(8192)
+    tsr_model.to(device)
+
+    for stage_dir in STAGE_DIRS:
+        manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
+        print(f"\\n=== [TripoSR] Reconstructing {manifest['scene_id']} ({len(manifest['objects'])} objects) ===")
+        for obj in manifest["objects"]:
+            crop_im = Image.open(stage_dir / obj["crop_file"]).convert("RGBA")
+            fg = resize_foreground(crop_im, ratio=0.82)
+            arr = np.asarray(fg, dtype=np.float32) / 255.0
+            comp = arr[..., :3] * arr[..., 3:4] + (1.0 - arr[..., 3:4]) * 0.5
+            rgb_in = Image.fromarray((np.clip(comp, 0, 1) * 255).astype(np.uint8))
+            with torch.no_grad():
+                scene_codes = tsr_model([rgb_in], device=device)
+                meshes = tsr_model.extract_mesh(scene_codes, has_vertex_color=True, resolution=224)
+            meshes[0].export(str(stage_dir / obj["mesh_file"]))
+            print(f"  [OK] {obj['id']} -> {len(meshes[0].vertices)} verts")
+    del tsr_model
+
+gc.collect()
+torch.cuda.empty_cache()
+print("Stage 3 complete! All neural 3D object GLBs exported.")"""
+        ),
+        code_cell(
+            """#@title 7. Stage 4 & 5: 智能网格减面 + DRO 旋转优化 + 防穿模对齐 + PyBullet/MuJoCo 真实物理验证
+import json, shutil
+import numpy as np
+from pathlib import Path
+from scipy.spatial import cKDTree
+from IPython.display import display, Image as IPyImage
+import trimesh, pymeshlab, mujoco
+
+from src.run_pipeline import run_colab_assets_pipeline
+
+
+def decimate_glb_preserve_color(src_glb: Path, dst_glb: Path, fallback_rgb, target_faces: int = 1500):
+    tm = trimesh.load(str(src_glb), force="mesh")
+    v_colors = None
+    try:
+        cv = tm.visual.to_color()
+        if cv.vertex_colors is not None and len(cv.vertex_colors) == len(tm.vertices):
+            v_colors = np.asarray(cv.vertex_colors[:, :4], dtype=np.uint8)
+    except Exception:
+        pass
+    if v_colors is None:
+        rgba = [int(np.clip(c, 0, 1) * 255) for c in fallback_rgb] + [255]
+        v_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(tm.vertices), 1))
+
+    if len(tm.faces) > target_faces:
+        ms = pymeshlab.MeshSet()
+        ms.add_mesh(pymeshlab.Mesh(
+            vertex_matrix=np.asarray(tm.vertices, dtype=np.float64),
+            face_matrix=np.asarray(tm.faces, dtype=np.int32),
+        ))
+        ms.meshing_decimation_quadric_edge_collapse(targetfacenum=int(target_faces))
+        cm = ms.current_mesh()
+        new_v, new_f = cm.vertex_matrix(), cm.face_matrix()
+        _, nn = cKDTree(tm.vertices).query(new_v)
+        out = trimesh.Trimesh(vertices=new_v, faces=new_f, process=False)
+        out.visual.vertex_colors = v_colors[nn]
+    else:
+        out = tm.copy()
+        out.visual.vertex_colors = v_colors
+    out.export(str(dst_glb))
+    return len(tm.faces), len(out.faces)
+
+
+COLAB_OUT_ROOT = WORK_DIR / "colab_outputs"
+COLAB_OUT_ROOT.mkdir(parents=True, exist_ok=True)
+
+ALL_SUMMARY = {}
+for stage_dir in STAGE_DIRS:
+    sid = stage_dir.name
+    out_dir = COLAB_OUT_ROOT / sid
+    hi_dir = out_dir / "assets_highres_hunyuan"
+    hi_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
+    print(f"\\n=== [{sid}] Preparing {len(manifest['objects'])} neural meshes ===")
+    for obj in manifest["objects"]:
+        mpath = stage_dir / obj["mesh_file"]
+        hi_copy = hi_dir / mpath.name
+        shutil.copy2(mpath, hi_copy)
+        f_old, f_new = decimate_glb_preserve_color(hi_copy, mpath, obj["color_rgb"], target_faces=1500)
+        print(f"  {obj['id']}: {f_old} -> {f_new} faces")
+
+    print(f"=== Running DRO + Collision-Free Layout + PyBullet Physics for {sid} ===")
+    metrics = run_colab_assets_pipeline(
+        colab_scene_dir=stage_dir,
+        out_dir=out_dir,
+        lab_root=WORK_DIR,
+        render_turntable=RUN_TURNTABLE,
+    )
+
+    mjcf_path = out_dir / "simulation" / "scene_mujoco.xml"
+    try:
+        mj_model = mujoco.MjModel.from_xml_path(str(mjcf_path))
+        mj_data = mujoco.MjData(mj_model)
+        for _ in range(500):
+            mujoco.mj_step(mj_model, mj_data)
+        metrics["mujoco_verified"] = True
+        metrics["mujoco_nbody"] = int(mj_model.nbody)
+        print(f"  [MuJoCo OK] Loaded {mjcf_path.name} ({mj_model.nbody} bodies), 500-step physics verified!")
+    except Exception as e:
+        metrics["mujoco_verified"] = False
+        metrics["mujoco_error"] = str(e)
+        print(f"  [MuJoCo Warn] {e}")
+
+    ALL_SUMMARY[sid] = metrics
+    print(json.dumps(metrics, indent=2))
+    comp_png = out_dir / "comparison_panel.png"
+    if comp_png.exists():
+        display(IPyImage(filename=str(comp_png)))
+
+(COLAB_OUT_ROOT / "colab_summary.json").write_text(json.dumps(ALL_SUMMARY, indent=2), encoding="utf-8")"""
+        ),
+        code_cell(
+            """#@title 8. 打包全部神经 3D 场景、URDF/MJCF 仿真文件、对比图与环绕 GIF 并回传本地
+import zipfile, shutil
+from pathlib import Path
+
+ZIP_PATH = Path("/content/TabletopSceneGen_Colab_Results.zip")
+with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    for p in COLAB_OUT_ROOT.rglob("*"):
+        if p.is_file():
+            zf.write(p, arcname=p.relative_to(COLAB_OUT_ROOT).as_posix())
+
+print(f"Packed results -> {ZIP_PATH} ({ZIP_PATH.stat().st_size / (1024*1024):.2f} MB)")
+
+if USE_GOOGLE_DRIVE and DRIVE_OUT_DIR.exists():
+    dst = DRIVE_OUT_DIR / ZIP_PATH.name
+    shutil.copy2(ZIP_PATH, dst)
+    print(f"Synced to Google Drive -> {dst}")
+
+from google.colab import files
+files.download(str(ZIP_PATH))
+print("\\n下载完成后，在本地 lab/ 目录执行：")
+print("  python -m src.colab_bridge import TabletopSceneGen_Colab_Results.zip")
+print("  python viewer/serve_viewer.py")
+print("即可在交互式 3D 网页里同时对比本地基线与 Colab 旗舰神经 3D 场景！")"""
+        ),
+    ]
+    return make_notebook(cells, "01_TabletopGen_OpenSource_Colab.ipynb", gpu_type="A100")
+
+
+def build_shaper_colab() -> Dict[str, Any]:
+    cells = [
+        md_cell(
+            """# ShapeR 多视角尺度感知 3D 形状重建评测 Notebook (Meta Research · A100/L4)
+
+本 Notebook 对应题目第二个参考仓库 `facebookresearch/ShapeR`（*Robust Conditional 3D Shape Generation from Casual Captures*），利用 Colab Pro 的 **A100 / L4 GPU** 直接运行 Meta 官方预训练权重 (`facebook/ShapeR`) 与多视角评测数据集 (`facebook/ShapeR-Evaluation`)，输出：
+- 多视角重建的真实物理尺度 `.glb` 3D 网格
+- 官方对比可视化图 (`VIS__*.jpg`：输入多视角 vs 预测 3D vs Ground Truth 3D)
+- **Chamfer Distance (mm) & F-Score@15mm** 定量对比指标，用于最终实验报告的「单视角 TabletopGen 路线 vs 多视角 ShapeR 路线」深度对比。"""
+        ),
+        code_cell(
+            """#@title 1. 检查 GPU 显存并自动选择 ShapeR 推理档位
+import torch
+!nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+assert torch.cuda.is_available(), "请在 Runtime -> Change runtime type 选择 A100 或 L4 GPU！"
+
+vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+PRESET_CONFIG = "quality" if vram_gb >= 36 else ("balance" if vram_gb >= 20 else "speed")
+print(f"GPU: {torch.cuda.get_device_name(0)} ({vram_gb:.1f} GB) -> ShapeR preset: {PRESET_CONFIG}")"""
+        ),
+        code_cell(
+            """%%bash
+# 2. 克隆 facebookresearch/ShapeR 并安装官方要求的 legacy torchsparse 与依赖
+if [ ! -d "/content/ShapeR" ]; then
+    git clone -q https://github.com/facebookresearch/ShapeR.git /content/ShapeR
+fi
+apt-get -qq update && apt-get -qq install -y libsparsehash-dev libosmesa6-dev libgl1
+pip install -q "transformers==4.49.0" "huggingface-hub>=0.26.0,<1.0" ninja hydra-core easydict munch plyfile peft sophuspy fast_simplification torchdiffeq sentencepiece protobuf pyrender trimesh scipy matplotlib pillow einops omegaconf timm pymeshlab
+export CUDA_HOME=/usr/local/cuda
+export CUDA_INCLUDE=/usr/local/cuda/include
+export CUDA_LIB=/usr/local/cuda/lib64
+export SPHASH_INCLUDE=/usr/include
+export CPATH="/usr/include:/usr/local/cuda/include:${CPATH}"
+pip install --no-build-isolation git+https://github.com/nihalsid/torchsparse@legacy
+python -c "import torch; from torchsparse import SparseTensor; x = SparseTensor(coords=torch.tensor([[1,2,3,0],[4,5,6,1]], dtype=torch.int32), feats=torch.randn(2,4)).cuda(); print('ShapeR TorchSparse verified on GPU!')" """
+        ),
+        code_cell(
+            """#@title 3. 从 Hugging Face 选择 ShapeR 官方多视角评测样例 (.pkl)
+from huggingface_hub import list_repo_files
+
+NUM_SAMPLES = 4 #@param {type:"slider", min:1, max:8, step:1}
+repo_id = "facebook/ShapeR-Evaluation"
+all_files = [f for f in list_repo_files(repo_id, repo_type="dataset") if f.endswith(".pkl")]
+print(f"Found {len(all_files)} ShapeR evaluation samples.")
+
+preferred = [f for f in all_files if any(k in f.lower() for k in ("mug", "cup", "bowl", "plate", "bottle", "lamp", "plant", "stool", "box", "table"))]
+SELECTED_PKLS = preferred[:NUM_SAMPLES] if len(preferred) >= NUM_SAMPLES else all_files[:NUM_SAMPLES]
+print("Selected:", SELECTED_PKLS)"""
+        ),
+        code_cell(
+            """#@title 4. 运行 ShapeR 多视角 3D 生成并展示对比可视化
+import os, subprocess
+from pathlib import Path
+from IPython.display import display, Image as IPyImage
+
+os.environ["PYOPENGL_PLATFORM"] = "egl"
+OUT_DIR = Path("/content/shaper_outputs")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+for pkl_name in SELECTED_PKLS:
+    print(f"\\n=== Running ShapeR ({PRESET_CONFIG}) on {pkl_name} ===")
+    cmd = [
+        "python", "infer_shape.py",
+        "--input_pkl", pkl_name,
+        "--config", PRESET_CONFIG,
+        "--output_dir", str(OUT_DIR),
+        "--do_transform_to_world",
+        "--save_visualization",
+    ]
+    subprocess.run(cmd, cwd="/content/ShapeR", check=True)
+
+for vis in sorted(OUT_DIR.glob("VIS__*.jpg")):
+    print("Visualization:", vis.name)
+    display(IPyImage(filename=str(vis)))"""
+        ),
+        code_cell(
+            """#@title 5. 打包 ShapeR 重建网格与对比图并下载回本地 / 同步 Google Drive
+import zipfile, shutil
+from pathlib import Path
+from google.colab import files
+
+zip_out = Path("/content/ShapeR_Eval_Results.zip")
+with zipfile.ZipFile(zip_out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    for p in Path("/content/shaper_outputs").rglob("*"):
+        if p.is_file():
+            zf.write(p, arcname=p.relative_to("/content/shaper_outputs").as_posix())
+
+print(f"Packed ShapeR results -> {zip_out} ({zip_out.stat().st_size / (1024*1024):.2f} MB)")
+drive_dir = Path("/content/drive/MyDrive/TabletopSceneGen/Outputs")
+if drive_dir.exists():
+    shutil.copy2(zip_out, drive_dir / zip_out.name)
+    print("Also copied to Drive ->", drive_dir / zip_out.name)
+files.download(str(zip_out))"""
+        ),
+    ]
+    return make_notebook(cells, "02_ShapeR_MultiView_Colab.ipynb", gpu_type="A100")
+
+
+def main() -> None:
+    colab_dir = Path(__file__).resolve().parent.parent / "colab"
+    colab_dir.mkdir(parents=True, exist_ok=True)
+
+    nb1 = build_tabletopgen_colab()
+    p1 = colab_dir / "01_TabletopGen_OpenSource_Colab.ipynb"
+    p1.write_text(json.dumps(nb1, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    nb2 = build_shaper_colab()
+    p2 = colab_dir / "02_ShapeR_MultiView_Colab.ipynb"
+    p2.write_text(json.dumps(nb2, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print("Generated Colab notebooks:")
+    print(" -", p1)
+    print(" -", p2)
+
+
+if __name__ == "__main__":
+    main()

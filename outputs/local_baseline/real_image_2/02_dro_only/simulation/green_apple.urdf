@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="green_apple">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.03900" rpy="0 0 0"/>
+      <mass value="0.1900"/>
+      <inertia ixx="0.000203" ixy="0.0" ixz="0.0" iyy="0.000203" iyz="0.0" izz="0.000213"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/green_apple.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="green_apple_mat">
+        <color rgba="0.470 0.670 0.190 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/green_apple.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

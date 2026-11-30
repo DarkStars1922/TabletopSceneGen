@@ -1,0 +1,85 @@
+{
+  "backend": "pybullet",
+  "scene_id": "real_image_3",
+  "settle_steps": 240,
+  "total_objects": 8,
+  "stable_objects": 4,
+  "stability_rate": 0.5,
+  "collision_pairs": 9,
+  "max_penetration_mm": 138.129365142495,
+  "mean_displacement_mm": 39.358778334073904,
+  "per_object": [
+    {
+      "instance_id": "00_ceramic_mug",
+      "displacement_m": 0.048764234788821276,
+      "tilt_deg": 0.009486519243309243,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "01_scissors",
+      "displacement_m": 0.013849240376074167,
+      "tilt_deg": 0.2943525398293831,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "02_green_tissue_box",
+      "displacement_m": 0.06667654575186442,
+      "tilt_deg": 1.6886857015481138,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "03_black_massage_gun",
+      "displacement_m": 0.025891672030394577,
+      "tilt_deg": 4.7072317005713895,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "04_remote_control",
+      "displacement_m": 0.01097346688627937,
+      "tilt_deg": 0.023296329919287425,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "05_white_lint_roller",
+      "displacement_m": 0.023245614971427037,
+      "tilt_deg": 0.7429103262313915,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "06_fan",
+      "displacement_m": 0.10072860855241926,
+      "tilt_deg": 48.28036878082136,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "07_obj",
+      "displacement_m": 0.02474084331531112,
+      "tilt_deg": 10.80694120105201,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_4",
+  "settle_steps": 0,
+  "total_objects": 9,
+  "stable_objects": 9,
+  "stability_rate": 1.0,
+  "collision_pairs": 0,
+  "max_penetration_mm": 0.0,
+  "mean_displacement_mm": 0.0,
+  "per_object": [
+    {
+      "instance_id": "left_plant",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "water_jug",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "white_tissue",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "drawer_stack",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "bananas",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "monitor",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "keyboard",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "mouse",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "right_plant",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

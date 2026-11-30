@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="06_fan">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.18464" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.005359" ixy="0.0" ixz="0.0" iyy="0.005066" iyz="0.0" izz="0.004743"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/06_fan.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="06_fan_mat">
+        <color rgba="0.328 0.322 0.279 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/06_fan.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

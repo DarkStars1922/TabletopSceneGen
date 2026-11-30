@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="03_black_massage_gun">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.02873" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.000500" ixy="0.0" ixz="0.0" iyy="0.000500" iyz="0.0" izz="0.000862"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/03_black_massage_gun.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="03_black_massage_gun_mat">
+        <color rgba="0.222 0.223 0.189 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/03_black_massage_gun.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

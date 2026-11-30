@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="tissue_box">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.08750" rpy="0 0 0"/>
+      <mass value="0.3200"/>
+      <inertia ixx="0.001457" ixy="0.0" ixz="0.0" iyy="0.001233" iyz="0.0" izz="0.001057"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="tissue_box_mat">
+        <color rgba="0.920 0.920 0.920 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

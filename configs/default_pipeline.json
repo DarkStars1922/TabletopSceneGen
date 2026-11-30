@@ -1,0 +1,55 @@
+{
+  "project_name": "TabletopSceneGen",
+  "version": "1.0.0",
+  "camera": {
+    "fov_deg": 45.0,
+    "default_elevation_deg": 38.0,
+    "default_distance_m": 1.35
+  },
+  "depth_and_plane": {
+    "ransac_iterations": 400,
+    "ransac_threshold_m": 0.015,
+    "min_inlier_ratio": 0.25,
+    "table_surface_z": 0.0
+  },
+  "rotation_optimizer": {
+    "coarse_yaw_steps": 24,
+    "fine_iterations": 30,
+    "render_size": 96,
+    "w_silhouette": 1.0,
+    "w_edge": 0.35,
+    "w_shading": 0.25,
+    "optimize_scale": true,
+    "optimize_xy": true
+  },
+  "layout_solver": {
+    "collision_margin_m": 0.008,
+    "collision_iterations": 60,
+    "repulsion_step": 0.45,
+    "stack_overlap_threshold": 0.35,
+    "enforce_table_bounds": true,
+    "default_table_radius_m": 0.42
+  },
+  "physics": {
+    "gravity_mps2": -9.81,
+    "default_friction": 0.6,
+    "default_density_kg_m3": 650.0,
+    "settle_steps": 240,
+    "stability_disp_threshold_m": 0.025,
+    "stability_tilt_threshold_deg": 15.0
+  },
+  "rendering": {
+    "comparison_width": 640,
+    "comparison_height": 480,
+    "turntable_frames": 36,
+    "turntable_width": 480,
+    "turntable_height": 360
+  },
+  "colab": {
+    "detector_model": "IDEA-Research/grounding-dino-tiny",
+    "sam_model": "facebook/sam2.1-hiera-small",
+    "depth_model": "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf",
+    "mesh_backend": "triposr",
+    "drive_output_dir": "/content/drive/MyDrive/TabletopSceneGen_Outputs"
+  }
+}

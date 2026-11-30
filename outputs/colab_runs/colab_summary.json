@@ -1,0 +1,46 @@
+{
+  "real_image_1": {
+    "scene_id": "real_image_1",
+    "pipeline_mode": "colab_neural",
+    "plane_fit_rmse_mm": 5.524,
+    "collisions_before": 0,
+    "collisions_after": 0,
+    "stability_rate": 0.6,
+    "physics_backend": "pybullet",
+    "mujoco_verified": true,
+    "mujoco_nbody": 7
+  },
+  "real_image_2": {
+    "scene_id": "real_image_2",
+    "pipeline_mode": "colab_neural",
+    "plane_fit_rmse_mm": 5.284,
+    "collisions_before": 0,
+    "collisions_after": 0,
+    "stability_rate": 0.0,
+    "physics_backend": "pybullet",
+    "mujoco_verified": true,
+    "mujoco_nbody": 8
+  },
+  "real_image_3": {
+    "scene_id": "real_image_3",
+    "pipeline_mode": "colab_neural",
+    "plane_fit_rmse_mm": 5.562,
+    "collisions_before": 4,
+    "collisions_after": 9,
+    "stability_rate": 0.5,
+    "physics_backend": "pybullet",
+    "mujoco_verified": true,
+    "mujoco_nbody": 10
+  },
+  "real_image_4": {
+    "scene_id": "real_image_4",
+    "pipeline_mode": "colab_neural",
+    "plane_fit_rmse_mm": 5.104,
+    "collisions_before": 10,
+    "collisions_after": 23,
+    "stability_rate": 0.0909,
+    "physics_backend": "pybullet",
+    "mujoco_verified": true,
+    "mujoco_nbody": 13
+  }
+}

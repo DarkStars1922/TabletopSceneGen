@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="07_banana">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.01517" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.000428" ixy="0.0" ixz="0.0" iyy="0.000614" iyz="0.0" izz="0.001004"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/07_banana.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="07_banana_mat">
+        <color rgba="0.882 0.804 0.455 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/07_banana.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

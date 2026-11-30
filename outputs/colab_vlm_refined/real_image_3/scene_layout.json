@@ -1,0 +1,349 @@
+{
+  "scene_id": "real_image_3",
+  "source_image": "data/raw_images/real_world/real_image_3.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 45.0,
+    "eye": [
+      0.0,
+      -0.86,
+      0.72
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "oval",
+    "width_m": 0.92,
+    "depth_m": 0.48,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "shelf_oval",
+    "color_rgb": [
+      0.72,
+      0.56,
+      0.39
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_ceramic_mug",
+      "name": "White ceramic mug",
+      "category": "ceramic mug",
+      "mesh_path": "assets/00_ceramic_mug.glb",
+      "pose": {
+        "position_m": [
+          0.09003524118809535,
+          -0.15066721610078618,
+          0.0
+        ],
+        "yaw_deg": 347.42578125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1404,
+        0.1151,
+        0.1047
+      ],
+      "bbox_2d_norm": [
+        0.5391947746276855,
+        0.3297315173678928,
+        0.6499120712280273,
+        0.5322785271538628
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.73,
+        0.71,
+        0.607
+      ],
+      "mass_kg": 0.36,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8212,
+        "final_iou": 0.8951,
+        "optimized_yaw_deg": 347.43
+      }
+    },
+    {
+      "instance_id": "01_scissors",
+      "name": "Green-handled scissors",
+      "category": "scissors",
+      "mesh_path": "assets/01_scissors.glb",
+      "pose": {
+        "position_m": [
+          0.26391090200718764,
+          0.027363585765625722,
+          0.0
+        ],
+        "yaw_deg": 31.6875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.2255,
+        0.0913,
+        0.0134
+      ],
+      "bbox_2d_norm": [
+        0.628354835510254,
+        0.3095893647935655,
+        0.7533724784851075,
+        0.4518524593777127
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.362,
+        0.353,
+        0.231
+      ],
+      "mass_kg": 0.095,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.284,
+        "final_iou": 0.6284,
+        "optimized_yaw_deg": 31.69
+      }
+    },
+    {
+      "instance_id": "02_green_tissue_box",
+      "name": "Green tissue box",
+      "category": "green tissue box",
+      "mesh_path": "assets/02_green_tissue_box.glb",
+      "pose": {
+        "position_m": [
+          0.28776535078665344,
+          0.18352424269921364,
+          0.0
+        ],
+        "yaw_deg": 177.46875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1489,
+        0.1123,
+        0.1204
+      ],
+      "bbox_2d_norm": [
+        0.5774424552917481,
+        0.16961705949571398,
+        0.6982107639312745,
+        0.3452602598402235
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.562,
+        0.649,
+        0.337
+      ],
+      "mass_kg": 0.17,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.897,
+        "final_iou": 0.9111,
+        "optimized_yaw_deg": 177.47
+      }
+    },
+    {
+      "instance_id": "03_black_massage_gun",
+      "name": "Compact black massage gun",
+      "category": "black massage gun",
+      "mesh_path": "assets/03_black_massage_gun.glb",
+      "pose": {
+        "position_m": [
+          0.0414,
+          0.1056,
+          0.0
+        ],
+        "yaw_deg": 0.00025,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1536,
+        0.1537,
+        0.0614
+      ],
+      "bbox_2d_norm": [
+        0.4742877960205078,
+        0.2257470236884223,
+        0.57420654296875,
+        0.4068297915988498
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.222,
+        0.223,
+        0.189
+      ],
+      "mass_kg": 0.48,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8176,
+        "final_iou": 0.8176,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "04_remote_control",
+      "name": "Handheld remote control",
+      "category": "remote control",
+      "mesh_path": "assets/04_remote_control.glb",
+      "pose": {
+        "position_m": [
+          0.26063967112724623,
+          -0.15838009673712763,
+          0.0
+        ],
+        "yaw_deg": 318.568359375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0782,
+        0.1683,
+        0.0179
+      ],
+      "bbox_2d_norm": [
+        0.6707542419433594,
+        0.3911590152316623,
+        0.778256607055664,
+        0.5397177378336588
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.536,
+        0.477,
+        0.344
+      ],
+      "mass_kg": 0.095,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.4313,
+        "final_iou": 0.9375,
+        "optimized_yaw_deg": 318.57
+      }
+    },
+    {
+      "instance_id": "05_white_lint_roller",
+      "name": "White T-handled lint roller",
+      "category": "white lint roller",
+      "mesh_path": "assets/05_white_lint_roller.glb",
+      "pose": {
+        "position_m": [
+          -0.2622,
+          0.072,
+          0.0
+        ],
+        "yaw_deg": 352.546875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.2602,
+        0.1975,
+        0.0459
+      ],
+      "bbox_2d_norm": [
+        0.18427660465240478,
+        0.2427130593193902,
+        0.38559296131134035,
+        0.445458009507921
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.717,
+        0.712,
+        0.644
+      ],
+      "mass_kg": 0.16,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7013,
+        "final_iou": 0.8468,
+        "optimized_yaw_deg": 352.55
+      }
+    }
+  ],
+  "pipeline_mode": "colab_vlm_refined",
+  "metadata": {
+    "display_title": "real_image_3 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+    "plane_fit_rmse_mm": 5.562,
+    "vlm_audit_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation.",
+    "rejected_outliers": [
+      {
+        "instance_id": "06_fan",
+        "reason": "Cropped appliance at the far left is behind the table."
+      },
+      {
+        "instance_id": "07_obj",
+        "reason": "The cylinder is the head of 05_white_lint_roller, not a separate object."
+      }
+    ]
+  }
+}

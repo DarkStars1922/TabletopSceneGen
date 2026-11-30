@@ -1,0 +1,71 @@
+<mujoco model="real_image_3">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset>
+    <mesh name="table_mesh" file="../assets/table.obj"/>
+    <mesh name="00_ceramic_mug_mesh" file="../assets/00_ceramic_mug.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="01_scissors_mesh" file="../assets/01_scissors.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="02_green_tissue_box_mesh" file="../assets/02_green_tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="03_black_massage_gun_mesh" file="../assets/03_black_massage_gun.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="04_remote_control_mesh" file="../assets/04_remote_control.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="05_white_lint_roller_mesh" file="../assets/05_white_lint_roller.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="06_fan_mesh" file="../assets/06_fan.obj" scale="1.00000 1.00000 1.00000"/>
+    <mesh name="07_obj_mesh" file="../assets/07_obj.obj" scale="1.00000 1.00000 1.00000"/>
+  </asset>
+  <worldbody>
+    <light pos="0.6 -0.8 1.8" dir="-0.3 0.4 -1" diffuse="0.9 0.9 0.9"/>
+    <geom name="floor" type="plane" pos="0 0 -0.7200" size="3 3 0.05" rgba="0.82 0.82 0.83 1"/>
+    <body name="table" pos="0 0 0">
+      <geom name="table_visual" type="mesh" mesh="table_mesh" rgba="0.720 0.560 0.390 1" contype="0" conaffinity="0"/>
+      <geom name="table_collider" type="box" pos="0 0 -0.0140" size="0.4600 0.2400 0.0140" rgba="0.720 0.560 0.390 1" friction="0.7 0.01 0.001"/>
+    </body>
+    <body name="00_ceramic_mug" pos="0.17001 -0.15478 0.00000" quat="-0.99399 -0.00000 0.00000 0.10951">
+      <freejoint name="00_ceramic_mug_free"/>
+      <inertial pos="0 0 0.04778" mass="0.2500" diaginertia="0.000420 0.000532 0.000572"/>
+      <geom name="00_ceramic_mug_visual" type="mesh" mesh="00_ceramic_mug_mesh" rgba="0.730 0.710 0.607 1" contype="0" conaffinity="0"/>
+      <geom name="00_ceramic_mug_col" type="box" pos="0 0 0.04778" size="0.06151 0.05043 0.04682" rgba="0.730 0.710 0.607 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="01_scissors" pos="0.11232 -0.04021 0.00000" quat="0.96201 0.00000 0.00000 0.27301">
+      <freejoint name="01_scissors_free"/>
+      <inertial pos="0 0 0.01280" mass="0.2500" diaginertia="0.000648 0.003885 0.004506"/>
+      <geom name="01_scissors_visual" type="mesh" mesh="01_scissors_mesh" rgba="0.362 0.353 0.231 1" contype="0" conaffinity="0"/>
+      <geom name="01_scissors_col" type="box" pos="0 0 0.01280" size="0.20691 0.08377 0.01255" rgba="0.362 0.353 0.231 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="02_green_tissue_box" pos="0.33350 0.15312 0.00000" quat="0.02209 0.00000 0.00000 0.99976">
+      <freejoint name="02_green_tissue_box_free"/>
+      <inertial pos="0 0 0.06780" mass="0.2500" diaginertia="0.000716 0.000969 0.000919"/>
+      <geom name="02_green_tissue_box_visual" type="mesh" mesh="02_green_tissue_box_mesh" rgba="0.562 0.649 0.337 1" contype="0" conaffinity="0"/>
+      <geom name="02_green_tissue_box_col" type="box" pos="0 0 0.06780" size="0.08051 0.06071 0.06645" rgba="0.562 0.649 0.337 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="03_black_massage_gun" pos="0.09819 0.14806 0.00000" quat="1.00000 0.00000 0.00000 0.00000">
+      <freejoint name="03_black_massage_gun_free"/>
+      <inertial pos="0 0 0.02873" mass="0.2500" diaginertia="0.000500 0.000500 0.000862"/>
+      <geom name="03_black_massage_gun_visual" type="mesh" mesh="03_black_massage_gun_mesh" rgba="0.222 0.223 0.189 1" contype="0" conaffinity="0"/>
+      <geom name="03_black_massage_gun_col" type="box" pos="0 0 0.02873" size="0.06902 0.06906 0.02816" rgba="0.222 0.223 0.189 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="04_remote_control" pos="0.34499 -0.02202 0.00000" quat="-0.93535 -0.00000 0.00000 0.35373">
+      <freejoint name="04_remote_control_free"/>
+      <inertial pos="0 0 0.01000" mass="0.2500" diaginertia="0.000746 0.000168 0.000896"/>
+      <geom name="04_remote_control_visual" type="mesh" mesh="04_remote_control_mesh" rgba="0.536 0.477 0.344 1" contype="0" conaffinity="0"/>
+      <geom name="04_remote_control_col" type="box" pos="0 0 0.01000" size="0.04196 0.09030 0.00980" rgba="0.536 0.477 0.344 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="05_white_lint_roller" pos="-0.22762 0.10374 0.00000" quat="-0.99789 -0.00000 0.00000 0.06499">
+      <freejoint name="05_white_lint_roller_free"/>
+      <inertial pos="0 0 0.02324" mass="0.2500" diaginertia="0.000879 0.001491 0.002279"/>
+      <geom name="05_white_lint_roller_visual" type="mesh" mesh="05_white_lint_roller_mesh" rgba="0.717 0.712 0.644 1" contype="0" conaffinity="0"/>
+      <geom name="05_white_lint_roller_col" type="box" pos="0 0 0.02324" size="0.12645 0.09601 0.02278" rgba="0.717 0.712 0.644 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="06_fan" pos="-0.22762 -0.05000 0.00000" quat="1.00000 0.00000 0.00000 0.00000">
+      <freejoint name="06_fan_free"/>
+      <inertial pos="0 0 0.18464" mass="0.2500" diaginertia="0.005359 0.005066 0.004743"/>
+      <geom name="06_fan_visual" type="mesh" mesh="06_fan_mesh" rgba="0.328 0.322 0.279 1" contype="0" conaffinity="0"/>
+      <geom name="06_fan_col" type="box" pos="0 0 0.18464" size="0.15686 0.16687 0.18095" rgba="0.328 0.322 0.279 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+    <body name="07_obj" pos="-0.38916 0.13018 0.00000" quat="-0.98792 -0.00000 0.00000 0.15497">
+      <freejoint name="07_obj_free"/>
+      <inertial pos="0 0 0.02384" mass="0.2500" diaginertia="0.000665 0.000102 0.000673"/>
+      <geom name="07_obj_visual" type="mesh" mesh="07_obj_mesh" rgba="0.700 0.685 0.611 1" contype="0" conaffinity="0"/>
+      <geom name="07_obj_col" type="box" pos="0 0 0.02384" size="0.02469 0.08264 0.02336" rgba="0.700 0.685 0.611 0.0" friction="0.600 0.005 0.0005"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="monitor">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.20000" rpy="0 0 0"/>
+      <mass value="3.2000"/>
+      <inertia ixx="0.051307" ixy="0.0" ixz="0.0" iyy="0.099093" iyz="0.0" izz="0.065067"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/monitor.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="monitor_mat">
+        <color rgba="0.100 0.100 0.110 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/monitor.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

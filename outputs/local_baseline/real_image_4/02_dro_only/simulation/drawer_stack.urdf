@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="drawer_stack">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.09750" rpy="0 0 0"/>
+      <mass value="0.6800"/>
+      <inertia ixx="0.003991" ixy="0.0" ixz="0.0" iyy="0.003605" iyz="0.0" izz="0.003287"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/drawer_stack.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="drawer_stack_mat">
+        <color rgba="0.840 0.480 0.260 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/drawer_stack.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

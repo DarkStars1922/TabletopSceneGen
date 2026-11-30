@@ -1,0 +1,290 @@
+{
+  "scene_id": "real_image_1",
+  "source_image": "colab_stage/real_image_1/input_resized.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 44.0,
+    "eye": [
+      0.0,
+      -0.96,
+      0.78
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "rect",
+    "width_m": 0.82,
+    "depth_m": 0.82,
+    "thickness_m": 0.028,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "single_post",
+    "color_rgb": [
+      0.95,
+      0.95,
+      0.94
+    ],
+    "leg_color_rgb": [
+      0.68,
+      0.69,
+      0.71
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "00_blue_cup",
+      "name": "Blue Cup",
+      "category": "blue cup",
+      "mesh_path": "assets/00_blue_cup.glb",
+      "pose": {
+        "position_m": [
+          0.15495630441600522,
+          0.28189370860801827,
+          0.0
+        ],
+        "yaw_deg": 341.765625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.07661642134189606,
+        0.0643894225358963,
+        0.11633945256471634
+      ],
+      "bbox_2d_norm": [
+        0.5271217823028564,
+        0.1695161289638943,
+        0.5860686302185059,
+        0.3230430391099718
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.459,
+        0.515,
+        0.62
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.7678,
+        "final_iou": 0.9207,
+        "optimized_yaw_deg": 341.77
+      }
+    },
+    {
+      "instance_id": "01_black_box",
+      "name": "Black Box",
+      "category": "black box",
+      "mesh_path": "assets/01_black_box.glb",
+      "pose": {
+        "position_m": [
+          0.29736935645070484,
+          0.29734589339398004,
+          0.0
+        ],
+        "yaw_deg": 189.8203125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.16026511788368225,
+        0.16032271087169647,
+        0.0822407454252243
+      ],
+      "bbox_2d_norm": [
+        0.6161661624908448,
+        0.12381545172797309,
+        0.7076018333435059,
+        0.2562707901000977
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.462,
+        0.463,
+        0.473
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.8362,
+        "final_iou": 0.899,
+        "optimized_yaw_deg": 189.82
+      }
+    },
+    {
+      "instance_id": "02_pink_plate",
+      "name": "Pink Plate",
+      "category": "pink plate",
+      "mesh_path": "assets/02_pink_plate.glb",
+      "pose": {
+        "position_m": [
+          -0.0022437745286945612,
+          0.2194988040172864,
+          0.0
+        ],
+        "yaw_deg": 315.24609375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.14282745122909546,
+        0.14292660355567932,
+        0.03515075147151947
+      ],
+      "bbox_2d_norm": [
+        0.40644288063049316,
+        0.2470345179239909,
+        0.5054473876953125,
+        0.37252120971679686
+      ],
+      "support_parent": "table",
+      "is_container": true,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.832,
+        0.62,
+        0.618
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.9386,
+        "final_iou": 0.9496,
+        "optimized_yaw_deg": 315.25
+      }
+    },
+    {
+      "instance_id": "03_green_block",
+      "name": "Green Block",
+      "category": "green block",
+      "mesh_path": "assets/03_green_block.glb",
+      "pose": {
+        "position_m": [
+          -0.27007117398277863,
+          0.18437219493939977,
+          0.0
+        ],
+        "yaw_deg": 0.00025,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.06347634643316269,
+        0.0357787124812603,
+        0.04313649609684944
+      ],
+      "bbox_2d_norm": [
+        0.3000839948654175,
+        0.29615565405951605,
+        0.3465386629104614,
+        0.3577598147922092
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.602,
+        0.814,
+        0.305
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.918,
+        "final_iou": 0.918,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "04_orange_cube",
+      "name": "Orange Cube",
+      "category": "orange cube",
+      "mesh_path": "assets/04_orange_cube.glb",
+      "pose": {
+        "position_m": [
+          -0.1392534811006106,
+          0.33000796125988824,
+          0.0
+        ],
+        "yaw_deg": 160.875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.02404637075960636,
+        0.11865478754043579,
+        0.031123723834753036
+      ],
+      "bbox_2d_norm": [
+        0.39802260398864747,
+        0.17015870412190756,
+        0.42166810035705565,
+        0.2224125968085395
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.929,
+        0.603,
+        0.281
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.4175,
+        "final_iou": 0.542,
+        "optimized_yaw_deg": 160.88
+      }
+    }
+  ],
+  "pipeline_mode": "colab_neural",
+  "metadata": {
+    "display_title": "real_image_1 (Colab Neural 3D + DRO + Collision-Free TSA)",
+    "plane_fit_rmse_mm": 5.524
+  }
+}

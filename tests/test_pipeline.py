@@ -1,0 +1,176 @@
+"""Unit and integration tests for TabletopSceneGen."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import numpy as np
+
+LAB_ROOT = Path(__file__).resolve().parent.parent
+if str(LAB_ROOT) not in sys.path:
+    sys.path.insert(0, str(LAB_ROOT))
+
+from src.depth_and_plane import (
+    fit_table_plane_ransac,
+    synthesize_table_plane_depth,
+    unproject_depth_to_points,
+)
+from src.evaluation import compute_chamfer_and_fscore, compute_mask_iou
+from src.layout_solver import audit_scene_collisions, solve_collision_free_layout
+from src.mesh_io import (
+    build_parametric_asset,
+    load_glb,
+    load_obj,
+    make_box,
+    make_lint_roller_mesh,
+    rotate_mesh_z,
+    save_glb,
+    save_obj,
+    save_scene_glb,
+)
+from src.physics_sim import validate_physics_analytical
+from src.renderer import render_mesh_software
+from src.rotation_optimizer import optimize_object_rotation
+from src.scene_assembler import assemble_and_export_scene
+from src.scene_schema import CameraModel, ObjectInstance, ObjectPose, SceneLayout, TableGeometry
+
+
+class TestTabletopPipeline(unittest.TestCase):
+    def test_glb_and_obj_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            box = make_box((0.2, 0.1, 0.08), color=(0.2, 0.6, 0.9), name="test_box").canonicalize()
+            glb_path = tdir / "box.glb"
+            obj_path = tdir / "box.obj"
+            save_glb(box, glb_path)
+            save_obj(box, obj_path)
+
+            loaded_glb = load_glb(glb_path)
+            loaded_obj = load_obj(obj_path)
+            self.assertEqual(len(loaded_glb.faces), len(box.faces))
+            self.assertEqual(len(loaded_obj.faces), len(box.faces))
+            np.testing.assert_allclose(loaded_glb.extents, box.extents, atol=1e-4)
+            np.testing.assert_allclose(loaded_obj.extents, box.extents, atol=1e-4)
+
+            # Multi-node GLB export
+            multi_glb = tdir / "multi.glb"
+            save_scene_glb([("obj_a", box), ("obj_b", box)], multi_glb)
+            loaded_multi = load_glb(multi_glb)
+            self.assertEqual(len(loaded_multi.faces), 2 * len(box.faces))
+
+    def test_ransac_table_plane_recovery(self) -> None:
+        cam = CameraModel(width=320, height=240, fov_y_deg=45.0, eye=[0.0, -1.0, 0.8], target=[0.0, 0.0, 0.0])
+        depth = synthesize_table_plane_depth(cam, plane_z=0.0, noise_std_m=0.002, seed=7)
+        pts = unproject_depth_to_points(depth, cam, stride=4)
+        res = fit_table_plane_ransac(pts, iterations=200, threshold_m=0.012, seed=7)
+
+        self.assertGreater(res.inlier_ratio, 0.95)
+        self.assertLess(res.rmse_m, 0.005)
+        # Transformed inliers should lie flush at z = 0
+        R, t = res.T_world_from_cam[:3, :3], res.T_world_from_cam[:3, 3]
+        pts_w = pts @ R.T + t[None, :]
+        self.assertLess(float(np.std(pts_w[:, 2])), 0.005)
+
+    def test_dro_recovers_asymmetric_yaw(self) -> None:
+        mesh = make_lint_roller_mesh("roller").canonicalize()
+        true_yaw = 42.0
+        cam = CameraModel(width=96, height=96, fov_y_deg=40.0, eye=[0.0, -0.45, 0.35], target=[0.0, 0.0, 0.03])
+        gt_mesh = rotate_mesh_z(mesh, true_yaw)
+        gt_rgb, gt_mask, _ = render_mesh_software(gt_mesh, cam, bg_color=(0.0, 0.0, 0.0))
+
+        opt = optimize_object_rotation(
+            mesh,
+            target_mask=gt_mask,
+            target_rgb=gt_rgb,
+            elevation_deg=cam.elevation_deg,
+            initial_yaw_deg=145.0,
+            coarse_steps=24,
+            fine_maxiter=20,
+            render_size=64,
+        )
+        self.assertLess(opt.final_loss, opt.initial_loss)
+        self.assertGreater(opt.final_iou, 0.80)
+
+    def test_collision_solver_and_support_hierarchy(self) -> None:
+        table = TableGeometry(shape="round", width_m=0.70, depth_m=0.70, surface_z=0.0)
+        cam = CameraModel()
+        objs = [
+            ObjectInstance(
+                instance_id="plate", name="Plate", category="plate", mesh_path="assets/plate.glb",
+                pose=ObjectPose(position_m=[-0.10, 0.05, 0.0], yaw_deg=0.0),
+                canonical_extents_m=[0.24, 0.24, 0.03], is_container=True, interior_z_offset_m=0.012,
+            ),
+            ObjectInstance(
+                instance_id="apple_a", name="Apple A", category="apple", mesh_path="assets/apple_a.glb",
+                pose=ObjectPose(position_m=[-0.10, 0.06, 0.0], yaw_deg=0.0),
+                canonical_extents_m=[0.08, 0.08, 0.075], support_parent="plate",
+            ),
+            ObjectInstance(
+                instance_id="apple_b", name="Apple B", category="apple", mesh_path="assets/apple_b.glb",
+                pose=ObjectPose(position_m=[-0.09, 0.06, 0.0], yaw_deg=0.0),  # deliberately colliding with apple_a
+                canonical_extents_m=[0.08, 0.08, 0.075], support_parent="plate",
+            ),
+            ObjectInstance(
+                instance_id="box_a", name="Box A", category="box", mesh_path="assets/box_a.glb",
+                pose=ObjectPose(position_m=[0.12, 0.0, 0.015], yaw_deg=0.0),  # floating & colliding with box_b
+                canonical_extents_m=[0.12, 0.12, 0.10],
+            ),
+            ObjectInstance(
+                instance_id="box_b", name="Box B", category="box", mesh_path="assets/box_b.glb",
+                pose=ObjectPose(position_m=[0.14, 0.01, 0.0], yaw_deg=0.0),
+                canonical_extents_m=[0.12, 0.12, 0.10],
+            ),
+        ]
+        layout = SceneLayout(scene_id="unit_test", source_image="", camera=cam, table=table, objects=objs)
+        col_before, _ = audit_scene_collisions(layout.objects)
+        self.assertGreaterEqual(col_before, 2)
+
+        solved, report = solve_collision_free_layout(layout, collision_margin_m=0.006, iterations=80)
+        self.assertEqual(report.collisions_after, 0)
+        phys = validate_physics_analytical(solved)
+        self.assertEqual(phys.collision_pairs, 0)
+        self.assertAlmostEqual(phys.stability_rate, 1.0)
+
+    def test_scene_assembly_urdf_mjcf_and_chamfer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "assembled"
+            cam = CameraModel()
+            table = TableGeometry()
+            mesh_a = build_parametric_asset("mug", (0.08, 0.08, 0.11), (0.3, 0.5, 0.8), "mug_1")
+            obj = ObjectInstance(
+                instance_id="mug_1", name="Mug", category="mug", mesh_path="assets/mug_1.glb",
+                pose=ObjectPose(position_m=[0.05, 0.05, 0.0], yaw_deg=25.0),
+                canonical_extents_m=[0.08, 0.08, 0.11], color_rgb=[0.3, 0.5, 0.8],
+            )
+            layout = SceneLayout(scene_id="asm_test", source_image="", camera=cam, table=table, objects=[obj])
+            paths = assemble_and_export_scene(layout, {"mug_1": mesh_a}, out_dir)
+
+            self.assertTrue(paths["assembled_glb"].exists())
+            self.assertTrue(paths["mjcf"].exists())
+            # Verify URDF & MJCF are strictly valid XML
+            ET.fromstring((paths["sim_dir"] / "table.urdf").read_text(encoding="utf-8"))
+            ET.fromstring((paths["sim_dir"] / "mug_1.urdf").read_text(encoding="utf-8"))
+            ET.fromstring(paths["mjcf"].read_text(encoding="utf-8"))
+
+            # Chamfer self-distance should be tiny, F-score near 1.0
+            cf = compute_chamfer_and_fscore(mesh_a, mesh_a, n_samples=500, threshold_m=0.015)
+            self.assertLess(cf["chamfer_mm"], 6.0)
+            self.assertGreater(cf["fscore"], 0.95)
+            self.assertAlmostEqual(compute_mask_iou(np.ones((8, 8)), np.ones((8, 8))), 1.0)
+
+    def test_colab_notebooks_are_valid_json(self) -> None:
+        for nb_name in ("01_TabletopGen_OpenSource_Colab.ipynb", "02_ShapeR_MultiView_Colab.ipynb"):
+            nb_path = LAB_ROOT / "colab" / nb_name
+            self.assertTrue(nb_path.exists(), f"Missing {nb_path}")
+            nb = json.loads(nb_path.read_text(encoding="utf-8"))
+            self.assertEqual(nb["nbformat"], 4)
+            self.assertGreaterEqual(len(nb["cells"]), 5)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

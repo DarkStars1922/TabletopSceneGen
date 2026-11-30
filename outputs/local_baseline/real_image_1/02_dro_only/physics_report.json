@@ -1,0 +1,58 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_1",
+  "settle_steps": 0,
+  "total_objects": 5,
+  "stable_objects": 3,
+  "stability_rate": 0.6,
+  "collision_pairs": 1,
+  "max_penetration_mm": 17.50787130077583,
+  "mean_displacement_mm": 13.506009953592423,
+  "per_object": [
+    {
+      "instance_id": "green_block",
+      "displacement_m": 0.007674440281713223,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.007674440281713223,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "orange_cube",
+      "displacement_m": 0.003278634822523368,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.003278634822523368,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "pink_plate",
+      "displacement_m": 0.014881690605659454,
+      "tilt_deg": 7.754404927565324,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.01750787130077583,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "blue_mug",
+      "displacement_m": 0.030886519624739817,
+      "tilt_deg": 16.0857066476744,
+      "floating_gap_m": 0.01600482901908036,
+      "max_penetration_m": 0.01750787130077583,
+      "in_table_bounds": true,
+      "stable": false
+    },
+    {
+      "instance_id": "realsense_box",
+      "displacement_m": 0.01080876443332626,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.01080876443332626,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

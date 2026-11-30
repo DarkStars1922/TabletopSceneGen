@@ -1,0 +1,76 @@
+{
+  "backend": "analytical_rigid_body",
+  "scene_id": "real_image_3",
+  "settle_steps": 0,
+  "total_objects": 7,
+  "stable_objects": 7,
+  "stability_rate": 1.0,
+  "collision_pairs": 0,
+  "max_penetration_mm": 0.0,
+  "mean_displacement_mm": 0.0,
+  "per_object": [
+    {
+      "instance_id": "lint_roller",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "folding_fan",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "massage_gun",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "ceramic_mug",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "green_tissue_pack",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "scissors",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    },
+    {
+      "instance_id": "ac_remote",
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
+      "floating_gap_m": 0.0,
+      "max_penetration_m": 0.0,
+      "in_table_bounds": true,
+      "stable": true
+    }
+  ]
+}

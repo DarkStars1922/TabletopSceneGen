@@ -1,0 +1,301 @@
+{
+  "scene_id": "real_image_1",
+  "source_image": "data/raw_images/real_world/real_image_1.png",
+  "camera": {
+    "width": 640,
+    "height": 360,
+    "fov_y_deg": 44.0,
+    "eye": [
+      0.0,
+      -0.96,
+      0.78
+    ],
+    "target": [
+      0.0,
+      0.02,
+      0.02
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "table": {
+    "shape": "rect",
+    "width_m": 0.82,
+    "depth_m": 0.82,
+    "thickness_m": 0.026,
+    "height_m": 0.72,
+    "surface_z": 0.0,
+    "pedestal_style": "single_post",
+    "color_rgb": [
+      0.95,
+      0.95,
+      0.94
+    ],
+    "leg_color_rgb": [
+      0.52,
+      0.52,
+      0.54
+    ]
+  },
+  "objects": [
+    {
+      "instance_id": "green_block",
+      "name": "Green Block",
+      "category": "box",
+      "mesh_path": "assets/green_block.glb",
+      "pose": {
+        "position_m": [
+          -0.21042130085316949,
+          0.0428270644466234,
+          0.0
+        ],
+        "yaw_deg": 187.8046875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.068,
+        0.038,
+        0.036
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.46,
+        0.77,
+        0.25
+      ],
+      "mass_kg": 0.08,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.5125,
+        "final_loss": 0.1224,
+        "initial_iou": 0.524,
+        "final_iou": 0.8851,
+        "optimized_yaw_deg": 187.8
+      }
+    },
+    {
+      "instance_id": "orange_cube",
+      "name": "Orange Cube",
+      "category": "box",
+      "mesh_path": "assets/orange_cube.glb",
+      "pose": {
+        "position_m": [
+          -0.10260633557664667,
+          0.23841506599393877,
+          0.0
+        ],
+        "yaw_deg": 93.125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.036,
+        0.036,
+        0.036
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.93,
+        0.45,
+        0.14
+      ],
+      "mass_kg": 0.05,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.3331,
+        "final_loss": 0.1843,
+        "initial_iou": 0.6997,
+        "final_iou": 0.8278,
+        "optimized_yaw_deg": 93.12
+      }
+    },
+    {
+      "instance_id": "pink_plate",
+      "name": "Pink Plate",
+      "category": "plate",
+      "mesh_path": "assets/pink_plate.glb",
+      "pose": {
+        "position_m": [
+          -0.03864066400044405,
+          0.06263588075178368,
+          0.0
+        ],
+        "yaw_deg": 120.5625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.18,
+        0.18,
+        0.032
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": true,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.9,
+        0.62,
+        0.67
+      ],
+      "mass_kg": 0.22,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.0841,
+        "final_loss": 0.0806,
+        "initial_iou": 0.9256,
+        "final_iou": 0.9287,
+        "optimized_yaw_deg": 120.56
+      }
+    },
+    {
+      "instance_id": "blue_mug",
+      "name": "Blue Cup",
+      "category": "mug",
+      "mesh_path": "assets/blue_mug.glb",
+      "pose": {
+        "position_m": [
+          0.10646100354501621,
+          0.14536306653801628,
+          0.0
+        ],
+        "yaw_deg": 350.09375,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.085,
+        0.085,
+        0.125
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.45,
+        0.53,
+        0.75
+      ],
+      "mass_kg": 0.26,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.3181,
+        "final_loss": 0.2112,
+        "initial_iou": 0.7084,
+        "final_iou": 0.8024,
+        "optimized_yaw_deg": 350.09
+      }
+    },
+    {
+      "instance_id": "realsense_box",
+      "name": "RealSense Box",
+      "category": "box",
+      "mesh_path": "assets/realsense_box.glb",
+      "pose": {
+        "position_m": [
+          0.26620226995174967,
+          0.2192790933772011,
+          0.0
+        ],
+        "yaw_deg": 185.16796875,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.135,
+        0.095,
+        0.068
+      ],
+      "bbox_2d_norm": [
+        0.4,
+        0.4,
+        0.6,
+        0.6
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.16,
+        0.18,
+        0.23
+      ],
+      "mass_kg": 0.35,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_loss": 0.2649,
+        "final_loss": 0.079,
+        "initial_iou": 0.7545,
+        "final_iou": 0.927,
+        "optimized_yaw_deg": 185.17
+      }
+    }
+  ],
+  "pipeline_mode": "03_full_pipeline",
+  "metadata": {
+    "display_title": "Real Scene 1 — Square White Table (Blocks, Plate, Mug, RealSense Box)",
+    "plane_fit_rmse_mm": 1.927,
+    "plane_fit_inlier_ratio": 1.0
+  }
+}

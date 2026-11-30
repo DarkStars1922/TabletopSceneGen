@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="01_scissors">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.01280" rpy="0 0 0"/>
+      <mass value="0.2500"/>
+      <inertia ixx="0.000648" ixy="0.0" ixz="0.0" iyy="0.003885" iyz="0.0" izz="0.004506"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/01_scissors.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="01_scissors_mat">
+        <color rgba="0.362 0.353 0.231 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/01_scissors.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>
