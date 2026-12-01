@@ -25,21 +25,21 @@
     </body>
     <body name="01_green_apple" pos="-0.07480 0.11560 0.00620" quat="0.87250 0.00000 0.00000 0.48862">
       <freejoint name="01_green_apple_free"/>
-      <inertial pos="0 0 0.04320" mass="0.1800" diaginertia="0.000210 0.000212 0.000198"/>
-      <geom name="01_green_apple_visual" type="mesh" mesh="01_green_apple_mesh" rgba="0.343 0.227 0.069 1" contype="0" conaffinity="0"/>
-      <geom name="01_green_apple_col" type="box" pos="0 0 0.04320" size="0.03917 0.03888 0.04234" rgba="0.343 0.227 0.069 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.04575" mass="0.1800" diaginertia="0.000225 0.000226 0.000199"/>
+      <geom name="01_green_apple_visual" type="mesh" mesh="01_green_apple_mesh" rgba="0.468 0.715 0.157 1" contype="0" conaffinity="0"/>
+      <geom name="01_green_apple_col" type="box" pos="0 0 0.04575" size="0.03922 0.03898 0.04483" rgba="0.468 0.715 0.157 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="02_white_tissue_box" pos="0.17000 0.08840 0.00000" quat="-0.98785 -0.00000 0.00000 0.15542">
       <freejoint name="02_white_tissue_box_free"/>
-      <inertial pos="0 0 0.10760" mass="0.3200" diaginertia="0.001977 0.001702 0.001210"/>
-      <geom name="02_white_tissue_box_visual" type="mesh" mesh="02_white_tissue_box_mesh" rgba="0.797 0.738 0.685 1" contype="0" conaffinity="0"/>
-      <geom name="02_white_tissue_box_col" type="box" pos="0 0 0.10760" size="0.06355 0.08011 0.10545" rgba="0.797 0.738 0.685 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.10760" mass="0.3200" diaginertia="0.001928 0.001681 0.001140"/>
+      <geom name="02_white_tissue_box_visual" type="mesh" mesh="02_white_tissue_box_mesh" rgba="0.786 0.735 0.689 1" contype="0" conaffinity="0"/>
+      <geom name="02_white_tissue_box_col" type="box" pos="0 0 0.10760" size="0.06211 0.07738 0.10545" rgba="0.786 0.735 0.689 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="03_red_apple" pos="-0.17000 0.14280 0.00620" quat="0.93904 0.00000 0.00000 0.34381">
       <freejoint name="03_red_apple_free"/>
-      <inertial pos="0 0 0.04455" mass="0.1850" diaginertia="0.000226 0.000223 0.000204"/>
-      <geom name="03_red_apple_visual" type="mesh" mesh="03_red_apple_mesh" rgba="0.398 0.052 0.063 1" contype="0" conaffinity="0"/>
-      <geom name="03_red_apple_col" type="box" pos="0 0 0.04455" size="0.03869 0.03941 0.04366" rgba="0.398 0.052 0.063 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.04725" mass="0.1850" diaginertia="0.000242 0.000238 0.000205"/>
+      <geom name="03_red_apple_visual" type="mesh" mesh="03_red_apple_mesh" rgba="0.659 0.121 0.090 1" contype="0" conaffinity="0"/>
+      <geom name="03_red_apple_col" type="box" pos="0 0 0.04725" size="0.03883 0.03941 0.04630" rgba="0.659 0.121 0.090 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="04_orange_persimmon" pos="-0.12240 0.03400 0.00620" quat="1.00000 0.00000 0.00000 0.00000">
       <freejoint name="04_orange_persimmon_free"/>

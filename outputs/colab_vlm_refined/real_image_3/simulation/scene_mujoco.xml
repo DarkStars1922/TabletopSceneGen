@@ -24,13 +24,13 @@
       <geom name="00_green_tissue_box_visual" type="mesh" mesh="00_green_tissue_box_mesh" rgba="0.474 0.637 0.275 1" contype="0" conaffinity="0"/>
       <geom name="00_green_tissue_box_col" type="box" pos="0 0 0.05970" size="0.07459 0.04934 0.05851" rgba="0.474 0.637 0.275 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="01_ceramic_mug" pos="0.12821 -0.06139 0.00000" quat="-0.99197 -0.00000 0.00000 0.12647">
+    <body name="01_ceramic_mug" pos="0.12823 -0.06139 0.00000" quat="-0.99197 -0.00000 0.00000 0.12647">
       <freejoint name="01_ceramic_mug_free"/>
-      <inertial pos="0 0 0.05010" mass="0.3500" diaginertia="0.000739 0.000819 0.000972"/>
-      <geom name="01_ceramic_mug_visual" type="mesh" mesh="01_ceramic_mug_mesh" rgba="0.710 0.707 0.576 1" contype="0" conaffinity="0"/>
-      <geom name="01_ceramic_mug_col" type="box" pos="0 0 0.05010" size="0.06446 0.05933 0.04910" rgba="0.710 0.707 0.576 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.05010" mass="0.3500" diaginertia="0.000738 0.000819 0.000971"/>
+      <geom name="01_ceramic_mug_visual" type="mesh" mesh="01_ceramic_mug_mesh" rgba="0.850 0.830 0.800 1" contype="0" conaffinity="0"/>
+      <geom name="01_ceramic_mug_col" type="box" pos="0 0 0.05010" size="0.06446 0.05928 0.04910" rgba="0.850 0.830 0.800 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="02_scissors" pos="0.29602 0.05836 0.00000" quat="0.96781 0.00000 0.00000 0.25170">
+    <body name="02_scissors" pos="0.29601 0.05835 0.00000" quat="0.96781 0.00000 0.00000 0.25170">
       <freejoint name="02_scissors_free"/>
       <inertial pos="0 0 0.00625" mass="0.0900" diaginertia="0.000058 0.000356 0.000412"/>
       <geom name="02_scissors_visual" type="mesh" mesh="02_scissors_mesh" rgba="0.390 0.407 0.209 1" contype="0" conaffinity="0"/>

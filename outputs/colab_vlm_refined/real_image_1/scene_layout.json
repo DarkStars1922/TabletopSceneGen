@@ -101,7 +101,7 @@
           0.1886,
           0.0
         ],
-        "yaw_deg": 190.125,
+        "yaw_deg": 10.125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -272,9 +272,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.865,
-        0.552,
-        0.214
+        0.96,
+        0.5,
+        0.12
       ],
       "mass_kg": 0.03,
       "friction": 0.6,
@@ -283,7 +283,7 @@
         "initial_iou": 0.4129,
         "final_iou": 0.5554,
         "optimized_yaw_deg": 338.51,
-        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
+        "material_pbr": "Satin Lacquered Wood Block"
       }
     }
   ],

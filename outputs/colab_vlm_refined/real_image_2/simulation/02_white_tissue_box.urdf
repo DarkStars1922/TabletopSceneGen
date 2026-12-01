@@ -4,7 +4,7 @@
     <inertial>
       <origin xyz="0.00000 0.00000 0.10758" rpy="0 0 0"/>
       <mass value="0.3200"/>
-      <inertia ixx="0.001977" ixy="0.0" ixz="0.0" iyy="0.001702" iyz="0.0" izz="0.001210"/>
+      <inertia ixx="0.001928" ixy="0.0" ixz="0.0" iyy="0.001681" iyz="0.0" izz="0.001140"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/02_white_tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="02_white_tissue_box_mat">
-        <color rgba="0.797 0.738 0.685 1.0"/>
+        <color rgba="0.786 0.735 0.689 1.0"/>
       </material>
     </visual>
     <collision>
       <origin xyz="0 0 0.10758" rpy="0 0 0"/>
       <geometry>
-        <box size="0.12710 0.16021 0.21086"/>
+        <box size="0.12422 0.15479 0.21086"/>
       </geometry>
     </collision>
   </link>

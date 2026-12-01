@@ -195,8 +195,8 @@
       "mesh_path": "assets/03_computer_monitor.glb",
       "pose": {
         "position_m": [
-          0.21362278899269183,
-          0.2254166682947859,
+          0.21373347053034966,
+          0.22152645658592815,
           0.0
         ],
         "yaw_deg": 181.125,
@@ -244,8 +244,8 @@
       "mesh_path": "assets/04_white_tissue_box.glb",
       "pose": {
         "position_m": [
-          -0.3240765937735414,
-          0.2257749706652606,
+          -0.32495158834514104,
+          0.21006272648709937,
           0.0
         ],
         "yaw_deg": 91.96875,
@@ -293,8 +293,8 @@
       "mesh_path": "assets/05_drawer_organizer.glb",
       "pose": {
         "position_m": [
-          -0.16229893657069208,
-          0.09454608404855264,
+          -0.16256941436099556,
+          0.09887824408925525,
           0.0
         ],
         "yaw_deg": 268.3125,
@@ -307,9 +307,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.1752,
+        0.1842,
         0.1853,
-        0.1989
+        0.2004
       ],
       "bbox_2d_norm": [
         0.36884758472442625,
@@ -321,9 +321,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.694,
-        0.391,
-        0.276
+        0.843,
+        0.628,
+        0.483
       ],
       "mass_kg": 0.65,
       "friction": 0.6,
@@ -332,7 +332,7 @@
         "initial_iou": 0.9205,
         "final_iou": 0.9262,
         "optimized_yaw_deg": 268.31,
-        "material_pbr": "Hunyuan3D Paint + Satin ABS Drawers"
+        "material_pbr": "3-Tier Satin ABS Drawers + Brushed Silver Knobs"
       }
     },
     {
@@ -342,8 +342,8 @@
       "mesh_path": "assets/06_potted_plant.glb",
       "pose": {
         "position_m": [
-          -0.5087919868816967,
-          0.14174815957567707,
+          -0.5084486159581549,
+          0.15628063323777452,
           0.0
         ],
         "yaw_deg": 25.5,
@@ -356,9 +356,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.2361,
-        0.2362,
-        0.1608
+        0.2078,
+        0.2079,
+        0.1829
       ],
       "bbox_2d_norm": [
         0.18547356128692627,
@@ -370,9 +370,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.274,
-        0.436,
-        0.181
+        0.277,
+        0.437,
+        0.184
       ],
       "mass_kg": 0.55,
       "friction": 0.6,
@@ -381,7 +381,7 @@
         "initial_iou": 0.7421,
         "final_iou": 0.8421,
         "optimized_yaw_deg": 25.5,
-        "material_pbr": "Hunyuan3D Paint + Glossy Foliage PBR"
+        "material_pbr": "Hunyuan3D Paint Foliage + Ceramic Pot"
       }
     },
     {
@@ -391,8 +391,8 @@
       "mesh_path": "assets/07_banana.glb",
       "pose": {
         "position_m": [
-          -0.08695005102173685,
-          -0.08475544161599809,
+          -0.08692970524618819,
+          -0.08480174751785187,
           0.0
         ],
         "yaw_deg": 15.75,
@@ -441,7 +441,7 @@
       "pose": {
         "position_m": [
           0.5634206299228492,
-          0.15578648092273387,
+          0.1574611032576464,
           0.0
         ],
         "yaw_deg": 14.25,

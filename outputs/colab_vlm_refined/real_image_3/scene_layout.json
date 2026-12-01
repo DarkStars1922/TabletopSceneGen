@@ -48,8 +48,8 @@
       "mesh_path": "assets/00_green_tissue_box.glb",
       "pose": {
         "position_m": [
-          0.21568032231358333,
-          0.16274517118564408,
+          0.21568006558389008,
+          0.1627460032290136,
           0.0
         ],
         "yaw_deg": 1.44140625,
@@ -97,8 +97,8 @@
       "mesh_path": "assets/01_ceramic_mug.glb",
       "pose": {
         "position_m": [
-          0.12821378829618385,
-          -0.0613931963059289,
+          0.12822872402346439,
+          -0.061387407125471666,
           0.0
         ],
         "yaw_deg": 345.46875,
@@ -112,7 +112,7 @@
       },
       "canonical_extents_m": [
         0.1343,
-        0.1236,
+        0.1235,
         0.1002
       ],
       "bbox_2d_norm": [
@@ -125,9 +125,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.71,
-        0.707,
-        0.576
+        0.85,
+        0.83,
+        0.8
       ],
       "mass_kg": 0.35,
       "friction": 0.6,
@@ -136,7 +136,7 @@
         "initial_iou": 0.8043,
         "final_iou": 0.8845,
         "optimized_yaw_deg": 345.47,
-        "material_pbr": "Hunyuan3D Paint + Glazed Ceramic Clearcoat"
+        "material_pbr": "Two-Tone Glazed Ceramic (Clearcoat)"
       }
     },
     {
@@ -146,8 +146,8 @@
       "mesh_path": "assets/02_scissors.glb",
       "pose": {
         "position_m": [
-          0.29602384947587096,
-          0.05836191637264228,
+          0.2960071863856538,
+          0.058353609655868506,
           0.0
         ],
         "yaw_deg": 29.15625,
@@ -195,8 +195,8 @@
       "mesh_path": "assets/03_dark_brown_wooden_st.glb",
       "pose": {
         "position_m": [
-          -0.0681312171381888,
-          0.07299770606519178,
+          -0.06813128201799586,
+          0.07299760735809473,
           0.0
         ],
         "yaw_deg": 31.3125,
@@ -244,8 +244,8 @@
       "mesh_path": "assets/04_remote_control.glb",
       "pose": {
         "position_m": [
-          0.3195880847709642,
-          -0.05216704170124178,
+          0.3195875664451765,
+          -0.05216635699427202,
           0.0
         ],
         "yaw_deg": 317.953125,
@@ -293,8 +293,8 @@
       "mesh_path": "assets/05_black_massage_gun.glb",
       "pose": {
         "position_m": [
-          0.05675025141803445,
-          0.10767960335851134,
+          0.05675001139269689,
+          0.10767979095283435,
           0.0
         ],
         "yaw_deg": 0.0,
@@ -342,8 +342,8 @@
       "mesh_path": "assets/06_white_lint_roller.glb",
       "pose": {
         "position_m": [
-          -0.28221607525929177,
-          0.06534710437472577,
+          -0.2822161736613534,
+          0.06534706190875215,
           0.0
         ],
         "yaw_deg": 352.546875,

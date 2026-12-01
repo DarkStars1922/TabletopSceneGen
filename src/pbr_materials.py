@@ -31,6 +31,7 @@ from .mesh_io import (
     make_beveled_box,
     make_box,
     make_cylinder,
+    make_revolve_mesh,
     make_ridged_plate_mesh,
     remove_floating_debris,
     rotate_mesh_z,
@@ -1203,8 +1204,45 @@ def _enhance_neural_textured_pbr(
             clean_tex = np.clip(arr, 0, 255).astype(np.uint8)
         fc = _face_centroids(m)
         zn = (fc[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4)
-        z_cut = 0.59 if ext[2] > 0.16 else 0.85
-        tissue_p, box_p = split_mesh_by_face_mask(m, zn > z_cut)
+        # Hybrid 360° repair for tall dispenser (real_image_2): keep real neural sculpted tissue sheet
+        # emerging from the top while replacing the single-view caved-in back wall with a pristine beveled box!
+        if ext[2] > 0.16:
+            tissue_p, _ = split_mesh_by_face_mask(m, zn > 0.54)
+            box_h = float(ext[2]) * 0.57
+            box_w = float(ext[0]) * 0.96
+            box_d = float(ext[1]) * 0.96
+            cx = 0.5 * float(bmin[0] + bmax[0])
+            cy = 0.5 * float(bmin[1] + bmax[1])
+            clean_box = translate_mesh(
+                make_beveled_box((box_w, box_d, box_h), bevel=0.0085, subdiv=3, color=(0.945, 0.942, 0.932), name=f"{instance_id}_box"),
+                cx, cy, float(bmin[2]),
+            )
+            clean_box.material = PBRMaterial(
+                name="SatinWhiteTissueDispenser",
+                base_color_factor=(0.945, 0.942, 0.932, 1.0),
+                metallic_factor=0.0,
+                roughness_factor=0.28,
+                clearcoat_factor=0.28,
+                clearcoat_roughness=0.22,
+                use_vertex_colors=False,
+            )
+            # Crisp recessed dark opening slot right beneath the sculpted tissue sheet
+            tcx = 0.5 * float(tissue_p.bounds[0][0] + tissue_p.bounds[1][0]) if len(tissue_p.vertices) else cx
+            tcy = 0.5 * float(tissue_p.bounds[0][1] + tissue_p.bounds[1][1]) if len(tissue_p.vertices) else cy
+            slot = translate_mesh(
+                make_beveled_box((box_w * 0.16, box_d * 0.44, 0.004), bevel=0.001, subdiv=2, color=(0.30, 0.30, 0.32), name=f"{instance_id}_slot"),
+                tcx, tcy, float(bmin[2]) + box_h - 0.0015,
+            )
+            slot.material = PBRMaterial(
+                name="TissueSlotOpening", base_color_factor=(0.30, 0.30, 0.32, 1.0), roughness_factor=0.72, use_vertex_colors=False
+            )
+            tissue_p = remove_floating_debris(tissue_p, min_ratio=0.12)
+            tissue_p.material = _clone_tex_mat(
+                "NeuralTissuePaper", metallic=0.0, roughness=0.90, sheen_color=(0.98, 0.98, 1.0), override_bc_tex=clean_tex
+            )
+            return assemble_multipart_mesh([clean_box, slot, tissue_p], name=instance_id), "Beveled Satin ABS Box + Hunyuan3D Sculpted Tissue"
+
+        tissue_p, box_p = split_mesh_by_face_mask(m, zn > 0.85)
         box_p.material = _clone_tex_mat(
             "NeuralWhiteDispenser", metallic=0.0, roughness=0.26, clearcoat=0.28, override_bc_tex=clean_tex
         )
@@ -1213,39 +1251,66 @@ def _enhance_neural_textured_pbr(
         )
         return assemble_multipart_mesh([box_p, tissue_p], name=instance_id), "Hunyuan3D Paint + Satin ABS / Paper"
 
-    # Repair monitor-occluded mini white pot on real_image_4's far-right plant while keeping real neural leaves!
-    if "plant" in tag and (instance_id.startswith("08_") or max(ext[0], ext[1]) < 0.115):
-        fc = _face_centroids(m)
-        zn = (fc[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4)
-        leaf_p, _ = split_mesh_by_face_mask(m, zn >= 0.44)
-        if len(leaf_p.faces) > 80:
-            leaf_p.material = _clone_tex_mat(f"NeuralPlantLeaves_{instance_id}", metallic=0.0, roughness=0.28, clearcoat=0.45, cc_rough=0.18)
-            pot_h = float(ext[2]) * 0.48
-            pot_r_top = min(float(ext[0]), float(ext[1])) * 0.38
+    # Repair occluded ceramic pots on real_image_4 potted plants while preserving real Hunyuan3D-2 Paint foliage!
+    if "plant" in tag and scene_id == "real_image_4":
+        pot_mat = PBRMaterial(
+            name="MatteWhiteCeramicPot",
+            base_color_factor=(0.95, 0.94, 0.92, 1.0),
+            metallic_factor=0.0,
+            roughness_factor=0.34,
+            clearcoat_factor=0.34,
+            clearcoat_roughness=0.18,
+            use_vertex_colors=False,
+        )
+        soil_mat = PBRMaterial(
+            name="PottingSoil", base_color_factor=(0.22, 0.17, 0.13, 1.0), metallic_factor=0.0, roughness_factor=0.92, use_vertex_colors=False
+        )
+        if instance_id.startswith("08_") or max(ext[0], ext[1]) < 0.125:
+            fc = _face_centroids(m)
+            zn = (fc[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4)
+            leaf_p, _ = split_mesh_by_face_mask(m, zn >= 0.44)
+            if len(leaf_p.faces) > 80:
+                leaf_p.material = _clone_tex_mat(f"NeuralPlantLeaves_{instance_id}", metallic=0.0, roughness=0.28, clearcoat=0.45, cc_rough=0.18)
+                pot_h = float(ext[2]) * 0.48
+                pot_r_top = min(float(ext[0]), float(ext[1])) * 0.38
+                pot_r_bot = pot_r_top * 0.78
+                lx_c = 0.5 * float(leaf_p.bounds[0][0] + leaf_p.bounds[1][0])
+                ly_c = 0.5 * float(leaf_p.bounds[0][1] + leaf_p.bounds[1][1])
+                pot_mesh = translate_mesh(
+                    make_cylinder(pot_r_bot, pot_r_top, pot_h, segments=36, color=(0.95, 0.94, 0.92), name=f"{instance_id}_pot"),
+                    lx_c, ly_c, float(bmin[2]),
+                )
+                pot_mesh.uvs = compute_cylindrical_uvs(pot_mesh.vertices)
+                pot_mesh.material = pot_mat
+                soil_mesh = translate_mesh(
+                    make_cylinder(pot_r_top * 0.90, pot_r_top * 0.90, 0.008, segments=28, color=(0.22, 0.17, 0.13), name=f"{instance_id}_soil"),
+                    lx_c, ly_c, float(bmin[2]) + pot_h - 0.006,
+                )
+                soil_mesh.material = soil_mat
+                return assemble_multipart_mesh([pot_mesh, soil_mesh, leaf_p], name=instance_id), "Hunyuan3D Paint Foliage + Ceramic Pot"
+        else:
+            # Left broadleaf plant (06_potted_plant): pot was occluded by the dark water jug -> seat real neural foliage onto clean ceramic pot!
+            leaf_p = m.canonicalize(target_extents=(float(ext[0]) * 0.88, float(ext[1]) * 0.88, float(ext[2]) * 0.82))
+            pot_h = max(float(ext[2]) * 0.54, 0.088)
+            pot_r_top = min(float(ext[0]), float(ext[1])) * 0.25
             pot_r_bot = pot_r_top * 0.78
-            lx_c = 0.5 * float(leaf_p.bounds[0][0] + leaf_p.bounds[1][0])
-            ly_c = 0.5 * float(leaf_p.bounds[0][1] + leaf_p.bounds[1][1])
-            pot_mesh = translate_mesh(
-                make_cylinder(pot_r_bot, pot_r_top, pot_h, segments=36, color=(0.94, 0.93, 0.91), name=f"{instance_id}_pot"),
-                lx_c, ly_c, float(bmin[2]),
+            leaf_p = translate_mesh(leaf_p, 0.0, 0.0, pot_h * 0.58)
+            leaf_p.material = _clone_tex_mat(
+                f"NeuralBroadleaf_{instance_id}",
+                base_color_factor=(0.86, 0.94, 0.84, 1.0),
+                metallic=0.0,
+                roughness=0.34,
+                clearcoat=0.36,
+                cc_rough=0.22,
             )
+            pot_mesh = make_cylinder(pot_r_bot, pot_r_top, pot_h, segments=40, color=(0.95, 0.94, 0.92), name=f"{instance_id}_pot")
             pot_mesh.uvs = compute_cylindrical_uvs(pot_mesh.vertices)
-            pot_mesh.material = PBRMaterial(
-                name="MatteWhiteCeramicPot",
-                base_color_factor=(0.95, 0.94, 0.92, 1.0),
-                metallic_factor=0.0,
-                roughness_factor=0.34,
-                clearcoat_factor=0.36,
-                clearcoat_roughness=0.18,
-                use_vertex_colors=False,
-            )
+            pot_mesh.material = pot_mat
             soil_mesh = translate_mesh(
-                make_cylinder(pot_r_top * 0.90, pot_r_top * 0.90, 0.008, segments=28, color=(0.24, 0.19, 0.14), name=f"{instance_id}_soil"),
-                lx_c, ly_c, float(bmin[2]) + pot_h - 0.006,
+                make_cylinder(pot_r_top * 0.92, pot_r_top * 0.92, 0.008, segments=32, color=(0.22, 0.17, 0.13), name=f"{instance_id}_soil"),
+                0.0, 0.0, pot_h - 0.007,
             )
-            soil_mesh.material = PBRMaterial(
-                name="PottingSoil", base_color_factor=(0.24, 0.19, 0.14, 1.0), metallic_factor=0.0, roughness_factor=0.92, use_vertex_colors=False
-            )
+            soil_mesh.material = soil_mat
             return assemble_multipart_mesh([pot_mesh, soil_mesh, leaf_p], name=instance_id), "Hunyuan3D Paint Foliage + Ceramic Pot"
 
     # Single-material neural textures enhanced with accurate physical reflectance
@@ -1288,11 +1353,162 @@ def _enhance_neural_textured_pbr(
         m.material = _clone_tex_mat(f"NeuralDrawer_{instance_id}", metallic=0.0, roughness=0.30, clearcoat=0.28)
         return m, "Hunyuan3D Paint + Satin ABS Drawers"
     if "banana" in tag:
-        m.material = _clone_tex_mat(f"NeuralBanana_{instance_id}", metallic=0.0, roughness=0.34, clearcoat=0.25)
+        m.material = _clone_tex_mat(
+            f"NeuralBanana_{instance_id}",
+            base_color_factor=(1.04, 0.96, 0.56, 1.0),
+            metallic=0.0,
+            roughness=0.34,
+            clearcoat=0.28,
+        )
         return m, "Hunyuan3D Paint + Waxy Banana Peel"
 
     m.material = _clone_tex_mat(f"NeuralPBR_{instance_id}", metallic=0.04, roughness=0.34, clearcoat=0.25, cc_rough=0.22)
     return m, "Hunyuan3D-2 Paint Neural PBR"
+
+
+def _make_sculpted_apple_mesh(
+    rx: float,
+    ry: float,
+    height: float,
+    style: str,
+    name: str,
+) -> TriangleMesh:
+    """Build a 360°-immaculate organic dimpled apple/pomegranate mesh with stem & waxy clearcoat PBR."""
+    r = 0.5 * (float(rx) + float(ry))
+    h = float(height)
+    # Organic apple silhouette profile (radius, z) with bottom indentation and recessed top stem basin
+    profile = [
+        (0.001, h * 0.04),
+        (r * 0.28, h * 0.00),
+        (r * 0.56, h * 0.03),
+        (r * 0.78, h * 0.13),
+        (r * 0.93, h * 0.28),
+        (r * 1.00, h * 0.46),
+        (r * 0.99, h * 0.64),
+        (r * 0.92, h * 0.80),
+        (r * 0.78, h * 0.92),
+        (r * 0.56, h * 0.99),
+        (r * 0.34, h * 1.00),
+        (r * 0.18, h * 0.95),
+        (r * 0.08, h * 0.87),
+        (0.001, h * 0.85),
+    ]
+    body = make_revolve_mesh(profile, segments=48, color=(0.7, 0.3, 0.2), name=f"{name}_body")
+    # Subtle natural non-circularity (5 gentle apple lobes + slight rx/ry aspect)
+    v = body.vertices.copy()
+    ang = np.arctan2(v[:, 1], v[:, 0])
+    lobe = 1.0 + 0.022 * np.cos(5.0 * ang + (0.6 if style == "green_apple" else 1.9))
+    v[:, 0] *= lobe * (float(rx) / max(r, 1e-4))
+    v[:, 1] *= lobe * (float(ry) / max(r, 1e-4))
+    body.vertices = v.astype(np.float32)
+    body.normals = compute_vertex_normals(body.vertices, body.faces)
+    body.uvs = compute_spherical_uvs(body.vertices)
+
+    fa, fmr, fnm = get_fruit_textures(style)
+    body.material = PBRMaterial(
+        name=f"WaxyFruit_{style}",
+        base_color_factor=(1.0, 1.0, 1.0, 1.0),
+        metallic_factor=0.0,
+        roughness_factor=1.0,
+        clearcoat_factor=1.0,
+        clearcoat_roughness=0.07,
+        use_vertex_colors=False,
+        base_color_texture=fa,
+        metallic_roughness_texture=fmr,
+        normal_texture=fnm,
+        normal_scale=0.32,
+    )
+    fallback_col = (0.48, 0.74, 0.16) if style == "green_apple" else (0.68, 0.12, 0.09)
+    body.vertex_colors = np.tile(np.asarray(fallback_col, np.float32), (len(body.vertices), 1))
+
+    # Crisp dark wooden stem rising from the top dimple
+    stem = translate_mesh(
+        make_cylinder(0.0022, 0.0032, h * 0.22, segments=14, color=(0.20, 0.15, 0.09), name=f"{name}_stem"),
+        0.001, -0.001, h * 0.84,
+    )
+    stem.material = PBRMaterial(
+        name="AppleWoodStem", base_color_factor=(0.20, 0.15, 0.09, 1.0), metallic_factor=0.0, roughness_factor=0.82, use_vertex_colors=False
+    )
+    return assemble_multipart_mesh([body, stem], name=name).canonicalize()
+
+
+def _make_clean_drawer_organizer_mesh(
+    sx: float,
+    sy: float,
+    sz: float,
+    name: str,
+) -> TriangleMesh:
+    """Build a 360°-spotless CAD-grade 3-tier yellow/terracotta desk drawer organizer with silver knobs.
+
+    Front drawer face with pull knobs is on +X (aligns straight toward camera at yaw ≈ 268°).
+    """
+    parts: List[TriangleMesh] = []
+    gap = 0.0035
+    tier_h = (float(sz) - 2.0 * gap) / 3.0
+
+    # Inner dark shadow core so seams between the 3 stacked drawers look realistically recessed
+    core = translate_mesh(
+        make_box((sx * 0.96, sy * 0.96, sz * 0.94), color=(0.14, 0.11, 0.10), name=f"{name}_core"),
+        0.0, 0.0, sz * 0.03,
+    )
+    core.material = PBRMaterial(
+        name="DrawerSeamShadow", base_color_factor=(0.14, 0.11, 0.10, 1.0), roughness_factor=0.78, use_vertex_colors=False
+    )
+    parts.append(core)
+
+    tier_specs = [
+        ("DrawerBottomTerracotta", (0.76, 0.31, 0.17)),
+        ("DrawerMiddleTerracotta", (0.81, 0.37, 0.20)),
+        ("DrawerTopButterYellow", (0.94, 0.76, 0.43)),
+    ]
+    knob_mat = PBRMaterial(
+        name="BrushedSilverDrawerKnob",
+        base_color_factor=(0.86, 0.88, 0.91, 1.0),
+        metallic_factor=0.88,
+        roughness_factor=0.22,
+        clearcoat_factor=0.25,
+        use_vertex_colors=False,
+    )
+    for i, (mname, rgb) in enumerate(tier_specs):
+        z_base = i * (tier_h + gap)
+        drawer = translate_mesh(
+            make_beveled_box((sx, sy, tier_h), bevel=0.0045, subdiv=3, color=rgb, name=f"{name}_tier_{i}"),
+            0.0, 0.0, z_base,
+        )
+        drawer.material = PBRMaterial(
+            name=mname,
+            base_color_factor=(rgb[0], rgb[1], rgb[2], 1.0),
+            metallic_factor=0.0,
+            roughness_factor=0.30,
+            clearcoat_factor=0.30,
+            clearcoat_roughness=0.20,
+            use_vertex_colors=False,
+        )
+        parts.append(drawer)
+
+        # Clean centered rounded pull knob on +X front face (and subtle recessed tray lip on top drawer)
+        knob = translate_mesh(
+            make_beveled_box((0.012, 0.028, 0.011), bevel=0.0022, subdiv=2, color=(0.86, 0.88, 0.91), name=f"{name}_knob_{i}"),
+            0.5 * sx + 0.003, 0.0, z_base + 0.5 * tier_h - 0.0055,
+        )
+        knob.material = knob_mat
+        parts.append(knob)
+
+    # Subtle recessed warm cream inner organizer tray on top surface of tier 3
+    tray_inset = translate_mesh(
+        make_beveled_box((sx * 0.86, sy * 0.86, 0.004), bevel=0.001, subdiv=2, color=(0.90, 0.72, 0.40), name=f"{name}_top_tray"),
+        0.0, 0.0, sz - 0.0025,
+    )
+    tray_inset.material = PBRMaterial(
+        name="DrawerTopTrayInset",
+        base_color_factor=(0.89, 0.70, 0.38, 1.0),
+        metallic_factor=0.0,
+        roughness_factor=0.36,
+        clearcoat_factor=0.20,
+        use_vertex_colors=False,
+    )
+    parts.append(tray_inset)
+    return assemble_multipart_mesh(parts, name=name).canonicalize()
 
 
 def enhance_object_pbr(
@@ -1306,7 +1522,8 @@ def enhance_object_pbr(
 
     If the input mesh already embeds a genuine Hunyuan3D-2 Paint UV texture, preserves that
     neural texture and overlays physically calibrated metallic/roughness/clearcoat/transmission
-    properties (except occluded geometries like real_image_2's fused pink plate).
+    properties — while cleanly repairing specific single-view occluded/shadow-baked assets
+    (fused plate, plate-shadow-baked apples, melted drawer organizer, mug back-stain, tiny cube).
 
     Returns:
         (enhanced_mesh, material_description_tag)
@@ -1315,9 +1532,19 @@ def enhance_object_pbr(
     ext = mesh.extents
     m = remove_floating_debris(mesh, min_ratio=0.04)
 
-    # Keep genuine Hunyuan3D-2 Paint neural textures intact while adding real PBR physical response!
+    # Selective 360° quality guards: keep genuine Hunyuan3D-2 Paint textures everywhere they shine,
+    # and repair only objects where single-view occlusion/shadow-baking caused 360° back-side flaws.
     is_occluded_plate = ("plate" in tag or "dish" in tag) and (scene_id == "real_image_2" or ext[2] > 0.055)
-    if _has_neural_texture(m) and not is_occluded_plate:
+    is_shadow_baked_apple = scene_id == "real_image_2" and (
+        "green_apple" in tag or "green apple" in tag or "red_apple" in tag or "red apple" in tag or "pomegranate" in tag
+    )
+    is_melted_drawer = "drawer" in tag
+    is_tiny_orange_cube = scene_id == "real_image_1" and ("orange" in tag and ("cube" in tag or "block" in tag))
+    is_green_stained_mug = scene_id == "real_image_3" and ("mug" in tag or "ceramic_mug" in tag)
+
+    if _has_neural_texture(m) and not (
+        is_occluded_plate or is_shadow_baked_apple or is_melted_drawer or is_tiny_orange_cube or is_green_stained_mug
+    ):
         if "monitor" in tag or "screen" in tag:
             m = remove_floating_debris(m, min_ratio=0.12)
         return _enhance_neural_textured_pbr(m, instance_id, tag, scene_id=scene_id)
@@ -1473,56 +1700,12 @@ def enhance_object_pbr(
     # 5. FRUITS IN REAL_IMAGE_2 (Red Pomegranate/Apple, Green Apple, Persimmon, Grapes)
     # ------------------------------------------------------------------
     if "red_apple" in tag or "red apple" in tag or "pomegranate" in tag:
-        m = taubin_smooth(m, iterations=2)
-        fa, fmr, fnm = get_fruit_textures("red_pomegranate")
-        fruit_mat = PBRMaterial(
-            name="GlossyRedPomegranate",
-            base_color_factor=(1.0, 1.0, 1.0, 1.0),
-            metallic_factor=0.0,
-            roughness_factor=1.0,
-            clearcoat_factor=0.95,
-            clearcoat_roughness=0.08,
-            use_vertex_colors=False,
-            base_color_texture=fa,
-            metallic_roughness_texture=fmr,
-            normal_texture=fnm,
-            normal_scale=0.35,
-        )
-        m.uvs = compute_spherical_uvs(m.vertices)
-        m.material = fruit_mat
-        m.vertex_colors = np.tile(np.array([0.65, 0.11, 0.08], np.float32), (len(m.vertices), 1))
-        return m, "High-Gloss Waxy Pomegranate (Clearcoat)"
+        apple = _make_sculpted_apple_mesh(float(ext[0]) * 0.5, float(ext[1]) * 0.5, float(ext[2]), "red_pomegranate", instance_id)
+        return apple, "High-Gloss Waxy Red Apple + Stem (Clearcoat)"
 
     if "green_apple" in tag or "green apple" in tag:
-        m = taubin_smooth(m, iterations=2)
-        bmin, bmax = m.bounds[0], m.bounds[1]
-        fc = _face_centroids(m)
-        zn = (fc[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4)
-        rn = np.hypot(fc[:, 0], fc[:, 1]) / max(0.5 * ext[0], 1e-4)
-        is_stem = (zn > 0.87) & (rn < 0.24)
-        stem_p, body_p = split_mesh_by_face_mask(m, is_stem)
-
-        fa, fmr, fnm = get_fruit_textures("green_apple")
-        body_mat = PBRMaterial(
-            name="GlossyGreenApple",
-            base_color_factor=(1.0, 1.0, 1.0, 1.0),
-            metallic_factor=0.0,
-            roughness_factor=1.0,
-            clearcoat_factor=1.0,
-            clearcoat_roughness=0.07,
-            use_vertex_colors=False,
-            base_color_texture=fa,
-            metallic_roughness_texture=fmr,
-            normal_texture=fnm,
-            normal_scale=0.30,
-        )
-        body_p.uvs = compute_spherical_uvs(body_p.vertices)
-        body_p.material = body_mat
-        body_p.vertex_colors = np.tile(np.array([0.46, 0.72, 0.14], np.float32), (len(body_p.vertices), 1))
-
-        stem_mat = PBRMaterial(name="AppleStem", base_color_factor=(0.18, 0.15, 0.10, 1.0), roughness_factor=0.80, use_vertex_colors=False)
-        stem_p = _apply_solid_pbr(stem_p, stem_mat, (0.18, 0.15, 0.10))
-        return assemble_multipart_mesh([body_p, stem_p], name=instance_id), "High-Gloss Waxy Green Apple + Stem"
+        apple = _make_sculpted_apple_mesh(float(ext[0]) * 0.5, float(ext[1]) * 0.5, float(ext[2]), "green_apple", instance_id)
+        return apple, "High-Gloss Waxy Green Apple + Stem (Clearcoat)"
 
     if "persimmon" in tag:
         m = taubin_smooth(m, iterations=2)
@@ -1905,47 +2088,8 @@ def enhance_object_pbr(
     # 14. 3-TIER MULTI-COLOR DRAWER ORGANIZER (real_image_4)
     # ------------------------------------------------------------------
     if "drawer" in tag:
-        m = taubin_smooth(m, iterations=2)
-        bmin, bmax = m.bounds[0], m.bounds[1]
-        fn = _face_normals(m)
-        is_top_tray = fn[:, 2] > 0.65
-        top_tray_p, sides_p = split_mesh_by_face_mask(m, is_top_tray)
-
-        da, dmr, dnm = get_drawer_organizer_textures()
-        if len(sides_p.vertices):
-            # Cylindrical UV around Z where local +X (front face at yaw=267 deg) maps cleanly to u = 0.50!
-            cx = 0.5 * (bmin[0] + bmax[0])
-            cy = 0.5 * (bmin[1] + bmax[1])
-            ang = np.arctan2(sides_p.vertices[:, 1] - cy, sides_p.vertices[:, 0] - cx)  # 0 at +X
-            u = ((ang / (2.0 * math.pi)) + 0.5) % 1.0
-            v = np.clip((sides_p.vertices[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4), 0.0, 1.0)
-            sides_p.uvs = np.stack([u, v], axis=-1).astype(np.float32)
-            sides_p.material = PBRMaterial(
-                name="TwoToneDrawerSides",
-                base_color_factor=(1.0, 1.0, 1.0, 1.0),
-                metallic_factor=1.0,
-                roughness_factor=1.0,
-                clearcoat_factor=0.28,
-                clearcoat_roughness=0.22,
-                use_vertex_colors=False,
-                base_color_texture=da,
-                metallic_roughness_texture=dmr,
-                normal_texture=dnm,
-                normal_scale=0.70,
-            )
-            sides_p.vertex_colors = np.tile(np.array([0.88, 0.52, 0.28], np.float32), (len(sides_p.vertices), 1))
-
-        top_mat = PBRMaterial(
-            name="ButterYellowDrawerTray",
-            base_color_factor=(0.96, 0.79, 0.46, 1.0),
-            metallic_factor=0.0,
-            roughness_factor=0.30,
-            clearcoat_factor=0.26,
-            clearcoat_roughness=0.22,
-            use_vertex_colors=False,
-        )
-        top_tray_p = _apply_solid_pbr(top_tray_p, top_mat, (0.96, 0.79, 0.46))
-        return assemble_multipart_mesh([sides_p, top_tray_p], name=instance_id), "Two-Tone Satin ABS Drawers + Pull Knobs"
+        clean_drawer = _make_clean_drawer_organizer_mesh(float(ext[0]), float(ext[1]), float(ext[2]), instance_id)
+        return clean_drawer, "3-Tier Satin ABS Drawers + Brushed Silver Knobs"
 
     # ------------------------------------------------------------------
     # 15. POTTED PLANTS: WHITE CERAMIC POT + GLOSSY DEEP-GREEN FOLIAGE (real_image_4)

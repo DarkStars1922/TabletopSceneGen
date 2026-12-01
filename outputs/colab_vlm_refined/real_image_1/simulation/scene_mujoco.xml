@@ -22,7 +22,7 @@
       <geom name="00_blue_cup_visual" type="mesh" mesh="00_blue_cup_mesh" rgba="0.747 0.769 0.843 1" contype="0" conaffinity="0"/>
       <geom name="00_blue_cup_col" type="box" pos="0 0 0.06440" size="0.03787 0.03384 0.06311" rgba="0.747 0.769 0.843 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="01_black_box" pos="0.28700 0.18860 0.00000" quat="-0.08824 -0.00000 0.00000 0.99610">
+    <body name="01_black_box" pos="0.28700 0.18860 0.00000" quat="0.99610 0.00000 0.00000 0.08824">
       <freejoint name="01_black_box_free"/>
       <inertial pos="0 0 0.02975" mass="0.1500" diaginertia="0.000219 0.000219 0.000349"/>
       <geom name="01_black_box_visual" type="mesh" mesh="01_black_box_mesh" rgba="0.298 0.302 0.310 1" contype="0" conaffinity="0"/>
@@ -43,8 +43,8 @@
     <body name="04_orange_cube" pos="-0.07380 0.22140 0.00000" quat="-0.98246 -0.00000 0.00000 0.18646">
       <freejoint name="04_orange_cube_free"/>
       <inertial pos="0 0 0.01500" mass="0.0300" diaginertia="0.000004 0.000004 0.000004"/>
-      <geom name="04_orange_cube_visual" type="mesh" mesh="04_orange_cube_mesh" rgba="0.865 0.552 0.214 1" contype="0" conaffinity="0"/>
-      <geom name="04_orange_cube_col" type="box" pos="0 0 0.01500" size="0.01440 0.01440 0.01470" rgba="0.865 0.552 0.214 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="04_orange_cube_visual" type="mesh" mesh="04_orange_cube_mesh" rgba="0.960 0.500 0.120 1" contype="0" conaffinity="0"/>
+      <geom name="04_orange_cube_col" type="box" pos="0 0 0.01500" size="0.01440 0.01440 0.01470" rgba="0.960 0.500 0.120 0.0" friction="0.600 0.005 0.0005"/>
     </body>
   </worldbody>
 </mujoco>

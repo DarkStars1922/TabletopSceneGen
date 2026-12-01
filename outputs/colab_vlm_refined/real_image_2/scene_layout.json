@@ -111,9 +111,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.0816,
-        0.081,
-        0.0864
+        0.0817,
+        0.0812,
+        0.0915
       ],
       "bbox_2d_norm": [
         0.3803065776824951,
@@ -125,9 +125,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.343,
-        0.227,
-        0.069
+        0.468,
+        0.715,
+        0.157
       ],
       "mass_kg": 0.18,
       "friction": 0.6,
@@ -136,7 +136,7 @@
         "initial_iou": 0.8613,
         "final_iou": 0.8725,
         "optimized_yaw_deg": 58.5,
-        "material_pbr": "Hunyuan3D Paint + High-Gloss Waxy Fruit"
+        "material_pbr": "High-Gloss Waxy Green Apple + Stem (Clearcoat)"
       }
     },
     {
@@ -160,8 +160,8 @@
         ]
       },
       "canonical_extents_m": [
-        0.1324,
-        0.1669,
+        0.1294,
+        0.1612,
         0.2152
       ],
       "bbox_2d_norm": [
@@ -174,9 +174,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.797,
-        0.738,
-        0.685
+        0.786,
+        0.735,
+        0.689
       ],
       "mass_kg": 0.32,
       "friction": 0.6,
@@ -185,7 +185,7 @@
         "initial_iou": 0.7743,
         "final_iou": 0.9057,
         "optimized_yaw_deg": 342.12,
-        "material_pbr": "Hunyuan3D Paint + Satin ABS / Paper"
+        "material_pbr": "Beveled Satin ABS Box + Hunyuan3D Sculpted Tissue"
       }
     },
     {
@@ -209,9 +209,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.0806,
+        0.0809,
         0.0821,
-        0.0891
+        0.0945
       ],
       "bbox_2d_norm": [
         0.29000325202941896,
@@ -223,9 +223,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.398,
-        0.052,
-        0.063
+        0.659,
+        0.121,
+        0.09
       ],
       "mass_kg": 0.185,
       "friction": 0.6,
@@ -234,7 +234,7 @@
         "initial_iou": 0.912,
         "final_iou": 0.9437,
         "optimized_yaw_deg": 40.22,
-        "material_pbr": "Hunyuan3D Paint + High-Gloss Waxy Fruit"
+        "material_pbr": "High-Gloss Waxy Red Apple + Stem (Clearcoat)"
       }
     },
     {
