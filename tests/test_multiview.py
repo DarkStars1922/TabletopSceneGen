@@ -14,7 +14,14 @@ from scipy.spatial import ConvexHull
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.mesh_io import make_box, save_glb
-from src.multiview import fit_mesh_pose, register_camera, register_views
+from src.multiview import (
+    Observation,
+    RegisteredView,
+    fit_mesh_pose,
+    refine_mesh_dimensions,
+    register_camera,
+    register_views,
+)
 from src.run_pipeline import run_colab_assets_pipeline
 from src.scene_schema import CameraModel, TableGeometry, rotation_matrix_euler_xyz
 
@@ -101,6 +108,35 @@ class MultiviewTests(unittest.TestCase):
             report = json.loads((out / "multiview_report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["objects"]["left"]["fitted_views"], [1, 2, 3])
             self.assertEqual(report["objects"]["right"]["fitted_views"], [1, 2])
+
+    def test_refine_dimensions_from_whole_table_views(self):
+        mesh = make_box([.34, .24, .27]).canonicalize()
+        position = np.array([.10, .04, 0.])
+        yaw = 15.
+        expected = np.array([1.1, .54, .96])
+        rotation = rotation_matrix_euler_xyz(0, 0, yaw)
+        world = (mesh.vertices * expected) @ rotation.T + position
+        views, track = [], []
+        for index, eye in enumerate(([0., -1.4, .9], [1.25, -.36, .82], [-1.15, .45, 1.0])):
+            camera = CameraModel(640, 480, 45., eye, [0., 0., .1])
+            pixels, _ = camera.project_points(world)
+            bounds = np.r_[pixels.min(axis=0), pixels.max(axis=0)]
+            observation = Observation("monitor", bounds, position)
+            views.append(RegisteredView(camera, {"monitor": observation}, 0.))
+            track.append((index, observation))
+        refined = refine_mesh_dimensions(mesh.vertices, views, track, position, 1., yaw)
+        self.assertIsNotNone(refined)
+        self.assertLess(abs(refined[1] - expected[1]), .08)
+        self.assertLess(np.linalg.norm(refined - expected), .12)
+        self.assertIsNone(refine_mesh_dimensions(mesh.vertices, views, track[:2], position, 1., yaw))
+        repeated = [views[0]] * 3
+        self.assertIsNone(refine_mesh_dimensions(mesh.vertices, repeated, track, position, 1., yaw))
+        identity = (mesh.vertices @ rotation.T) + position
+        accurate_track = []
+        for i, view in enumerate(views):
+            uv, _ = view.camera.project_points(identity)
+            accurate_track.append((i, Observation("monitor", np.r_[uv.min(axis=0), uv.max(axis=0)], position)))
+        self.assertIsNone(refine_mesh_dimensions(mesh.vertices, views, accurate_track, position, 1., yaw))
 
     def test_invalid_corners_and_single_observation(self):
         table = TableGeometry(shape="rect")

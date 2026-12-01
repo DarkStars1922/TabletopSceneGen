@@ -171,6 +171,18 @@ def register_views(
     return views, tracks
 
 
+def _projection_errors(world_vertices, cameras, extrinsics, observations):
+    errors = []
+    for camera, (rotation, translation), obs in zip(cameras, extrinsics, observations):
+        xyz = world_vertices @ rotation.T + translation
+        uv = xyz[:, :2] / np.maximum(xyz[:, 2:], 0.01)
+        pixels = uv * [camera.fx, camera.fy] + [camera.cx, camera.cy]
+        bounds = np.r_[pixels.min(axis=0), pixels.max(axis=0)]
+        diagonal = np.linalg.norm(obs.bounds[2:] - obs.bounds[:2])
+        errors.extend((bounds - obs.bounds) / diagonal)
+    return np.array(errors)
+
+
 def fit_mesh_pose(
     vertices: np.ndarray,
     views: list[RegisteredView],
@@ -197,15 +209,7 @@ def fit_mesh_pose(
         c, s = np.cos(yaw), np.sin(yaw)
         rotated = vertices @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
         world = rotated * np.exp(log_scale) + [x, y, table.surface_z]
-        errors = []
-        for camera, (rotation, translation), obs in zip(cameras, extrinsics, observations):
-            xyz = world @ rotation.T + translation
-            uv = xyz[:, :2] / np.maximum(xyz[:, 2:], 0.01)
-            pixels = uv * [camera.fx, camera.fy] + [camera.cx, camera.cy]
-            bounds = np.r_[pixels.min(axis=0), pixels.max(axis=0)]
-            diagonal = np.linalg.norm(obs.bounds[2:] - obs.bounds[:2])
-            errors.extend((bounds - obs.bounds) / diagonal)
-        return np.array(errors)
+        return _projection_errors(world, cameras, extrinsics, observations)
 
     best = None
     for offset in (0, 90, 180, 270):
@@ -224,3 +228,50 @@ def fit_mesh_pose(
                              table, initial_scale, initial_yaw_deg)
     x, y, log_scale, yaw = best.x
     return np.array([x, y, table.surface_z]), float(np.exp(log_scale)), float(np.rad2deg(yaw) % 360), used
+
+
+def refine_mesh_dimensions(
+    vertices: np.ndarray,
+    views: list[RegisteredView],
+    track: list[tuple[int, Observation]],
+    position: np.ndarray,
+    scale: float,
+    yaw_deg: float,
+) -> np.ndarray | None:
+    """Refine local mesh dimensions from three complementary silhouettes at a fixed pose."""
+    if len(track) < 3:
+        return None
+    cameras = [views[index].camera for index, _ in track]
+    observations = [obs for _, obs in track]
+    extrinsics = [camera.look_at_extrinsics() for camera in cameras]
+    bearings = np.array([camera.eye[:2] for camera in cameras]) - position[:2]
+    norms = np.linalg.norm(bearings, axis=1)
+    if np.any(norms < 1e-4):
+        return None
+    spread = np.linalg.svd(bearings / norms[:, None], compute_uv=False)
+    if spread[-1] < 0.27 * spread[0]:
+        return None
+
+    yaw = np.deg2rad(yaw_deg)
+    c, s = np.cos(yaw), np.sin(yaw)
+    rotation = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+
+    def reprojection(log_ratios):
+        world = (vertices * (scale * np.exp(log_ratios))) @ rotation + position
+        return _projection_errors(world, cameras, extrinsics, observations)
+
+    def residual(log_ratios):
+        # Favor the generated proportions unless multiple masks support deforming the mesh.
+        return np.r_[reprojection(log_ratios), 0.05 * log_ratios]
+
+    before = reprojection(np.zeros(3))
+    fit = least_squares(residual, np.zeros(3), bounds=(np.log(0.50), np.log(2.0)),
+                        loss="soft_l1", f_scale=0.06, max_nfev=45)
+    after = reprojection(fit.x)
+    before_by_view = np.sqrt(np.mean(before.reshape(-1, 4) ** 2, axis=1))
+    after_by_view = np.sqrt(np.mean(after.reshape(-1, 4) ** 2, axis=1))
+    if (np.linalg.norm(after) >= 0.90 * np.linalg.norm(before)
+            or np.any(after_by_view > before_by_view + 0.025)
+            or np.max(np.abs(fit.x)) < np.log(1.07)):
+        return None
+    return scale * np.exp(fit.x)

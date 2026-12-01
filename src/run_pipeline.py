@@ -432,7 +432,7 @@ def run_colab_assets_pipeline(
     tracks = {}
     multiview_report = None
     if "multiview" in manifest:
-        from .multiview import fit_mesh_pose, register_views
+        from .multiview import fit_mesh_pose, refine_mesh_dimensions, register_views
 
         registered_views, tracks = register_views(colab_scene_dir, manifest, table)
         reference = registered_views[0].camera
@@ -517,14 +517,24 @@ def run_colab_assets_pipeline(
             yaw = (yaw + math.degrees(math.atan2(direction[0], -direction[1]))) % 360
             track = tracks.get(oid, [])
             fitted = fit_mesh_pose(raw_vertices, registered_views, track, table, scale_u, yaw)
-            multiview_report["objects"][oid] = {
-                "matched_views": [index + 1 for index, _ in track],
-                "fitted_views": [index + 1 for index in fitted[3]] if fitted is not None else [],
-            }
+            used = fitted[3] if fitted is not None else []
+            shape_scales = None
             if fitted is not None:
                 pos, scale_u, yaw, _ = fitted
-                canon.vertices = (raw_vertices * scale_u).astype(np.float32)
-                canon = canon.canonicalize()
+                shape_scales = refine_mesh_dimensions(
+                    raw_vertices, registered_views, [(i, obs) for i, obs in track if i in used],
+                    pos, scale_u, yaw,
+                )
+                if shape_scales is None:
+                    canon.vertices = (raw_vertices * scale_u).astype(np.float32)
+                    canon = canon.canonicalize()
+                else:
+                    canon = raw_mesh.canonicalize().transformed(np.diag([*shape_scales, 1.0]))
+            multiview_report["objects"][oid] = {
+                "matched_views": [index + 1 for index, _ in track],
+                "fitted_views": [index + 1 for index in used],
+                "shape_scale_xyz": shape_scales.round(5).tolist() if shape_scales is not None else None,
+            }
         canonical_meshes[oid] = canon
 
         objects.append(
