@@ -7,5 +7,5 @@
   "collisions_after": 0,
   "max_penetration_mm": 0.0,
   "stability_rate": 1.0,
-  "vlm_notes": "All five objects rest directly on the tabletop; the pink dish is empty. The orange cube's excessive reconstructed depth was reduced to match its approximately equal sides, while the green block retains its rectangular proportions."
+  "vlm_notes": "All five objects rest directly on the tabletop; none is stacked or nested. The orange cube's reconstructed depth was excessive relative to its visible square faces."
 }

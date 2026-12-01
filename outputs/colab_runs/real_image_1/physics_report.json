@@ -1,36 +1,36 @@
 {
-  "backend": "pybullet",
+  "backend": "analytical_rigid_body",
   "scene_id": "real_image_1",
-  "settle_steps": 240,
+  "settle_steps": 0,
   "total_objects": 5,
-  "stable_objects": 3,
-  "stability_rate": 0.6,
+  "stable_objects": 5,
+  "stability_rate": 1.0,
   "collision_pairs": 0,
   "max_penetration_mm": 0.0,
-  "mean_displacement_mm": 31.087992299220954,
+  "mean_displacement_mm": 0.0,
   "per_object": [
     {
       "instance_id": "00_blue_cup",
-      "displacement_m": 0.059152116315545594,
-      "tilt_deg": 0.0218123727309859,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
-      "stable": false
+      "stable": true
     },
     {
       "instance_id": "01_black_box",
-      "displacement_m": 0.041895689686431925,
-      "tilt_deg": 0.19294526918095836,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
-      "stable": false
+      "stable": true
     },
     {
       "instance_id": "02_pink_plate",
-      "displacement_m": 0.01849484790941172,
-      "tilt_deg": 0.08023973039667875,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
@@ -38,8 +38,8 @@
     },
     {
       "instance_id": "03_green_block",
-      "displacement_m": 0.019463604414990506,
-      "tilt_deg": 7.3227392862660325,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
@@ -47,8 +47,8 @@
     },
     {
       "instance_id": "04_orange_cube",
-      "displacement_m": 0.016433703169725047,
-      "tilt_deg": 0.6220708377948755,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,

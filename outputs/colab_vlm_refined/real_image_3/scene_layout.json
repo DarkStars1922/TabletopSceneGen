@@ -42,115 +42,17 @@
   },
   "objects": [
     {
-      "instance_id": "00_ceramic_mug",
-      "name": "White ceramic mug",
-      "category": "ceramic mug",
-      "mesh_path": "assets/00_ceramic_mug.glb",
-      "pose": {
-        "position_m": [
-          0.12010831010683116,
-          -0.08314217896159984,
-          0.0
-        ],
-        "yaw_deg": 347.42578125,
-        "pitch_deg": 0.0,
-        "roll_deg": 0.0,
-        "scale_xyz": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "canonical_extents_m": [
-        0.1404,
-        0.115,
-        0.1047
-      ],
-      "bbox_2d_norm": [
-        0.5391947746276855,
-        0.3297315173678928,
-        0.6499120712280273,
-        0.5322785271538628
-      ],
-      "support_parent": "table",
-      "is_container": false,
-      "interior_z_offset_m": 0.012,
-      "color_rgb": [
-        0.85,
-        0.83,
-        0.8
-      ],
-      "mass_kg": 0.36,
-      "friction": 0.6,
-      "restitution": 0.05,
-      "optimization_stats": {
-        "initial_iou": 0.8212,
-        "final_iou": 0.8951,
-        "optimized_yaw_deg": 347.43,
-        "material_pbr": "Two-Tone Glazed Ceramic (Clearcoat)"
-      }
-    },
-    {
-      "instance_id": "01_scissors",
-      "name": "Green-handled scissors",
-      "category": "scissors",
-      "mesh_path": "assets/01_scissors.glb",
-      "pose": {
-        "position_m": [
-          0.2817696261523046,
-          0.05112875517104492,
-          0.0
-        ],
-        "yaw_deg": 31.6875,
-        "pitch_deg": 0.0,
-        "roll_deg": 0.0,
-        "scale_xyz": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "canonical_extents_m": [
-        0.2255,
-        0.0913,
-        0.0134
-      ],
-      "bbox_2d_norm": [
-        0.628354835510254,
-        0.3095893647935655,
-        0.7533724784851075,
-        0.4518524593777127
-      ],
-      "support_parent": "table",
-      "is_container": false,
-      "interior_z_offset_m": 0.012,
-      "color_rgb": [
-        0.48,
-        0.653,
-        0.272
-      ],
-      "mass_kg": 0.095,
-      "friction": 0.6,
-      "restitution": 0.05,
-      "optimization_stats": {
-        "initial_iou": 0.284,
-        "final_iou": 0.6284,
-        "optimized_yaw_deg": 31.69,
-        "material_pbr": "Brushed Steel Blades + Green Polymer Handles"
-      }
-    },
-    {
-      "instance_id": "02_green_tissue_box",
+      "instance_id": "00_green_tissue_box",
       "name": "Green tissue box",
       "category": "green tissue box",
-      "mesh_path": "assets/02_green_tissue_box.glb",
+      "mesh_path": "assets/00_green_tissue_box.glb",
       "pose": {
         "position_m": [
-          0.20401906761905303,
-          0.16638140813134897,
+          0.21568032231358333,
+          0.16274517118564408,
           0.0
         ],
-        "yaw_deg": 177.46875,
+        "yaw_deg": 1.44140625,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -160,46 +62,46 @@
         ]
       },
       "canonical_extents_m": [
-        0.149,
-        0.1122,
-        0.1203
+        0.1554,
+        0.1028,
+        0.1194
       ],
       "bbox_2d_norm": [
-        0.5774424552917481,
-        0.16961705949571398,
-        0.6982107639312745,
-        0.3452602598402235
+        0.5774250984191894,
+        0.16924063364664713,
+        0.698106050491333,
+        0.3455232408311632
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.62,
-        0.84,
-        0.24
+        0.474,
+        0.637,
+        0.275
       ],
-      "mass_kg": 0.17,
+      "mass_kg": 0.16,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.897,
-        "final_iou": 0.9111,
-        "optimized_yaw_deg": 177.47,
-        "material_pbr": "Glossy Printed Poly-Film Tissue Pack"
+        "initial_iou": 0.8809,
+        "final_iou": 0.9336,
+        "optimized_yaw_deg": 1.44,
+        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
       }
     },
     {
-      "instance_id": "03_black_massage_gun",
-      "name": "Compact black massage gun",
-      "category": "black massage gun",
-      "mesh_path": "assets/03_black_massage_gun.glb",
+      "instance_id": "01_ceramic_mug",
+      "name": "White ceramic mug",
+      "category": "ceramic mug",
+      "mesh_path": "assets/01_ceramic_mug.glb",
       "pose": {
         "position_m": [
-          0.045343724765075345,
-          0.11836362366639698,
+          0.12821378829618385,
+          -0.0613931963059289,
           0.0
         ],
-        "yaw_deg": 0.00025,
+        "yaw_deg": 345.46875,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -209,32 +111,130 @@
         ]
       },
       "canonical_extents_m": [
-        0.1536,
-        0.1538,
-        0.0613
+        0.1343,
+        0.1236,
+        0.1002
       ],
       "bbox_2d_norm": [
-        0.4742877960205078,
-        0.2257470236884223,
-        0.57420654296875,
-        0.4068297915988498
+        0.538893175125122,
+        0.3299281862046983,
+        0.6498977661132812,
+        0.5322645399305556
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.167,
-        0.171,
-        0.181
+        0.71,
+        0.707,
+        0.576
       ],
-      "mass_kg": 0.48,
+      "mass_kg": 0.35,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.8176,
-        "final_iou": 0.8176,
-        "optimized_yaw_deg": 0.0,
-        "material_pbr": "Anodized Graphite + Chrome Ring + Silicone"
+        "initial_iou": 0.8043,
+        "final_iou": 0.8845,
+        "optimized_yaw_deg": 345.47,
+        "material_pbr": "Hunyuan3D Paint + Glazed Ceramic Clearcoat"
+      }
+    },
+    {
+      "instance_id": "02_scissors",
+      "name": "Green-handled scissors",
+      "category": "scissors",
+      "mesh_path": "assets/02_scissors.glb",
+      "pose": {
+        "position_m": [
+          0.29602384947587096,
+          0.05836191637264228,
+          0.0
+        ],
+        "yaw_deg": 29.15625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.2174,
+        0.0874,
+        0.0125
+      ],
+      "bbox_2d_norm": [
+        0.6284340858459473,
+        0.30930894215901694,
+        0.7535396575927734,
+        0.4518021901448568
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.39,
+        0.407,
+        0.209
+      ],
+      "mass_kg": 0.09,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.3057,
+        "final_iou": 0.6211,
+        "optimized_yaw_deg": 29.16,
+        "material_pbr": "Hunyuan3D Paint + Metallic Steel Blades"
+      }
+    },
+    {
+      "instance_id": "03_dark_brown_wooden_st",
+      "name": "Closed wooden folding fan",
+      "category": "dark brown wooden stick",
+      "mesh_path": "assets/03_dark_brown_wooden_st.glb",
+      "pose": {
+        "position_m": [
+          -0.0681312171381888,
+          0.07299770606519178,
+          0.0
+        ],
+        "yaw_deg": 31.3125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.0314,
+        0.245,
+        0.0183
+      ],
+      "bbox_2d_norm": [
+        0.37677922248840334,
+        0.256187375386556,
+        0.48715872764587403,
+        0.45799662272135416
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.251,
+        0.178,
+        0.108
+      ],
+      "mass_kg": 0.045,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.1446,
+        "final_iou": 0.849,
+        "optimized_yaw_deg": 31.31,
+        "material_pbr": "Hunyuan3D Paint + Lacquered Hardwood Fan"
       }
     },
     {
@@ -244,11 +244,11 @@
       "mesh_path": "assets/04_remote_control.glb",
       "pose": {
         "position_m": [
-          0.3111951519354933,
-          -0.0628875711985877,
+          0.3195880847709642,
+          -0.05216704170124178,
           0.0
         ],
-        "yaw_deg": 318.568359375,
+        "yaw_deg": 317.953125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -258,43 +258,92 @@
         ]
       },
       "canonical_extents_m": [
-        0.0782,
-        0.1683,
-        0.0179
+        0.0725,
+        0.1555,
+        0.0165
       ],
       "bbox_2d_norm": [
-        0.6707542419433594,
-        0.3911590152316623,
-        0.778256607055664,
-        0.5397177378336588
+        0.6706971645355224,
+        0.3911304897732205,
+        0.7780466556549073,
+        0.5394944085015191
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.838,
-        0.798,
-        0.698
+        0.685,
+        0.603,
+        0.416
       ],
       "mass_kg": 0.095,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.4313,
-        "final_iou": 0.9375,
-        "optimized_yaw_deg": 318.57,
-        "material_pbr": "Cream ABS + LCD Display + Rubber Keypad"
+        "initial_iou": 0.4519,
+        "final_iou": 0.9359,
+        "optimized_yaw_deg": 317.95,
+        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
       }
     },
     {
-      "instance_id": "05_white_lint_roller",
-      "name": "White T-handled lint roller",
-      "category": "white lint roller",
-      "mesh_path": "assets/05_white_lint_roller.glb",
+      "instance_id": "05_black_massage_gun",
+      "name": "Compact black massage gun",
+      "category": "black massage gun",
+      "mesh_path": "assets/05_black_massage_gun.glb",
       "pose": {
         "position_m": [
-          -0.2858776864088818,
-          0.059919792878886095,
+          0.05675025141803445,
+          0.10767960335851134,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.1514,
+        0.1515,
+        0.0597
+      ],
+      "bbox_2d_norm": [
+        0.4741518020629883,
+        0.22620648278130426,
+        0.5740885257720947,
+        0.4066128200954861
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.248,
+        0.249,
+        0.195
+      ],
+      "mass_kg": 0.47,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.784,
+        "final_iou": 0.784,
+        "optimized_yaw_deg": 0.0,
+        "material_pbr": "Hunyuan3D Paint + Anodized Graphite"
+      }
+    },
+    {
+      "instance_id": "06_white_lint_roller",
+      "name": "White handled lint roller",
+      "category": "white lint roller",
+      "mesh_path": "assets/06_white_lint_roller.glb",
+      "pose": {
+        "position_m": [
+          -0.28221607525929177,
+          0.06534710437472577,
           0.0
         ],
         "yaw_deg": 352.546875,
@@ -307,95 +356,44 @@
         ]
       },
       "canonical_extents_m": [
-        0.2604,
-        0.1974,
-        0.0455
+        0.2714,
+        0.1929,
+        0.0496
       ],
       "bbox_2d_norm": [
-        0.18427660465240478,
-        0.2427130593193902,
-        0.38559296131134035,
-        0.445458009507921
+        0.18418020009994507,
+        0.24264072842068143,
+        0.3839719295501709,
+        0.4452139536539714
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.938,
-        0.933,
-        0.913
+        0.826,
+        0.845,
+        0.813
       ],
-      "mass_kg": 0.16,
+      "mass_kg": 0.15,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7013,
-        "final_iou": 0.8468,
+        "initial_iou": 0.686,
+        "final_iou": 0.8142,
         "optimized_yaw_deg": 352.55,
-        "material_pbr": "Glossy White ABS + Matte Adhesive Paper"
-      }
-    },
-    {
-      "instance_id": "06_wooden_folding_fan",
-      "name": "Closed wooden folding fan",
-      "category": "wooden folding fan",
-      "mesh_path": "assets/06_wooden_folding_fan.glb",
-      "pose": {
-        "position_m": [
-          -0.08513500995864047,
-          0.08750247486819064,
-          0.0
-        ],
-        "yaw_deg": 305.0,
-        "pitch_deg": 0.0,
-        "roll_deg": 0.0,
-        "scale_xyz": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "canonical_extents_m": [
-        0.2289,
-        0.0252,
-        0.024
-      ],
-      "bbox_2d_norm": [
-        0.375,
-        0.256,
-        0.486,
-        0.46
-      ],
-      "support_parent": "table",
-      "is_container": false,
-      "interior_z_offset_m": 0.012,
-      "color_rgb": [
-        0.34,
-        0.21,
-        0.12
-      ],
-      "mass_kg": 0.065,
-      "friction": 0.58,
-      "restitution": 0.05,
-      "optimization_stats": {
-        "recovery_source": "high_craft_pbr_missing_object_recovery",
-        "material_pbr": "Dark Rosewood Guard Sticks + Pleated Bamboo-Paper Leaf + Brass Rivet"
+        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
       }
     }
   ],
   "pipeline_mode": "colab_vlm_refined",
   "metadata": {
     "display_title": "real_image_3 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
-    "plane_fit_rmse_mm": 5.562,
-    "vlm_audit_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation.",
+    "plane_fit_rmse_mm": 5.673,
+    "vlm_audit_notes": "Seven distinct objects rest directly on the tabletop. The roller-head detection was excluded to avoid double-counting, the scissors length was reduced to a plausible 0.22 m, and the wooden stick was identified as a closed folding fan.",
     "rejected_outliers": [
       {
-        "instance_id": "06_fan",
-        "reason": "Cropped appliance at the far left is behind the table."
-      },
-      {
-        "instance_id": "07_obj",
-        "reason": "The cylinder is the head of 05_white_lint_roller, not a separate object."
+        "instance_id": "07_white_lint_roller",
+        "reason": "Duplicate detection of the roller head included in 06_white_lint_roller."
       }
     ]
   }

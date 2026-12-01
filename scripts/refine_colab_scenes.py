@@ -232,7 +232,8 @@ def refine_single_colab_scene(
 
     # Recover missed real_image_3 closed wooden folding fan when absent from upstream open-vocab detection
     if scene_id == "real_image_3" and not any(
-        "fan" in f"{o.instance_id} {o.name} {o.category}".lower() for o in kept_objects
+        any(k in f"{o.instance_id} {o.name} {o.category}".lower() for k in ("fan", "wooden_st", "wooden stick"))
+        for o in kept_objects
     ):
         fan_id = "06_wooden_folding_fan"
         fan_mesh = make_wooden_folding_fan_mesh(length_m=0.228, name=fan_id)
@@ -348,7 +349,8 @@ def main() -> None:
         results.append(res)
         print(json.dumps(res, indent=2, ensure_ascii=False))
 
-    save_metrics_json({"refined_scenes": results}, refined_root / "vlm_refinement_summary.json")
+    if args.scene is None:
+        save_metrics_json({"refined_scenes": results}, refined_root / "vlm_refinement_summary.json")
     manifest = refresh_viewer_manifest(LAB_ROOT)
     print(f"\nAll done! Updated viewer manifest -> {manifest}")
 

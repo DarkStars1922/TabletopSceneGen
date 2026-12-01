@@ -2,9 +2,9 @@
 <robot name="01_ceramic_mug">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.04768" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.04515" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.000420" ixy="0.0" ixz="0.0" iyy="0.000530" iyz="0.0" izz="0.000571"/>
+      <inertia ixx="0.000428" ixy="0.0" ixz="0.0" iyy="0.000475" iyz="0.0" izz="0.000563"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.04515" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/01_ceramic_mug.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.11616 0.10688 0.08849"/>
       </geometry>
     </collision>
   </link>

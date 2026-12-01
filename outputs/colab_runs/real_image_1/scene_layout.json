@@ -1,6 +1,6 @@
 {
   "scene_id": "real_image_1",
-  "source_image": "colab_stage/real_image_1/input_resized.png",
+  "source_image": "outputs/colab_stage_painted/real_image_1/input_resized.png",
   "camera": {
     "width": 640,
     "height": 360,
@@ -48,11 +48,11 @@
       "mesh_path": "assets/00_blue_cup.glb",
       "pose": {
         "position_m": [
-          0.15495630441600522,
-          0.28189370860801827,
+          0.1966676304652764,
+          0.2822932458544135,
           0.0
         ],
-        "yaw_deg": 341.765625,
+        "yaw_deg": 2.384765625,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -62,15 +62,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.07661642134189606,
-        0.0643894225358963,
-        0.11633945256471634
+        0.07124225050210953,
+        0.06360163539648056,
+        0.11622949689626694
       ],
       "bbox_2d_norm": [
-        0.5271217823028564,
-        0.1695161289638943,
-        0.5860686302185059,
-        0.3230430391099718
+        0.5271224498748779,
+        0.16951671176486546,
+        0.5860673904418945,
+        0.32304293314615884
       ],
       "support_parent": "table",
       "is_container": false,
@@ -84,9 +84,9 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7678,
-        "final_iou": 0.9207,
-        "optimized_yaw_deg": 341.77
+        "initial_iou": 0.8507,
+        "final_iou": 0.8522,
+        "optimized_yaw_deg": 2.38
       }
     },
     {
@@ -96,11 +96,11 @@
       "mesh_path": "assets/01_black_box.glb",
       "pose": {
         "position_m": [
-          0.29736935645070484,
-          0.29734589339398004,
+          0.3235350747441216,
+          0.3235806367292169,
           0.0
         ],
-        "yaw_deg": 189.8203125,
+        "yaw_deg": 190.125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -110,15 +110,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.16026511788368225,
-        0.16032271087169647,
-        0.0822407454252243
+        0.16320359706878662,
+        0.16307102143764496,
+        0.08212064206600189
       ],
       "bbox_2d_norm": [
-        0.6161661624908448,
-        0.12381545172797309,
-        0.7076018333435059,
-        0.2562707901000977
+        0.6161662101745605,
+        0.123818662431505,
+        0.7076010704040527,
+        0.25626983642578127
       ],
       "support_parent": "table",
       "is_container": false,
@@ -132,9 +132,9 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.8362,
-        "final_iou": 0.899,
-        "optimized_yaw_deg": 189.82
+        "initial_iou": 0.8575,
+        "final_iou": 0.9078,
+        "optimized_yaw_deg": 190.12
       }
     },
     {
@@ -144,11 +144,11 @@
       "mesh_path": "assets/02_pink_plate.glb",
       "pose": {
         "position_m": [
-          -0.0022437745286945612,
-          0.2194988040172864,
+          -0.0048457953162738265,
+          0.2198342859452499,
           0.0
         ],
-        "yaw_deg": 315.24609375,
+        "yaw_deg": 321.75,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -158,15 +158,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.14282745122909546,
-        0.14292660355567932,
-        0.03515075147151947
+        0.1427999585866928,
+        0.14281921088695526,
+        0.03474375233054161
       ],
       "bbox_2d_norm": [
-        0.40644288063049316,
-        0.2470345179239909,
-        0.5054473876953125,
-        0.37252120971679686
+        0.40644330978393556,
+        0.24703502655029297,
+        0.5054463863372802,
+        0.3725207010904948
       ],
       "support_parent": "table",
       "is_container": true,
@@ -180,9 +180,9 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.9386,
-        "final_iou": 0.9496,
-        "optimized_yaw_deg": 315.25
+        "initial_iou": 0.9288,
+        "final_iou": 0.9545,
+        "optimized_yaw_deg": 321.75
       }
     },
     {
@@ -192,8 +192,8 @@
       "mesh_path": "assets/03_green_block.glb",
       "pose": {
         "position_m": [
-          -0.27007117398277863,
-          0.18437219493939977,
+          -0.27008492404322537,
+          0.18470666460898122,
           0.0
         ],
         "yaw_deg": 0.00025,
@@ -206,15 +206,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.06347634643316269,
-        0.0357787124812603,
-        0.04313649609684944
+        0.06351809203624725,
+        0.03588319197297096,
+        0.04308990016579628
       ],
       "bbox_2d_norm": [
-        0.3000839948654175,
-        0.29615565405951605,
-        0.3465386629104614,
-        0.3577598147922092
+        0.3000835418701172,
+        0.29615624745686847,
+        0.34653899669647215,
+        0.3577581193712023
       ],
       "support_parent": "table",
       "is_container": false,
@@ -228,8 +228,8 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.918,
-        "final_iou": 0.918,
+        "initial_iou": 0.9097,
+        "final_iou": 0.9097,
         "optimized_yaw_deg": 0.0
       }
     },
@@ -240,11 +240,11 @@
       "mesh_path": "assets/04_orange_cube.glb",
       "pose": {
         "position_m": [
-          -0.1392534811006106,
-          0.33000796125988824,
+          -0.1291731290064182,
+          0.35366903910534453,
           0.0
         ],
-        "yaw_deg": 160.875,
+        "yaw_deg": 338.5078125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -254,15 +254,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.02404637075960636,
-        0.11865478754043579,
-        0.031123723834753036
+        0.024029942229390144,
+        0.11781371384859085,
+        0.031092951074242592
       ],
       "bbox_2d_norm": [
-        0.39802260398864747,
-        0.17015870412190756,
-        0.42166810035705565,
-        0.2224125968085395
+        0.39802255630493166,
+        0.17015889485677083,
+        0.42166776657104493,
+        0.22241204579671223
       ],
       "support_parent": "table",
       "is_container": false,
@@ -276,15 +276,15 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.4175,
-        "final_iou": 0.542,
-        "optimized_yaw_deg": 160.88
+        "initial_iou": 0.4129,
+        "final_iou": 0.5554,
+        "optimized_yaw_deg": 338.51
       }
     }
   ],
   "pipeline_mode": "colab_neural",
   "metadata": {
     "display_title": "real_image_1 (Colab Neural 3D + DRO + Collision-Free TSA)",
-    "plane_fit_rmse_mm": 5.524
+    "plane_fit_rmse_mm": 5.505
   }
 }

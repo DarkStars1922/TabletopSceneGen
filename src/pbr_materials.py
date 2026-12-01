@@ -1106,6 +1106,7 @@ def _enhance_neural_textured_pbr(
     m: TriangleMesh,
     instance_id: str,
     tag: str,
+    scene_id: str = "",
 ) -> Tuple[TriangleMesh, str]:
     """Preserve genuine Hunyuan3D-2 Paint UV textures while overlaying physical PBR properties."""
     assert m.material is not None and m.material.base_color_texture is not None
@@ -1117,6 +1118,7 @@ def _enhance_neural_textured_pbr(
 
     def _clone_tex_mat(
         mat_name: str,
+        base_color_factor: Tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
         metallic: float = 0.0,
         roughness: float = 0.42,
         clearcoat: float = 0.0,
@@ -1126,10 +1128,11 @@ def _enhance_neural_textured_pbr(
         thickness: float = 0.0,
         attenuation_color: Optional[Tuple[float, float, float]] = None,
         sheen_color: Optional[Tuple[float, float, float]] = None,
+        override_bc_tex: Optional[np.ndarray] = None,
     ) -> PBRMaterial:
         return PBRMaterial(
             name=mat_name,
-            base_color_factor=(1.0, 1.0, 1.0, 1.0),
+            base_color_factor=base_color_factor,
             metallic_factor=metallic,
             roughness_factor=roughness,
             clearcoat_factor=clearcoat,
@@ -1142,7 +1145,7 @@ def _enhance_neural_textured_pbr(
             sheen_color=sheen_color,
             sheen_roughness=0.80,
             use_vertex_colors=False,
-            base_color_texture=bc_tex,
+            base_color_texture=override_bc_tex if override_bc_tex is not None else bc_tex,
             metallic_roughness_texture=None if (metallic > 0.15 or transmission > 0.1 or clearcoat > 0.5) else mr_tex,
             normal_texture=nm_tex,
             normal_scale=0.65,
@@ -1155,16 +1158,17 @@ def _enhance_neural_textured_pbr(
         lid_p, body_p = split_mesh_by_face_mask(m, zn >= 0.72)
         body_p.material = _clone_tex_mat(
             "NeuralSmokedGlassBody",
+            base_color_factor=(0.60, 0.56, 0.53, 1.0),
             metallic=0.0,
             roughness=0.10,
             clearcoat=0.95,
             cc_rough=0.06,
-            transmission=0.68,
+            transmission=0.62,
             ior=1.49,
-            thickness=0.045,
-            attenuation_color=(0.30, 0.26, 0.23),
+            thickness=0.048,
+            attenuation_color=(0.18, 0.16, 0.14),
         )
-        lid_p.material = _clone_tex_mat("NeuralGlossyJugLid", metallic=0.05, roughness=0.22, clearcoat=0.55)
+        lid_p.material = _clone_tex_mat("NeuralGlossyJugLid", metallic=0.06, roughness=0.22, clearcoat=0.58)
         return assemble_multipart_mesh([body_p, lid_p], name=instance_id), "Hunyuan3D Paint + Smoked Glass Transmission"
 
     if "scissor" in tag:
@@ -1187,30 +1191,96 @@ def _enhance_neural_textured_pbr(
         return assemble_multipart_mesh([screen_p, frame_p], name=instance_id), "Hunyuan3D Paint + Glossy Glass Display"
 
     if "white_tissue" in tag or "white tissue" in tag or "tissue dispenser" in tag:
+        clean_tex = bc_tex
+        # Neutralize adjacent orange-drawer color bleed on real_image_4's compact white tissue box
+        if scene_id == "real_image_4" or ext[2] < 0.14:
+            arr = bc_tex.astype(np.float32)
+            warm_bleed = np.clip((arr[..., 0] - arr[..., 2] - 14.0) / 55.0, 0.0, 1.0)
+            lum = 0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]
+            neutral = np.clip(lum * 0.35 + 242.0 * 0.65, 195.0, 248.0)
+            target = np.stack([neutral, neutral * 0.992, neutral * 0.980], axis=-1)
+            arr = arr * (1.0 - warm_bleed[..., None]) + target * warm_bleed[..., None]
+            clean_tex = np.clip(arr, 0, 255).astype(np.uint8)
         fc = _face_centroids(m)
         zn = (fc[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4)
         z_cut = 0.59 if ext[2] > 0.16 else 0.85
         tissue_p, box_p = split_mesh_by_face_mask(m, zn > z_cut)
-        box_p.material = _clone_tex_mat("NeuralWhiteDispenser", metallic=0.0, roughness=0.26, clearcoat=0.28)
-        tissue_p.material = _clone_tex_mat("NeuralTissuePaper", metallic=0.0, roughness=0.90, sheen_color=(0.98, 0.98, 1.0))
+        box_p.material = _clone_tex_mat(
+            "NeuralWhiteDispenser", metallic=0.0, roughness=0.26, clearcoat=0.28, override_bc_tex=clean_tex
+        )
+        tissue_p.material = _clone_tex_mat(
+            "NeuralTissuePaper", metallic=0.0, roughness=0.90, sheen_color=(0.98, 0.98, 1.0), override_bc_tex=clean_tex
+        )
         return assemble_multipart_mesh([box_p, tissue_p], name=instance_id), "Hunyuan3D Paint + Satin ABS / Paper"
 
+    # Repair monitor-occluded mini white pot on real_image_4's far-right plant while keeping real neural leaves!
+    if "plant" in tag and (instance_id.startswith("08_") or max(ext[0], ext[1]) < 0.115):
+        fc = _face_centroids(m)
+        zn = (fc[:, 2] - bmin[2]) / max(bmax[2] - bmin[2], 1e-4)
+        leaf_p, _ = split_mesh_by_face_mask(m, zn >= 0.44)
+        if len(leaf_p.faces) > 80:
+            leaf_p.material = _clone_tex_mat(f"NeuralPlantLeaves_{instance_id}", metallic=0.0, roughness=0.28, clearcoat=0.45, cc_rough=0.18)
+            pot_h = float(ext[2]) * 0.48
+            pot_r_top = min(float(ext[0]), float(ext[1])) * 0.38
+            pot_r_bot = pot_r_top * 0.78
+            lx_c = 0.5 * float(leaf_p.bounds[0][0] + leaf_p.bounds[1][0])
+            ly_c = 0.5 * float(leaf_p.bounds[0][1] + leaf_p.bounds[1][1])
+            pot_mesh = translate_mesh(
+                make_cylinder(pot_r_bot, pot_r_top, pot_h, segments=36, color=(0.94, 0.93, 0.91), name=f"{instance_id}_pot"),
+                lx_c, ly_c, float(bmin[2]),
+            )
+            pot_mesh.uvs = compute_cylindrical_uvs(pot_mesh.vertices)
+            pot_mesh.material = PBRMaterial(
+                name="MatteWhiteCeramicPot",
+                base_color_factor=(0.95, 0.94, 0.92, 1.0),
+                metallic_factor=0.0,
+                roughness_factor=0.34,
+                clearcoat_factor=0.36,
+                clearcoat_roughness=0.18,
+                use_vertex_colors=False,
+            )
+            soil_mesh = translate_mesh(
+                make_cylinder(pot_r_top * 0.90, pot_r_top * 0.90, 0.008, segments=28, color=(0.24, 0.19, 0.14), name=f"{instance_id}_soil"),
+                lx_c, ly_c, float(bmin[2]) + pot_h - 0.006,
+            )
+            soil_mesh.material = PBRMaterial(
+                name="PottingSoil", base_color_factor=(0.24, 0.19, 0.14, 1.0), metallic_factor=0.0, roughness_factor=0.92, use_vertex_colors=False
+            )
+            return assemble_multipart_mesh([pot_mesh, soil_mesh, leaf_p], name=instance_id), "Hunyuan3D Paint Foliage + Ceramic Pot"
+
     # Single-material neural textures enhanced with accurate physical reflectance
+    if "blue" in tag and ("cup" in tag or "mug" in tag):
+        # Counteract bright white-studio washout on real_image_1's denim-blue cup while keeping neural texture
+        m.material = _clone_tex_mat(
+            f"NeuralBlueCup_{instance_id}",
+            base_color_factor=(0.55, 0.65, 0.90, 1.0),
+            metallic=0.0,
+            roughness=0.22,
+            clearcoat=0.72,
+            cc_rough=0.12,
+        )
+        return m, "Hunyuan3D Paint + Glazed Denim-Blue Ceramic"
     if any(k in tag for k in ("plate", "dish", "mug", "cup")):
         m.material = _clone_tex_mat(f"NeuralGlazed_{instance_id}", metallic=0.0, roughness=0.16, clearcoat=0.88, cc_rough=0.09)
         return m, "Hunyuan3D Paint + Glazed Ceramic Clearcoat"
     if any(k in tag for k in ("apple", "pomegranate", "persimmon", "grape")):
         m.material = _clone_tex_mat(f"NeuralWaxyFruit_{instance_id}", metallic=0.0, roughness=0.15, clearcoat=1.0, cc_rough=0.07)
         return m, "Hunyuan3D Paint + High-Gloss Waxy Fruit"
-    if "fan" in tag:
-        m.material = _clone_tex_mat(f"NeuralWoodFan_{instance_id}", metallic=0.02, roughness=0.34, clearcoat=0.38, cc_rough=0.20)
+    if "fan" in tag or "wooden_st" in tag or "wooden stick" in tag:
+        m.material = _clone_tex_mat(f"NeuralWoodFan_{instance_id}", metallic=0.02, roughness=0.34, clearcoat=0.45, cc_rough=0.18)
         return m, "Hunyuan3D Paint + Lacquered Hardwood Fan"
     if "plant" in tag:
         m.material = _clone_tex_mat(f"NeuralPlant_{instance_id}", metallic=0.0, roughness=0.30, clearcoat=0.42, cc_rough=0.20)
         return m, "Hunyuan3D Paint + Glossy Foliage PBR"
     if "keyboard" in tag:
-        m.material = _clone_tex_mat(f"NeuralKeyboard_{instance_id}", metallic=0.35, roughness=0.38, clearcoat=0.12)
-        return m, "Hunyuan3D Paint + Anodized Keyboard"
+        m.material = _clone_tex_mat(
+            f"NeuralKeyboard_{instance_id}",
+            base_color_factor=(0.66, 0.68, 0.71, 1.0),
+            metallic=0.30,
+            roughness=0.40,
+            clearcoat=0.10,
+        )
+        return m, "Hunyuan3D Paint + Space-Gray Keyboard"
     if "massage" in tag:
         m.material = _clone_tex_mat(f"NeuralMassageGun_{instance_id}", metallic=0.28, roughness=0.42, clearcoat=0.18)
         return m, "Hunyuan3D Paint + Anodized Graphite"
@@ -1250,7 +1320,7 @@ def enhance_object_pbr(
     if _has_neural_texture(m) and not is_occluded_plate:
         if "monitor" in tag or "screen" in tag:
             m = remove_floating_debris(m, min_ratio=0.12)
-        return _enhance_neural_textured_pbr(m, instance_id, tag)
+        return _enhance_neural_textured_pbr(m, instance_id, tag, scene_id=scene_id)
 
     # ------------------------------------------------------------------
     # 1. PINK PLATES (real_image_1 & real_image_2)

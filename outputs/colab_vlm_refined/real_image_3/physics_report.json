@@ -10,7 +10,7 @@
   "mean_displacement_mm": 0.0,
   "per_object": [
     {
-      "instance_id": "00_ceramic_mug",
+      "instance_id": "00_green_tissue_box",
       "displacement_m": 0.0,
       "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
@@ -19,7 +19,7 @@
       "stable": true
     },
     {
-      "instance_id": "01_scissors",
+      "instance_id": "01_ceramic_mug",
       "displacement_m": 0.0,
       "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
@@ -28,7 +28,7 @@
       "stable": true
     },
     {
-      "instance_id": "02_green_tissue_box",
+      "instance_id": "02_scissors",
       "displacement_m": 0.0,
       "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
@@ -37,7 +37,7 @@
       "stable": true
     },
     {
-      "instance_id": "03_black_massage_gun",
+      "instance_id": "03_dark_brown_wooden_st",
       "displacement_m": 0.0,
       "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
@@ -55,7 +55,7 @@
       "stable": true
     },
     {
-      "instance_id": "05_white_lint_roller",
+      "instance_id": "05_black_massage_gun",
       "displacement_m": 0.0,
       "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
@@ -64,7 +64,7 @@
       "stable": true
     },
     {
-      "instance_id": "06_wooden_folding_fan",
+      "instance_id": "06_white_lint_roller",
       "displacement_m": 0.0,
       "tilt_deg": 0.0,
       "floating_gap_m": 0.0,

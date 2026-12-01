@@ -2,9 +2,9 @@
 <robot name="10_banana">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.02217" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.02404" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.000125" ixy="0.0" ixz="0.0" iyy="0.000460" iyz="0.0" izz="0.000503"/>
+      <inertia ixx="0.000131" ixy="0.0" ixz="0.0" iyy="0.000467" iyz="0.0" izz="0.000503"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.02404" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/10_banana.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.13619 0.06071 0.04712"/>
       </geometry>
     </collision>
   </link>

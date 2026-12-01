@@ -2,9 +2,9 @@
 <robot name="03_green_block">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.02157" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.02154" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.000065" ixy="0.0" ixz="0.0" iyy="0.000123" iyz="0.0" izz="0.000111"/>
+      <inertia ixx="0.000066" ixy="0.0" ixz="0.0" iyy="0.000123" iyz="0.0" izz="0.000111"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.02154" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/03_green_block.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.06098 0.03445 0.04223"/>
       </geometry>
     </collision>
   </link>

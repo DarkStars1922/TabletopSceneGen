@@ -2,9 +2,9 @@
 <robot name="02_dark_water_bottle">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.91135" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.91100" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.100006" ixy="0.0" ixz="0.0" iyy="0.101684" iyz="0.0" izz="0.063264"/>
+      <inertia ixx="0.097961" ixy="0.0" ixz="0.0" iyy="0.099437" iyz="0.0" izz="0.059077"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.91100" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/02_dark_water_bottle.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="1.15729 1.12873 1.78557"/>
       </geometry>
     </collision>
   </link>

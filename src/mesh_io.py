@@ -945,16 +945,31 @@ def save_scene_glb(
         byte_offset += len(padded)
         return bv_idx
 
-    def add_texture(tex_arr: Optional[np.ndarray]) -> Optional[int]:
+    def add_texture(tex_arr: Optional[np.ndarray], allow_jpeg: bool = False) -> Optional[int]:
         if tex_arr is None:
             return None
-        key = id(tex_arr)
+        key = (id(tex_arr), bool(allow_jpeg))
         if key in tex_cache:
             return tex_cache[key]
-        png_bytes = _encode_png_bytes(tex_arr)
-        bv_img = append_buffer(png_bytes, target=None)
+        use_jpg = (
+            allow_jpeg
+            and tex_arr.ndim == 3
+            and tex_arr.shape[2] == 3
+            and (tex_arr.shape[0] * tex_arr.shape[1] >= 256 * 256)
+        )
+        if use_jpg:
+            buf = io.BytesIO()
+            Image.fromarray(np.clip(tex_arr, 0, 255).astype(np.uint8), mode="RGB").save(
+                buf, format="JPEG", quality=92, subsampling=0, optimize=True
+            )
+            img_bytes = buf.getvalue()
+            mime = "image/jpeg"
+        else:
+            img_bytes = _encode_png_bytes(tex_arr)
+            mime = "image/png"
+        bv_img = append_buffer(img_bytes, target=None)
         img_idx = len(gltf_images)
-        gltf_images.append({"bufferView": bv_img, "mimeType": "image/png"})
+        gltf_images.append({"bufferView": bv_img, "mimeType": mime})
         tex_idx = len(gltf_textures)
         gltf_textures.append({"sampler": 0, "source": img_idx})
         tex_cache[key] = tex_idx
@@ -963,9 +978,9 @@ def save_scene_glb(
     def add_material(mat: Optional[PBRMaterial]) -> int:
         if mat is None:
             mat = PBRMaterial(name="VertexColorPBR", metallic_factor=0.04, roughness_factor=0.52)
-        bc_tex_idx = add_texture(mat.base_color_texture)
-        mr_tex_idx = add_texture(mat.metallic_roughness_texture)
-        nm_tex_idx = add_texture(mat.normal_texture)
+        bc_tex_idx = add_texture(mat.base_color_texture, allow_jpeg=True)
+        mr_tex_idx = add_texture(mat.metallic_roughness_texture, allow_jpeg=False)
+        nm_tex_idx = add_texture(mat.normal_texture, allow_jpeg=False)
 
         mat_key = (
             mat.name,

@@ -16,35 +16,35 @@
       <geom name="table_visual" type="mesh" mesh="table_mesh" rgba="0.950 0.950 0.940 1" contype="0" conaffinity="0"/>
       <geom name="table_collider" type="box" pos="0 0 -0.0140" size="0.4100 0.4100 0.0140" rgba="0.950 0.950 0.940 1" friction="0.7 0.01 0.001"/>
     </body>
-    <body name="00_blue_cup" pos="0.15496 0.28189 0.00000" quat="-0.98737 -0.00000 0.00000 0.15845">
+    <body name="00_blue_cup" pos="0.19667 0.28229 0.00000" quat="0.99978 0.00000 0.00000 0.02081">
       <freejoint name="00_blue_cup_free"/>
-      <inertial pos="0 0 0.05817" mass="0.2500" diaginertia="0.000368 0.000404 0.000209"/>
+      <inertial pos="0 0 0.05811" mass="0.2500" diaginertia="0.000366 0.000387 0.000190"/>
       <geom name="00_blue_cup_visual" type="mesh" mesh="00_blue_cup_mesh" rgba="0.459 0.515 0.620 1" contype="0" conaffinity="0"/>
-      <geom name="00_blue_cup_col" type="box" pos="0 0 0.05817" size="0.03678 0.03091 0.05701" rgba="0.459 0.515 0.620 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="00_blue_cup_col" type="box" pos="0 0 0.05811" size="0.03420 0.03053 0.05695" rgba="0.459 0.515 0.620 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="01_black_box" pos="0.29737 0.29735 0.00000" quat="-0.08559 -0.00000 0.00000 0.99633">
+    <body name="01_black_box" pos="0.32354 0.32358 0.00000" quat="-0.08824 -0.00000 0.00000 0.99610">
       <freejoint name="01_black_box_free"/>
-      <inertial pos="0 0 0.04112" mass="0.2500" diaginertia="0.000676 0.000676 0.001071"/>
+      <inertial pos="0 0 0.04106" mass="0.2500" diaginertia="0.000694 0.000695 0.001109"/>
       <geom name="01_black_box_visual" type="mesh" mesh="01_black_box_mesh" rgba="0.462 0.463 0.473 1" contype="0" conaffinity="0"/>
-      <geom name="01_black_box_col" type="box" pos="0 0 0.04112" size="0.07693 0.07695 0.04030" rgba="0.462 0.463 0.473 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="01_black_box_col" type="box" pos="0 0 0.04106" size="0.07834 0.07827 0.04024" rgba="0.462 0.463 0.473 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="02_pink_plate" pos="-0.00224 0.21950 0.00000" quat="-0.92470 -0.00000 0.00000 0.38070">
+    <body name="02_pink_plate" pos="-0.00485 0.21983 0.00000" quat="-0.94481 -0.00000 0.00000 0.32763">
       <freejoint name="02_pink_plate_free"/>
-      <inertial pos="0 0 0.01758" mass="0.2500" diaginertia="0.000451 0.000451 0.000851"/>
+      <inertial pos="0 0 0.01737" mass="0.2500" diaginertia="0.000450 0.000450 0.000850"/>
       <geom name="02_pink_plate_visual" type="mesh" mesh="02_pink_plate_mesh" rgba="0.832 0.620 0.618 1" contype="0" conaffinity="0"/>
-      <geom name="02_pink_plate_col" type="box" pos="0 0 0.01758" size="0.06856 0.06860 0.01722" rgba="0.832 0.620 0.618 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="02_pink_plate_col" type="box" pos="0 0 0.01737" size="0.06854 0.06855 0.01702" rgba="0.832 0.620 0.618 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="03_green_block" pos="-0.27007 0.18437 0.00000" quat="1.00000 0.00000 0.00000 0.00000">
+    <body name="03_green_block" pos="-0.27008 0.18471 0.00000" quat="1.00000 0.00000 0.00000 0.00000">
       <freejoint name="03_green_block_free"/>
-      <inertial pos="0 0 0.02157" mass="0.2500" diaginertia="0.000065 0.000123 0.000111"/>
+      <inertial pos="0 0 0.02154" mass="0.2500" diaginertia="0.000066 0.000123 0.000111"/>
       <geom name="03_green_block_visual" type="mesh" mesh="03_green_block_mesh" rgba="0.602 0.814 0.305 1" contype="0" conaffinity="0"/>
-      <geom name="03_green_block_col" type="box" pos="0 0 0.02157" size="0.03047 0.01717 0.02114" rgba="0.602 0.814 0.305 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="03_green_block_col" type="box" pos="0 0 0.02154" size="0.03049 0.01722 0.02111" rgba="0.602 0.814 0.305 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="04_orange_cube" pos="-0.13925 0.33001 0.00000" quat="0.16612 0.00000 0.00000 0.98610">
+    <body name="04_orange_cube" pos="-0.12917 0.35367 0.00000" quat="-0.98246 -0.00000 0.00000 0.18646">
       <freejoint name="04_orange_cube_free"/>
-      <inertial pos="0 0 0.01556" mass="0.2500" diaginertia="0.000313 0.000032 0.000305"/>
+      <inertial pos="0 0 0.01555" mass="0.2500" diaginertia="0.000309 0.000032 0.000301"/>
       <geom name="04_orange_cube_visual" type="mesh" mesh="04_orange_cube_mesh" rgba="0.929 0.603 0.281 1" contype="0" conaffinity="0"/>
-      <geom name="04_orange_cube_col" type="box" pos="0 0 0.01556" size="0.01154 0.05695 0.01525" rgba="0.929 0.603 0.281 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="04_orange_cube_col" type="box" pos="0 0 0.01555" size="0.01153 0.05655 0.01524" rgba="0.929 0.603 0.281 0.0" friction="0.600 0.005 0.0005"/>
     </body>
   </worldbody>
 </mujoco>

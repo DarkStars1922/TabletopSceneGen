@@ -43,16 +43,16 @@
   "objects": [
     {
       "instance_id": "00_computer_mouse",
-      "name": "Wireless mouse",
+      "name": "Computer mouse",
       "category": "computer mouse",
       "mesh_path": "assets/00_computer_mouse.glb",
       "pose": {
         "position_m": [
-          0.40540070111998044,
-          -0.14939056330714418,
+          0.4170488047895221,
+          -0.14930888807138076,
           0.0
         ],
-        "yaw_deg": 24.0,
+        "yaw_deg": 31.125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -63,45 +63,45 @@
       },
       "canonical_extents_m": [
         0.0634,
-        0.1008,
-        0.0497
+        0.1004,
+        0.0509
       ],
       "bbox_2d_norm": [
-        0.6994487762451171,
-        0.5436187871474053,
-        0.7428529739379883,
-        0.6337314653462925
+        0.6994475364685059,
+        0.5436202302595836,
+        0.7428525924682617,
+        0.6337307862346793
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.122,
-        0.126,
-        0.134
+        0.384,
+        0.329,
+        0.266
       ],
       "mass_kg": 0.09,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7244,
-        "final_iou": 0.8906,
-        "optimized_yaw_deg": 24.0,
-        "material_pbr": "Satin-Gloss Black ABS + Metal Wheel"
+        "initial_iou": 0.7103,
+        "final_iou": 0.8628,
+        "optimized_yaw_deg": 31.12,
+        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
       }
     },
     {
       "instance_id": "01_keyboard",
-      "name": "Slim compact keyboard",
+      "name": "Compact keyboard",
       "category": "keyboard",
       "mesh_path": "assets/01_keyboard.glb",
       "pose": {
         "position_m": [
-          0.19239929888001964,
-          -0.14200943669285582,
+          0.20515119521047773,
+          -0.14209111192861923,
           0.0
         ],
-        "yaw_deg": 176.0625,
+        "yaw_deg": 175.21875,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -111,46 +111,46 @@
         ]
       },
       "canonical_extents_m": [
-        0.3128,
-        0.1108,
-        0.017
+        0.3033,
+        0.1066,
+        0.0167
       ],
       "bbox_2d_norm": [
-        0.5079529285430908,
-        0.5359657934875913,
-        0.681023359298706,
-        0.6299116747435675
+        0.5079535961151123,
+        0.5359663452657771,
+        0.6810235500335693,
+        0.6299112502988091
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.538,
-        0.558,
-        0.579
+        0.327,
+        0.319,
+        0.315
       ],
-      "mass_kg": 0.46,
+      "mass_kg": 0.42,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7726,
-        "final_iou": 0.8391,
-        "optimized_yaw_deg": 176.06,
-        "material_pbr": "Anodized Aluminum + Chiclet Keycaps"
+        "initial_iou": 0.7728,
+        "final_iou": 0.8538,
+        "optimized_yaw_deg": 175.22,
+        "material_pbr": "Hunyuan3D Paint + Space-Gray Keyboard"
       }
     },
     {
       "instance_id": "02_dark_water_bottle",
-      "name": "Smoked plastic water jug with carry handle",
+      "name": "Smoky wide-mouth water jug",
       "category": "dark water bottle",
       "mesh_path": "assets/02_dark_water_bottle.glb",
       "pose": {
         "position_m": [
-          -0.35379999999999995,
-          -0.11159999999999999,
+          -0.3416,
+          -0.10540000000000001,
           0.0
         ],
-        "yaw_deg": 315.4921875,
+        "yaw_deg": 15.375,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -160,46 +160,46 @@
         ]
       },
       "canonical_extents_m": [
-        0.1527,
-        0.1494,
-        0.224
+        0.152,
+        0.1483,
+        0.2298
       ],
       "bbox_2d_norm": [
-        0.18328641653060912,
-        0.3736837968043724,
-        0.3007063865661621,
+        0.18328633308410644,
+        0.3736849003607441,
+        0.3007056474685669,
         0.6069552828771514
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.232,
-        0.218,
-        0.208
+        0.423,
+        0.35,
+        0.271
       ],
-      "mass_kg": 0.32,
+      "mass_kg": 0.38,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7243,
-        "final_iou": 0.7449,
-        "optimized_yaw_deg": 315.49,
-        "material_pbr": "Smoked Translucent Glass/Tritan + Glossy Black Lid"
+        "initial_iou": 0.7337,
+        "final_iou": 0.7389,
+        "optimized_yaw_deg": 15.38,
+        "material_pbr": "Hunyuan3D Paint + Smoked Glass Transmission"
       }
     },
     {
       "instance_id": "03_computer_monitor",
-      "name": "Flat-panel monitor on pedestal stand",
+      "name": "Monitor with pedestal stand",
       "category": "computer monitor",
       "mesh_path": "assets/03_computer_monitor.glb",
       "pose": {
         "position_m": [
-          0.19203845800746372,
-          0.20854259688604265,
+          0.21362278899269183,
+          0.2254166682947859,
           0.0
         ],
-        "yaw_deg": 0.0,
+        "yaw_deg": 181.125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -209,32 +209,32 @@
         ]
       },
       "canonical_extents_m": [
-        0.5358,
-        0.1711,
-        0.3939
+        0.5532,
+        0.1771,
+        0.4064
       ],
       "bbox_2d_norm": [
-        0.4604167938232422,
-        0.08590124711207786,
-        0.7543449401855469,
-        0.44852512237591274
+        0.4604160308837891,
+        0.0859012895565537,
+        0.7543440818786621,
+        0.4485231274855485
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.078,
-        0.081,
-        0.089
+        0.047,
+        0.051,
+        0.038
       ],
-      "mass_kg": 3.6,
+      "mass_kg": 3.5,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.8801,
-        "final_iou": 0.8801,
-        "optimized_yaw_deg": 0.0,
-        "material_pbr": "Glossy Glass Display + Satin Charcoal Stand"
+        "initial_iou": 0.7991,
+        "final_iou": 0.8275,
+        "optimized_yaw_deg": 181.12,
+        "material_pbr": "Hunyuan3D Paint + Glossy Glass Display"
       }
     },
     {
@@ -244,11 +244,11 @@
       "mesh_path": "assets/04_white_tissue_box.glb",
       "pose": {
         "position_m": [
-          -0.3356646852116938,
-          0.19897430671089428,
+          -0.3240765937735414,
+          0.2257749706652606,
           0.0
         ],
-        "yaw_deg": 85.21875,
+        "yaw_deg": 91.96875,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -258,46 +258,46 @@
         ]
       },
       "canonical_extents_m": [
-        0.0996,
-        0.1251,
-        0.1251
+        0.1039,
+        0.13,
+        0.13
       ],
       "bbox_2d_norm": [
-        0.308868932723999,
-        0.3045265717698735,
+        0.3088686943054199,
+        0.3045275267705798,
         0.37606287002563477,
-        0.4372120566759388
+        0.4372119717869871
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.965,
-        0.961,
-        0.954
+        0.777,
+        0.607,
+        0.495
       ],
-      "mass_kg": 0.22,
+      "mass_kg": 0.18,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.8513,
-        "final_iou": 0.8789,
-        "optimized_yaw_deg": 85.22,
-        "material_pbr": "Satin White ABS + Matte Tissue Paper"
+        "initial_iou": 0.8339,
+        "final_iou": 0.8714,
+        "optimized_yaw_deg": 91.97,
+        "material_pbr": "Hunyuan3D Paint + Satin ABS / Paper"
       }
     },
     {
       "instance_id": "05_drawer_organizer",
-      "name": "Three-drawer desktop organizer",
+      "name": "Three-drawer desk organizer",
       "category": "drawer organizer",
       "mesh_path": "assets/05_drawer_organizer.glb",
       "pose": {
         "position_m": [
-          -0.1795916390294487,
-          0.08938438883855859,
+          -0.16229893657069208,
+          0.09454608404855264,
           0.0
         ],
-        "yaw_deg": 267.046875,
+        "yaw_deg": 268.3125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -307,46 +307,46 @@
         ]
       },
       "canonical_extents_m": [
-        0.1736,
-        0.1889,
-        0.1981
+        0.1752,
+        0.1853,
+        0.1989
       ],
       "bbox_2d_norm": [
-        0.3688488245010376,
-        0.21610379915409858,
-        0.46733741760253905,
-        0.4365978426661379
+        0.36884758472442625,
+        0.21610118881883475,
+        0.46733860969543456,
+        0.43659635710948363
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.895,
-        0.57,
-        0.313
+        0.694,
+        0.391,
+        0.276
       ],
-      "mass_kg": 0.72,
+      "mass_kg": 0.65,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.9373,
-        "final_iou": 0.9397,
-        "optimized_yaw_deg": 267.05,
-        "material_pbr": "Two-Tone Satin ABS Drawers + Pull Knobs"
+        "initial_iou": 0.9205,
+        "final_iou": 0.9262,
+        "optimized_yaw_deg": 268.31,
+        "material_pbr": "Hunyuan3D Paint + Satin ABS Drawers"
       }
     },
     {
       "instance_id": "06_potted_plant",
-      "name": "Broadleaf plant in white pot",
+      "name": "Broad-leaf plant in white pot",
       "category": "potted plant",
       "mesh_path": "assets/06_potted_plant.glb",
       "pose": {
         "position_m": [
-          -0.5211938813025944,
-          0.15323924180523021,
+          -0.5087919868816967,
+          0.14174815957567707,
           0.0
         ],
-        "yaw_deg": 27.0,
+        "yaw_deg": 25.5,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -356,32 +356,32 @@
         ]
       },
       "canonical_extents_m": [
-        0.2034,
-        0.2041,
-        0.202
+        0.2361,
+        0.2362,
+        0.1608
       ],
       "bbox_2d_norm": [
-        0.18547341823577881,
-        0.21269905185832103,
-        0.2994698047637939,
-        0.4115108654462578
+        0.18547356128692627,
+        0.2127006223039269,
+        0.2994693279266357,
+        0.41151137477996785
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.103,
-        0.259,
-        0.102
+        0.274,
+        0.436,
+        0.181
       ],
-      "mass_kg": 0.68,
+      "mass_kg": 0.55,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7303,
-        "final_iou": 0.8543,
-        "optimized_yaw_deg": 27.0,
-        "material_pbr": "White Ceramic Pot + Glossy Broadleaf Foliage"
+        "initial_iou": 0.7421,
+        "final_iou": 0.8421,
+        "optimized_yaw_deg": 25.5,
+        "material_pbr": "Hunyuan3D Paint + Glossy Foliage PBR"
       }
     },
     {
@@ -391,11 +391,11 @@
       "mesh_path": "assets/07_banana.glb",
       "pose": {
         "position_m": [
-          -0.09501057586664208,
-          -0.08259658379543462,
+          -0.08695005102173685,
+          -0.08475544161599809,
           0.0
         ],
-        "yaw_deg": 9.5625,
+        "yaw_deg": 15.75,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -405,46 +405,46 @@
         ]
       },
       "canonical_extents_m": [
-        0.1775,
-        0.1469,
-        0.0317
+        0.1788,
+        0.1534,
+        0.0322
       ],
       "bbox_2d_norm": [
-        0.3664057493209839,
-        0.4702572033368828,
-        0.45943217277526854,
-        0.5861738308414465
+        0.36640501022338867,
+        0.470257415559262,
+        0.45943193435668944,
+        0.5861734063966881
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.886,
-        0.788,
-        0.189
+        0.855,
+        0.745,
+        0.356
       ],
-      "mass_kg": 0.29,
+      "mass_kg": 0.25,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.6385,
-        "final_iou": 0.8242,
-        "optimized_yaw_deg": 9.56,
-        "material_pbr": "Waxy Ripe Banana Peel + Dark Stem Tips"
+        "initial_iou": 0.6883,
+        "final_iou": 0.8189,
+        "optimized_yaw_deg": 15.75,
+        "material_pbr": "Hunyuan3D Paint + Waxy Banana Peel"
       }
     },
     {
       "instance_id": "08_potted_plant",
-      "name": "Small potted plant beside monitor",
+      "name": "Small leafy plant in white pot",
       "category": "potted plant",
       "mesh_path": "assets/08_potted_plant.glb",
       "pose": {
         "position_m": [
-          0.5518259854230381,
-          0.14579838426763492,
+          0.5634206299228492,
+          0.15578648092273387,
           0.0
         ],
-        "yaw_deg": 47.25,
+        "yaw_deg": 14.25,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -454,48 +454,48 @@
         ]
       },
       "canonical_extents_m": [
-        0.1146,
-        0.1309,
-        0.2273
+        0.1102,
+        0.1156,
+        0.2316
       ],
       "bbox_2d_norm": [
         0.6933618545532226,
-        0.23915178619936545,
-        0.765531063079834,
-        0.41667932926862394
+        0.23915240164426504,
+        0.7655308246612549,
+        0.41667822571225227
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.128,
-        0.291,
-        0.117
+        0.377,
+        0.354,
+        0.258
       ],
-      "mass_kg": 0.48,
+      "mass_kg": 0.35,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.5501,
-        "final_iou": 0.568,
-        "optimized_yaw_deg": 47.25,
-        "material_pbr": "White Ceramic Pot + Glossy Green Foliage"
+        "initial_iou": 0.5841,
+        "final_iou": 0.6112,
+        "optimized_yaw_deg": 14.25,
+        "material_pbr": "Hunyuan3D Paint Foliage + Ceramic Pot"
       }
     }
   ],
   "pipeline_mode": "colab_vlm_refined",
   "metadata": {
     "display_title": "real_image_4 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
-    "plane_fit_rmse_mm": 5.104,
-    "vlm_audit_notes": "The jug's meter-scale reconstruction was corrected to handheld size; its mass estimate assumes it is mostly empty. The banana bunch is represented once, and all retained objects are supported directly by the tabletop.",
+    "plane_fit_rmse_mm": 5.103,
+    "vlm_audit_notes": "The jug required an overall scale correction rather than an elongation fix. The two bananas are modeled as one bunch to avoid double-counting; all nine retained objects rest directly on the tabletop.",
     "rejected_outliers": [
       {
         "instance_id": "09_banana",
-        "reason": "Overlapping detection of the right fruit in 07_banana."
+        "reason": "Right fruit is already included in 07_banana."
       },
       {
         "instance_id": "10_banana",
-        "reason": "Overlapping detection of the left fruit in 07_banana."
+        "reason": "Left fruit is already included in 07_banana."
       }
     ]
   }

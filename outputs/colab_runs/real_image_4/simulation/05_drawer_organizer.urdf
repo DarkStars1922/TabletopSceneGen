@@ -2,9 +2,9 @@
 <robot name="05_drawer_organizer">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.12164" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.12130" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.002361" ixy="0.0" ixz="0.0" iyy="0.002185" iyz="0.0" izz="0.002080"/>
+      <inertia ixx="0.002291" ixy="0.0" ixz="0.0" iyy="0.002178" iyz="0.0" izz="0.002017"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.12130" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/05_drawer_organizer.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.20523 0.21707 0.23774"/>
       </geometry>
     </collision>
   </link>
