@@ -76,9 +76,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.384,
-        0.329,
-        0.266
+        0.124,
+        0.128,
+        0.137
       ],
       "mass_kg": 0.09,
       "friction": 0.6,
@@ -87,7 +87,7 @@
         "initial_iou": 0.7103,
         "final_iou": 0.8628,
         "optimized_yaw_deg": 31.12,
-        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
+        "material_pbr": "Satin-Gloss Black ABS + Metal Wheel"
       }
     },
     {
@@ -125,9 +125,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.327,
-        0.319,
-        0.315
+        0.541,
+        0.561,
+        0.583
       ],
       "mass_kg": 0.42,
       "friction": 0.6,
@@ -136,7 +136,7 @@
         "initial_iou": 0.7728,
         "final_iou": 0.8538,
         "optimized_yaw_deg": 175.22,
-        "material_pbr": "Hunyuan3D Paint + Space-Gray Keyboard"
+        "material_pbr": "Anodized Aluminum + Chiclet Keycaps"
       }
     },
     {
@@ -162,7 +162,7 @@
       "canonical_extents_m": [
         0.152,
         0.1483,
-        0.2298
+        0.2299
       ],
       "bbox_2d_norm": [
         0.18328633308410644,
@@ -174,9 +174,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.423,
-        0.35,
-        0.271
+        0.206,
+        0.194,
+        0.187
       ],
       "mass_kg": 0.38,
       "friction": 0.6,
@@ -185,7 +185,7 @@
         "initial_iou": 0.7337,
         "final_iou": 0.7389,
         "optimized_yaw_deg": 15.38,
-        "material_pbr": "Hunyuan3D Paint + Smoked Glass Transmission"
+        "material_pbr": "Smoked Translucent Glass/Tritan + Glossy Black Lid"
       }
     },
     {
@@ -195,8 +195,8 @@
       "mesh_path": "assets/03_computer_monitor.glb",
       "pose": {
         "position_m": [
-          0.21373347053034966,
-          0.22152645658592815,
+          0.21566058257788842,
+          0.21937468905181978,
           0.0
         ],
         "yaw_deg": 181.125,
@@ -223,9 +223,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.047,
-        0.051,
-        0.038
+        0.078,
+        0.081,
+        0.088
       ],
       "mass_kg": 3.5,
       "friction": 0.6,
@@ -234,7 +234,7 @@
         "initial_iou": 0.7991,
         "final_iou": 0.8275,
         "optimized_yaw_deg": 181.12,
-        "material_pbr": "Hunyuan3D Paint + Glossy Glass Display"
+        "material_pbr": "Glossy Glass Display + Satin Charcoal Stand"
       }
     },
     {
@@ -244,8 +244,8 @@
       "mesh_path": "assets/04_white_tissue_box.glb",
       "pose": {
         "position_m": [
-          -0.32495158834514104,
-          0.21006272648709937,
+          -0.32347854172033663,
+          0.2058131924639544,
           0.0
         ],
         "yaw_deg": 91.96875,
@@ -272,9 +272,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.777,
-        0.607,
-        0.495
+        0.966,
+        0.963,
+        0.956
       ],
       "mass_kg": 0.18,
       "friction": 0.6,
@@ -283,7 +283,7 @@
         "initial_iou": 0.8339,
         "final_iou": 0.8714,
         "optimized_yaw_deg": 91.97,
-        "material_pbr": "Hunyuan3D Paint + Satin ABS / Paper"
+        "material_pbr": "Satin White ABS + Matte Tissue Paper"
       }
     },
     {
@@ -293,8 +293,8 @@
       "mesh_path": "assets/05_drawer_organizer.glb",
       "pose": {
         "position_m": [
-          -0.16256941436099556,
-          0.09887824408925525,
+          -0.160707107685713,
+          0.10012821355119862,
           0.0
         ],
         "yaw_deg": 268.3125,
@@ -342,8 +342,8 @@
       "mesh_path": "assets/06_potted_plant.glb",
       "pose": {
         "position_m": [
-          -0.5084486159581549,
-          0.15628063323777452,
+          -0.5056465621597606,
+          0.15923155937514924,
           0.0
         ],
         "yaw_deg": 25.5,
@@ -356,9 +356,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.2078,
-        0.2079,
-        0.1829
+        0.1983,
+        0.1984,
+        0.2005
       ],
       "bbox_2d_norm": [
         0.18547356128692627,
@@ -370,9 +370,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.277,
-        0.437,
-        0.184
+        0.095,
+        0.253,
+        0.095
       ],
       "mass_kg": 0.55,
       "friction": 0.6,
@@ -381,7 +381,7 @@
         "initial_iou": 0.7421,
         "final_iou": 0.8421,
         "optimized_yaw_deg": 25.5,
-        "material_pbr": "Hunyuan3D Paint Foliage + Ceramic Pot"
+        "material_pbr": "White Ceramic Pot + Glossy Broadleaf Foliage"
       }
     },
     {
@@ -391,8 +391,8 @@
       "mesh_path": "assets/07_banana.glb",
       "pose": {
         "position_m": [
-          -0.08692970524618819,
-          -0.08480174751785187,
+          -0.08725398871892073,
+          -0.08406369560013605,
           0.0
         ],
         "yaw_deg": 15.75,
@@ -419,9 +419,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.855,
-        0.745,
-        0.356
+        0.882,
+        0.784,
+        0.188
       ],
       "mass_kg": 0.25,
       "friction": 0.6,
@@ -430,7 +430,7 @@
         "initial_iou": 0.6883,
         "final_iou": 0.8189,
         "optimized_yaw_deg": 15.75,
-        "material_pbr": "Hunyuan3D Paint + Waxy Banana Peel"
+        "material_pbr": "Waxy Ripe Banana Peel + Dark Stem Tips"
       }
     },
     {
@@ -440,8 +440,8 @@
       "mesh_path": "assets/08_potted_plant.glb",
       "pose": {
         "position_m": [
-          0.5634206299228492,
-          0.1574611032576464,
+          0.5641290910517349,
+          0.15851536947586428,
           0.0
         ],
         "yaw_deg": 14.25,
@@ -454,9 +454,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.1102,
-        0.1156,
-        0.2316
+        0.1085,
+        0.1127,
+        0.2196
       ],
       "bbox_2d_norm": [
         0.6933618545532226,
@@ -468,9 +468,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.377,
-        0.354,
-        0.258
+        0.118,
+        0.285,
+        0.107
       ],
       "mass_kg": 0.35,
       "friction": 0.6,
@@ -479,7 +479,7 @@
         "initial_iou": 0.5841,
         "final_iou": 0.6112,
         "optimized_yaw_deg": 14.25,
-        "material_pbr": "Hunyuan3D Paint Foliage + Ceramic Pot"
+        "material_pbr": "White Ceramic Pot + Glossy Green Foliage"
       }
     }
   ],

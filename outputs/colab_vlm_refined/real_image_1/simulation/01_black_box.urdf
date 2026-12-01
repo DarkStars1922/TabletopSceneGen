@@ -12,7 +12,7 @@
         <mesh filename="../assets/01_black_box.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="01_black_box_mat">
-        <color rgba="0.298 0.302 0.310 1.0"/>
+        <color rgba="0.212 0.217 0.230 1.0"/>
       </material>
     </visual>
     <collision>

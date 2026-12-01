@@ -174,9 +174,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.39,
-        0.407,
-        0.209
+        0.48,
+        0.651,
+        0.276
       ],
       "mass_kg": 0.09,
       "friction": 0.6,
@@ -185,7 +185,7 @@
         "initial_iou": 0.3057,
         "final_iou": 0.6211,
         "optimized_yaw_deg": 29.16,
-        "material_pbr": "Hunyuan3D Paint + Metallic Steel Blades"
+        "material_pbr": "Brushed Steel Blades + Green Polymer Handles"
       }
     },
     {
@@ -272,9 +272,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.685,
-        0.603,
-        0.416
+        0.838,
+        0.798,
+        0.698
       ],
       "mass_kg": 0.095,
       "friction": 0.6,
@@ -283,7 +283,7 @@
         "initial_iou": 0.4519,
         "final_iou": 0.9359,
         "optimized_yaw_deg": 317.95,
-        "material_pbr": "Hunyuan3D-2 Paint Neural PBR"
+        "material_pbr": "Cream ABS + LCD Display + Rubber Keypad"
       }
     },
     {
@@ -321,9 +321,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.248,
-        0.249,
-        0.195
+        0.162,
+        0.167,
+        0.176
       ],
       "mass_kg": 0.47,
       "friction": 0.6,
@@ -332,7 +332,7 @@
         "initial_iou": 0.784,
         "final_iou": 0.784,
         "optimized_yaw_deg": 0.0,
-        "material_pbr": "Hunyuan3D Paint + Anodized Graphite"
+        "material_pbr": "Anodized Graphite + Chrome Ring + Silicone"
       }
     },
     {

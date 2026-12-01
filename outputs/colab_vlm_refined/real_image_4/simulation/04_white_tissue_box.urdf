@@ -12,13 +12,13 @@
         <mesh filename="../assets/04_white_tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="04_white_tissue_box_mat">
-        <color rgba="0.777 0.607 0.495 1.0"/>
+        <color rgba="0.966 0.963 0.956 1.0"/>
       </material>
     </visual>
     <collision>
       <origin xyz="0 0 0.06500" rpy="0 0 0"/>
       <geometry>
-        <box size="0.09975 0.12481 0.12740"/>
+        <box size="0.09975 0.12480 0.12741"/>
       </geometry>
     </collision>
   </link>

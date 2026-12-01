@@ -12,13 +12,13 @@
         <mesh filename="../assets/07_banana.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="07_banana_mat">
-        <color rgba="0.855 0.745 0.356 1.0"/>
+        <color rgba="0.882 0.784 0.188 1.0"/>
       </material>
     </visual>
     <collision>
       <origin xyz="0 0 0.01608" rpy="0 0 0"/>
       <geometry>
-        <box size="0.17161 0.14727 0.03151"/>
+        <box size="0.17162 0.14728 0.03151"/>
       </geometry>
     </collision>
   </link>

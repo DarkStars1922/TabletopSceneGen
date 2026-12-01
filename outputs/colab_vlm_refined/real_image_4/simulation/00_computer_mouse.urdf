@@ -12,13 +12,13 @@
         <mesh filename="../assets/00_computer_mouse.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="00_computer_mouse_mat">
-        <color rgba="0.384 0.329 0.266 1.0"/>
+        <color rgba="0.124 0.128 0.137 1.0"/>
       </material>
     </visual>
     <collision>
       <origin xyz="0 0 0.02544" rpy="0 0 0"/>
       <geometry>
-        <box size="0.06088 0.09641 0.04985"/>
+        <box size="0.06089 0.09641 0.04986"/>
       </geometry>
     </collision>
   </link>

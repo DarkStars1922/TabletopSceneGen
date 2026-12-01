@@ -4,7 +4,7 @@
     <inertial>
       <origin xyz="0.00000 0.00000 0.02984" rpy="0 0 0"/>
       <mass value="0.4700"/>
-      <inertia ixx="0.001038" ixy="0.0" ixz="0.0" iyy="0.001037" iyz="0.0" izz="0.001797"/>
+      <inertia ixx="0.001038" ixy="0.0" ixz="0.0" iyy="0.001038" iyz="0.0" izz="0.001797"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/05_black_massage_gun.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="05_black_massage_gun_mat">
-        <color rgba="0.248 0.249 0.195 1.0"/>
+        <color rgba="0.162 0.167 0.176 1.0"/>
       </material>
     </visual>
     <collision>
       <origin xyz="0 0 0.02984" rpy="0 0 0"/>
       <geometry>
-        <box size="0.14535 0.14543 0.05849"/>
+        <box size="0.14538 0.14543 0.05849"/>
       </geometry>
     </collision>
   </link>

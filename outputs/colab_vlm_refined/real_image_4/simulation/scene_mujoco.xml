@@ -23,56 +23,56 @@
     <body name="00_computer_mouse" pos="0.41705 -0.14931 0.00000" quat="0.96334 0.00000 0.00000 0.26829">
       <freejoint name="00_computer_mouse_free"/>
       <inertial pos="0 0 0.02545" mass="0.0900" diaginertia="0.000095 0.000050 0.000106"/>
-      <geom name="00_computer_mouse_visual" type="mesh" mesh="00_computer_mouse_mesh" rgba="0.384 0.329 0.266 1" contype="0" conaffinity="0"/>
-      <geom name="00_computer_mouse_col" type="box" pos="0 0 0.02545" size="0.03043 0.04819 0.02494" rgba="0.384 0.329 0.266 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="00_computer_mouse_visual" type="mesh" mesh="00_computer_mouse_mesh" rgba="0.124 0.128 0.137 1" contype="0" conaffinity="0"/>
+      <geom name="00_computer_mouse_col" type="box" pos="0 0 0.02545" size="0.03043 0.04819 0.02494" rgba="0.124 0.128 0.137 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="01_keyboard" pos="0.20515 -0.14209 0.00000" quat="0.04171 0.00000 0.00000 0.99913">
       <freejoint name="01_keyboard_free"/>
       <inertial pos="0 0 0.00835" mass="0.4200" diaginertia="0.000408 0.003229 0.003617"/>
-      <geom name="01_keyboard_visual" type="mesh" mesh="01_keyboard_mesh" rgba="0.327 0.319 0.315 1" contype="0" conaffinity="0"/>
-      <geom name="01_keyboard_col" type="box" pos="0 0 0.00835" size="0.14558 0.05117 0.00818" rgba="0.327 0.319 0.315 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="01_keyboard_visual" type="mesh" mesh="01_keyboard_mesh" rgba="0.541 0.561 0.583 1" contype="0" conaffinity="0"/>
+      <geom name="01_keyboard_col" type="box" pos="0 0 0.00835" size="0.14558 0.05117 0.00818" rgba="0.541 0.561 0.583 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="02_dark_water_bottle" pos="-0.34160 -0.10540 0.00000" quat="0.99101 0.00000 0.00000 0.13377">
       <freejoint name="02_dark_water_bottle_free"/>
-      <inertial pos="0 0 0.11490" mass="0.3800" diaginertia="0.002368 0.002404 0.001428"/>
-      <geom name="02_dark_water_bottle_visual" type="mesh" mesh="02_dark_water_bottle_mesh" rgba="0.423 0.350 0.271 1" contype="0" conaffinity="0"/>
-      <geom name="02_dark_water_bottle_col" type="box" pos="0 0 0.11490" size="0.07296 0.07118 0.11260" rgba="0.423 0.350 0.271 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.11495" mass="0.3800" diaginertia="0.002370 0.002406 0.001429"/>
+      <geom name="02_dark_water_bottle_visual" type="mesh" mesh="02_dark_water_bottle_mesh" rgba="0.206 0.194 0.187 1" contype="0" conaffinity="0"/>
+      <geom name="02_dark_water_bottle_col" type="box" pos="0 0 0.11495" size="0.07296 0.07118 0.11265" rgba="0.206 0.194 0.187 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="03_computer_monitor" pos="0.21373 0.22153 0.00000" quat="-0.00982 -0.00000 0.00000 0.99995">
+    <body name="03_computer_monitor" pos="0.21566 0.21937 0.00000" quat="-0.00982 -0.00000 0.00000 0.99995">
       <freejoint name="03_computer_monitor_free"/>
       <inertial pos="0 0 0.20320" mass="3.5000" diaginertia="0.057318 0.137417 0.098390"/>
-      <geom name="03_computer_monitor_visual" type="mesh" mesh="03_computer_monitor_mesh" rgba="0.047 0.051 0.038 1" contype="0" conaffinity="0"/>
-      <geom name="03_computer_monitor_col" type="box" pos="0 0 0.20320" size="0.26554 0.08501 0.19914" rgba="0.047 0.051 0.038 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="03_computer_monitor_visual" type="mesh" mesh="03_computer_monitor_mesh" rgba="0.078 0.081 0.088 1" contype="0" conaffinity="0"/>
+      <geom name="03_computer_monitor_col" type="box" pos="0 0 0.20320" size="0.26554 0.08501 0.19914" rgba="0.078 0.081 0.088 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="04_white_tissue_box" pos="-0.32495 0.21006 0.00000" quat="0.69485 0.00000 0.00000 0.71915">
+    <body name="04_white_tissue_box" pos="-0.32348 0.20581 0.00000" quat="0.69485 0.00000 0.00000 0.71915">
       <freejoint name="04_white_tissue_box_free"/>
       <inertial pos="0 0 0.06500" mass="0.1800" diaginertia="0.000507 0.000415 0.000415"/>
-      <geom name="04_white_tissue_box_visual" type="mesh" mesh="04_white_tissue_box_mesh" rgba="0.777 0.607 0.495 1" contype="0" conaffinity="0"/>
-      <geom name="04_white_tissue_box_col" type="box" pos="0 0 0.06500" size="0.04987 0.06240 0.06370" rgba="0.777 0.607 0.495 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="04_white_tissue_box_visual" type="mesh" mesh="04_white_tissue_box_mesh" rgba="0.966 0.963 0.956 1" contype="0" conaffinity="0"/>
+      <geom name="04_white_tissue_box_col" type="box" pos="0 0 0.06500" size="0.04987 0.06240 0.06370" rgba="0.966 0.963 0.956 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="05_drawer_organizer" pos="-0.16257 0.09888 0.00000" quat="-0.69662 -0.00000 0.00000 0.71744">
+    <body name="05_drawer_organizer" pos="-0.16071 0.10013 0.00000" quat="-0.69662 -0.00000 0.00000 0.71744">
       <freejoint name="05_drawer_organizer_free"/>
       <inertial pos="0 0 0.10020" mass="0.6500" diaginertia="0.004035 0.004013 0.003699"/>
       <geom name="05_drawer_organizer_visual" type="mesh" mesh="05_drawer_organizer_mesh" rgba="0.843 0.628 0.483 1" contype="0" conaffinity="0"/>
       <geom name="05_drawer_organizer_col" type="box" pos="0 0 0.10020" size="0.08842 0.08894 0.09820" rgba="0.843 0.628 0.483 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="06_potted_plant" pos="-0.50845 0.15628 0.00000" quat="0.97534 0.00000 0.00000 0.22070">
+    <body name="06_potted_plant" pos="-0.50565 0.15923 0.00000" quat="0.97534 0.00000 0.00000 0.22070">
       <freejoint name="06_potted_plant_free"/>
-      <inertial pos="0 0 0.09145" mass="0.5500" diaginertia="0.003514 0.003511 0.003959"/>
-      <geom name="06_potted_plant_visual" type="mesh" mesh="06_potted_plant_mesh" rgba="0.277 0.437 0.184 1" contype="0" conaffinity="0"/>
-      <geom name="06_potted_plant_col" type="box" pos="0 0 0.09145" size="0.09974 0.09979 0.08962" rgba="0.277 0.437 0.184 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.10025" mass="0.5500" diaginertia="0.003648 0.003646 0.003607"/>
+      <geom name="06_potted_plant_visual" type="mesh" mesh="06_potted_plant_mesh" rgba="0.095 0.253 0.095 1" contype="0" conaffinity="0"/>
+      <geom name="06_potted_plant_col" type="box" pos="0 0 0.10025" size="0.09518 0.09523 0.09824" rgba="0.095 0.253 0.095 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="07_banana" pos="-0.08693 -0.08480 0.00000" quat="0.99057 0.00000 0.00000 0.13701">
+    <body name="07_banana" pos="-0.08725 -0.08406 0.00000" quat="0.99057 0.00000 0.00000 0.13701">
       <freejoint name="07_banana_free"/>
       <inertial pos="0 0 0.01610" mass="0.2500" diaginertia="0.000512 0.000687 0.001156"/>
-      <geom name="07_banana_visual" type="mesh" mesh="07_banana_mesh" rgba="0.855 0.745 0.356 1" contype="0" conaffinity="0"/>
-      <geom name="07_banana_col" type="box" pos="0 0 0.01610" size="0.08582 0.07363 0.01578" rgba="0.855 0.745 0.356 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="07_banana_visual" type="mesh" mesh="07_banana_mesh" rgba="0.882 0.784 0.188 1" contype="0" conaffinity="0"/>
+      <geom name="07_banana_col" type="box" pos="0 0 0.01610" size="0.08582 0.07363 0.01578" rgba="0.882 0.784 0.188 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="08_potted_plant" pos="0.56342 0.15746 0.00000" quat="0.99228 0.00000 0.00000 0.12403">
+    <body name="08_potted_plant" pos="0.56413 0.15852 0.00000" quat="0.99228 0.00000 0.00000 0.12403">
       <freejoint name="08_potted_plant_free"/>
-      <inertial pos="0 0 0.11580" mass="0.3500" diaginertia="0.001955 0.001919 0.000744"/>
-      <geom name="08_potted_plant_visual" type="mesh" mesh="08_potted_plant_mesh" rgba="0.377 0.354 0.258 1" contype="0" conaffinity="0"/>
-      <geom name="08_potted_plant_col" type="box" pos="0 0 0.11580" size="0.05290 0.05549 0.11348" rgba="0.377 0.354 0.258 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.10980" mass="0.3500" diaginertia="0.001778 0.001750 0.000714"/>
+      <geom name="08_potted_plant_visual" type="mesh" mesh="08_potted_plant_mesh" rgba="0.118 0.285 0.107 1" contype="0" conaffinity="0"/>
+      <geom name="08_potted_plant_col" type="box" pos="0 0 0.10980" size="0.05208 0.05410 0.10760" rgba="0.118 0.285 0.107 0.0" friction="0.600 0.005 0.0005"/>
     </body>
   </worldbody>
 </mujoco>

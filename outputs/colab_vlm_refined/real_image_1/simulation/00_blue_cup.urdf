@@ -2,7 +2,7 @@
 <robot name="00_blue_cup">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.06438" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.06437" rpy="0 0 0"/>
       <mass value="0.1200"/>
       <inertia ixx="0.000215" ixy="0.0" ixz="0.0" iyy="0.000228" iyz="0.0" izz="0.000112"/>
     </inertial>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/00_blue_cup.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="00_blue_cup_mat">
-        <color rgba="0.747 0.769 0.843 1.0"/>
+        <color rgba="0.450 0.540 0.760 1.0"/>
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0.06438" rpy="0 0 0"/>
+      <origin xyz="0 0 0.06437" rpy="0 0 0"/>
       <geometry>
-        <box size="0.07576 0.06764 0.12618"/>
+        <box size="0.07570 0.06769 0.12617"/>
       </geometry>
     </collision>
   </link>

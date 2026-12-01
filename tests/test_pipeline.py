@@ -259,15 +259,14 @@ class TestTabletopPipeline(unittest.TestCase):
             self.assertIsNotNone(enh_fan.material.base_color_texture)
             self.assertGreater(enh_fan.material.clearcoat_factor, 0.25)
 
-            # Multi-part physical overlay on neural-textured water jug keeps neural texture + adds transmission
+            # Multi-part physical glass upgrade on water jug avoids muddy baked albedo while keeping transmission
             enh_jug, desc_jug = enhance_object_pbr(
                 reloaded, "02_dark_water_bottle", "Smoked Water Jug", "water bottle", "real_image_4"
             )
-            self.assertIn("Transmission", desc_jug)
+            self.assertIn("Glass", desc_jug)
             prims = enh_jug.iter_primitives()
             self.assertGreaterEqual(len(prims), 2)
             self.assertTrue(any(p.material.transmission_factor > 0.5 for p in prims))
-            self.assertTrue(all(p.material.base_color_texture is not None for p in prims))
 
 
 if __name__ == "__main__":

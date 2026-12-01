@@ -1532,21 +1532,23 @@ def enhance_object_pbr(
     ext = mesh.extents
     m = remove_floating_debris(mesh, min_ratio=0.04)
 
-    # Selective 360° quality guards: keep genuine Hunyuan3D-2 Paint textures everywhere they shine,
-    # and repair only objects where single-view occlusion/shadow-baking caused 360° back-side flaws.
-    is_occluded_plate = ("plate" in tag or "dish" in tag) and (scene_id == "real_image_2" or ext[2] > 0.055)
-    is_shadow_baked_apple = scene_id == "real_image_2" and (
-        "green_apple" in tag or "green apple" in tag or "red_apple" in tag or "red apple" in tag or "pomegranate" in tag
+    # Selective Best-of-Both-Worlds Material Routing (360° Visually Audited):
+    # - Keep genuine Hunyuan3D-2 Paint neural UV textures where photo-baked organic/printed
+    #   artwork excels (persimmon with sculpted green calyx, ruby grapes + leaf, green leaf-print
+    #   tissue pack, closed calligraphic wooden folding fan, sculpted folded tissue sheet, lint roller).
+    # - Apply high-craft multi-part procedural PBR (Albedo + Metallic-Roughness + Tangent-Space
+    #   Normal Map + crisp glass/metal/ceramic/typography) on the 14k A100 meshes for specular
+    #   metals, transmissive smoked glass, fine UI/keycaps/logos, glossy foliage, and clean ceramics
+    #   so diffuse neural albedo blur or baked bounce-shadows never dull physical realism.
+    use_neural_paint = (
+        (scene_id == "real_image_2" and any(k in tag for k in ("persimmon", "grape", "bunch", "white_tissue", "white tissue", "tissue")))
+        or (
+            scene_id == "real_image_3"
+            and any(k in tag for k in ("green_tissue", "green tissue", "fan", "wooden_st", "wooden stick", "lint_roller", "lint roller"))
+        )
     )
-    is_melted_drawer = "drawer" in tag
-    is_tiny_orange_cube = scene_id == "real_image_1" and ("orange" in tag and ("cube" in tag or "block" in tag))
-    is_green_stained_mug = scene_id == "real_image_3" and ("mug" in tag or "ceramic_mug" in tag)
 
-    if _has_neural_texture(m) and not (
-        is_occluded_plate or is_shadow_baked_apple or is_melted_drawer or is_tiny_orange_cube or is_green_stained_mug
-    ):
-        if "monitor" in tag or "screen" in tag:
-            m = remove_floating_debris(m, min_ratio=0.12)
+    if _has_neural_texture(m) and use_neural_paint:
         return _enhance_neural_textured_pbr(m, instance_id, tag, scene_id=scene_id)
 
     # ------------------------------------------------------------------

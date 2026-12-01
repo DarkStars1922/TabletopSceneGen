@@ -226,9 +226,7 @@ def refine_single_colab_scene(
                 uy = float(np.clip(info["table_xy_norm"][1], -0.44, 0.44))
                 updated.pose.position_m[0] = ux * new_layout.table.width_m
                 updated.pose.position_m[1] = uy * new_layout.table.depth_m
-            # Preserve Colab DRO-aligned yaw_deg (fix symmetric-box 180° flip on real_image_1 Intel RealSense box)
-            if scene_id == "real_image_1" and "black_box" in obj.instance_id.lower() and 150.0 < updated.pose.yaw_deg < 230.0:
-                updated.pose.yaw_deg = float((updated.pose.yaw_deg + 180.0) % 360.0)
+            # Preserve Colab DRO-aligned yaw_deg (since DRO optimized directly against this 3D mesh's silhouette)
 
         kept_objects.append(updated)
 
