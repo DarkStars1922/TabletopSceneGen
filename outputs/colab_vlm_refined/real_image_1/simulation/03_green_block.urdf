@@ -3,8 +3,8 @@
   <link name="base_link">
     <inertial>
       <origin xyz="0.00000 0.00000 0.01300" rpy="0 0 0"/>
-      <mass value="0.0320"/>
-      <inertia ixx="0.000005" ixy="0.0" ixz="0.0" iyy="0.000010" iyz="0.0" izz="0.000011"/>
+      <mass value="0.0350"/>
+      <inertia ixx="0.000005" ixy="0.0" ixz="0.0" iyy="0.000012" iyz="0.0" izz="0.000013"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.01300" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/03_green_block.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.05650 0.03192 0.02548"/>
       </geometry>
     </collision>
   </link>

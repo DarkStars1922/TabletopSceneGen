@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="01_ceramic_mug">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00000 0.00000 0.05012" rpy="0 0 0"/>
+      <mass value="0.3500"/>
+      <inertia ixx="0.000738" ixy="0.0" ixz="0.0" iyy="0.000819" iyz="0.0" izz="0.000971"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../assets/01_ceramic_mug.obj" scale="1.00000 1.00000 1.00000"/>
+      </geometry>
+      <material name="01_ceramic_mug_mat">
+        <color rgba="0.850 0.830 0.800 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05012" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.12893 0.11860 0.09824"/>
+      </geometry>
+    </collision>
+  </link>
+</robot>

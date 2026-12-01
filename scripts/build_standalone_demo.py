@@ -627,18 +627,27 @@ def build_standalone_html(lab_root: Path, scene_dir: Path | None = None, output:
       previewImg.src = map[currentTab] || currentScene.real_img;
     }}
 
+    let selectionHelper = null;
+
     function applyHighlight() {{
+      if (selectionHelper) {{
+        scene.remove(selectionHelper);
+        selectionHelper = null;
+      }}
       if (!loadedRoot) return;
+      let targetNode = null;
       loadedRoot.traverse((child) => {{
-        if (child.isMesh) {{
-          const isSel = selectedId && getInstanceName(child) === selectedId;
-          if (child.material) {{
-            child.material.emissive = new THREE.Color(isSel ? 0x1d4ed8 : 0x000000);
-            child.material.emissiveIntensity = isSel ? 0.35 : 0.0;
-            child.material.wireframe = wireframeMode;
-          }}
+        if (child.isMesh && child.material) {{
+          child.material.wireframe = wireframeMode;
+        }}
+        if (selectedId && child.parent === loadedRoot && child.name === selectedId) {{
+          targetNode = child;
         }}
       }});
+      if (targetNode) {{
+        selectionHelper = new THREE.BoxHelper(targetNode, 0x60a5fa);
+        scene.add(selectionHelper);
+      }}
       document.querySelectorAll(".obj-card").forEach((el) => {{
         el.classList.toggle("selected", el.dataset.id === selectedId);
       }});
@@ -725,6 +734,7 @@ def build_standalone_html(lab_root: Path, scene_dir: Path | None = None, output:
       keyLight.shadow.camera.bottom = -span;
       keyLight.shadow.camera.updateProjectionMatrix();
 
+      if (selectionHelper) {{ scene.remove(selectionHelper); selectionHelper = null; }}
       if (loadedRoot) {{ scene.remove(loadedRoot); loadedRoot = null; }}
       bboxGroup.clear();
 
@@ -770,8 +780,15 @@ def build_standalone_html(lab_root: Path, scene_dir: Path | None = None, output:
       );
     }}
 
+    let downPt = null;
     renderer.domElement.addEventListener("pointerdown", (ev) => {{
-      if (!loadedRoot) return;
+      downPt = {{ x: ev.clientX, y: ev.clientY }};
+    }});
+    renderer.domElement.addEventListener("pointerup", (ev) => {{
+      if (!loadedRoot || !downPt) return;
+      const dist = Math.hypot(ev.clientX - downPt.x, ev.clientY - downPt.y);
+      downPt = null;
+      if (dist > 5) return; // ignore camera orbit drags
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -779,9 +796,12 @@ def build_standalone_html(lab_root: Path, scene_dir: Path | None = None, output:
       const hits = raycaster.intersectObjects(loadedRoot.children, true);
       const hitObj = hits.find((h) => getInstanceName(h.object) !== "table");
       if (hitObj) {{
-        selectedId = getInstanceName(hitObj.object);
-        applyHighlight();
+        const hitName = getInstanceName(hitObj.object);
+        selectedId = selectedId === hitName ? null : hitName;
+      }} else {{
+        selectedId = null;
       }}
+      applyHighlight();
     }});
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {{

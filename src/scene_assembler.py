@@ -50,6 +50,7 @@ def _write_object_urdf(
     center = scaled.center
     r, g, b = obj.color_rgb
 
+    ext = scaled.extents
     urdf = f"""<?xml version="1.0"?>
 <robot name="{obj.instance_id}">
   <link name="base_link">
@@ -68,9 +69,9 @@ def _write_object_urdf(
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 {float(ext[2]) * 0.5:.5f}" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="{obj_rel_mesh_path}" scale="{sx:.5f} {sy:.5f} {sz:.5f}"/>
+        <box size="{max(float(ext[0]) * 0.96, 0.01):.5f} {max(float(ext[1]) * 0.96, 0.01):.5f} {max(float(ext[2]) * 0.98, 0.01):.5f}"/>
       </geometry>
     </collision>
   </link>

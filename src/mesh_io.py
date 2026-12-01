@@ -342,20 +342,43 @@ def assemble_multipart_mesh(parts: Sequence[TriangleMesh], name: str = "multipar
 
 
 def remove_floating_debris(mesh: TriangleMesh, min_ratio: float = 0.04) -> TriangleMesh:
-    """Remove small disconnected mesh fragments (< min_ratio of largest component's faces)."""
+    """Remove small disconnected mesh fragments (< min_ratio of largest component's faces).
+
+    Uses spatially welded vertex keys for connectivity so UV-seam duplicate vertices on
+    textured meshes (e.g. xatlas / Hunyuan3D-2 Paint) never split a manifold surface into
+    false islands, while preserving exact original vertex indices, normals, and UVs.
+    """
+    if mesh.submeshes:
+        return mesh.copy()
     n_f = len(mesh.faces)
     n_v = len(mesh.vertices)
     if n_f < 20 or n_v == 0:
         return mesh.copy()
 
-    # Build vertex -> faces adjacency using CSR-like arrays
-    v_to_f: List[List[int]] = [[] for _ in range(n_v)]
+    # Weld co-located UV-seam vertices ONLY for topological connectivity
+    verts = mesh.vertices.astype(np.float64)
+    vmin = verts.min(axis=0)
+    span = float(np.max(verts.max(axis=0) - vmin))
+    eps = max(span * 1e-4, 1e-6)
+    q = np.rint((verts - vmin[None, :]) / eps).astype(np.int64)
+    q_contig = np.ascontiguousarray(q)
+    q_view = q_contig.view(np.dtype((np.void, q_contig.dtype.itemsize * 3))).ravel()
+    _, weld_ids = np.unique(q_view, return_inverse=True)
+    n_w = int(weld_ids.max()) + 1
+
+    # Build welded-vertex -> faces adjacency
+    w_to_f: List[List[int]] = [[] for _ in range(n_w)]
     faces = mesh.faces
+    w0 = weld_ids[faces[:, 0]]
+    w1 = weld_ids[faces[:, 1]]
+    w2 = weld_ids[faces[:, 2]]
     for fi in range(n_f):
-        a, b, c = int(faces[fi, 0]), int(faces[fi, 1]), int(faces[fi, 2])
-        v_to_f[a].append(fi)
-        v_to_f[b].append(fi)
-        v_to_f[c].append(fi)
+        a, b, c = int(w0[fi]), int(w1[fi]), int(w2[fi])
+        w_to_f[a].append(fi)
+        if b != a:
+            w_to_f[b].append(fi)
+        if c != a and c != b:
+            w_to_f[c].append(fi)
 
     visited = np.zeros(n_f, dtype=np.bool_)
     comps: List[List[int]] = []
@@ -368,8 +391,8 @@ def remove_floating_debris(mesh: TriangleMesh, min_ratio: float = 0.04) -> Trian
         while stack:
             fi = stack.pop()
             comp.append(fi)
-            for vi in (int(faces[fi, 0]), int(faces[fi, 1]), int(faces[fi, 2])):
-                for nb in v_to_f[vi]:
+            for wi in (int(w0[fi]), int(w1[fi]), int(w2[fi])):
+                for nb in w_to_f[wi]:
                     if not visited[nb]:
                         visited[nb] = True
                         stack.append(nb)
@@ -922,16 +945,31 @@ def save_scene_glb(
         byte_offset += len(padded)
         return bv_idx
 
-    def add_texture(tex_arr: Optional[np.ndarray]) -> Optional[int]:
+    def add_texture(tex_arr: Optional[np.ndarray], allow_jpeg: bool = False) -> Optional[int]:
         if tex_arr is None:
             return None
-        key = id(tex_arr)
+        key = (id(tex_arr), bool(allow_jpeg))
         if key in tex_cache:
             return tex_cache[key]
-        png_bytes = _encode_png_bytes(tex_arr)
-        bv_img = append_buffer(png_bytes, target=None)
+        use_jpg = (
+            allow_jpeg
+            and tex_arr.ndim == 3
+            and tex_arr.shape[2] == 3
+            and (tex_arr.shape[0] * tex_arr.shape[1] >= 256 * 256)
+        )
+        if use_jpg:
+            buf = io.BytesIO()
+            Image.fromarray(np.clip(tex_arr, 0, 255).astype(np.uint8), mode="RGB").save(
+                buf, format="JPEG", quality=92, subsampling=0, optimize=True
+            )
+            img_bytes = buf.getvalue()
+            mime = "image/jpeg"
+        else:
+            img_bytes = _encode_png_bytes(tex_arr)
+            mime = "image/png"
+        bv_img = append_buffer(img_bytes, target=None)
         img_idx = len(gltf_images)
-        gltf_images.append({"bufferView": bv_img, "mimeType": "image/png"})
+        gltf_images.append({"bufferView": bv_img, "mimeType": mime})
         tex_idx = len(gltf_textures)
         gltf_textures.append({"sampler": 0, "source": img_idx})
         tex_cache[key] = tex_idx
@@ -940,9 +978,9 @@ def save_scene_glb(
     def add_material(mat: Optional[PBRMaterial]) -> int:
         if mat is None:
             mat = PBRMaterial(name="VertexColorPBR", metallic_factor=0.04, roughness_factor=0.52)
-        bc_tex_idx = add_texture(mat.base_color_texture)
-        mr_tex_idx = add_texture(mat.metallic_roughness_texture)
-        nm_tex_idx = add_texture(mat.normal_texture)
+        bc_tex_idx = add_texture(mat.base_color_texture, allow_jpeg=True)
+        mr_tex_idx = add_texture(mat.metallic_roughness_texture, allow_jpeg=False)
+        nm_tex_idx = add_texture(mat.normal_texture, allow_jpeg=False)
 
         mat_key = (
             mat.name,
@@ -1228,8 +1266,54 @@ def _node_local_matrix(node: Dict[str, Any]) -> np.ndarray:
     return T @ R @ S
 
 
+def _decode_gltf_texture(gltf: Dict[str, Any], bin_data: bytes, tex_info: Optional[Dict[str, Any]], cache: Dict[int, Optional[np.ndarray]]) -> Optional[np.ndarray]:
+    """Decode an embedded glTF 2.0 texture (bufferView or data URI) into an HxWx3 uint8 RGB array."""
+    if not tex_info or "index" not in tex_info:
+        return None
+    tex_idx = int(tex_info["index"])
+    if tex_idx in cache:
+        return cache[tex_idx]
+    textures = gltf.get("textures", [])
+    images = gltf.get("images", [])
+    if tex_idx < 0 or tex_idx >= len(textures):
+        cache[tex_idx] = None
+        return None
+    src_idx = textures[tex_idx].get("source")
+    if src_idx is None or src_idx < 0 or src_idx >= len(images):
+        cache[tex_idx] = None
+        return None
+    img_def = images[src_idx]
+    img_bytes: Optional[bytes] = None
+    if "bufferView" in img_def:
+        bv = gltf["bufferViews"][int(img_def["bufferView"])]
+        off = int(bv.get("byteOffset", 0))
+        ln = int(bv["byteLength"])
+        img_bytes = bin_data[off : off + ln]
+    elif "uri" in img_def and str(img_def["uri"]).startswith("data:"):
+        import base64
+
+        uri = str(img_def["uri"])
+        if "," in uri:
+            img_bytes = base64.b64decode(uri.split(",", 1)[1])
+    if not img_bytes:
+        cache[tex_idx] = None
+        return None
+    try:
+        im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+        # Cap huge 4K textures at 1024px for crisp WebGL + compact GLB payload
+        if max(im.size) > 1024:
+            scale = 1024.0 / max(im.size)
+            im = im.resize((int(round(im.width * scale)), int(round(im.height * scale))), Image.Resampling.LANCZOS)
+        arr = np.asarray(im, dtype=np.uint8)
+        cache[tex_idx] = arr
+        return arr
+    except Exception:
+        cache[tex_idx] = None
+        return None
+
+
 def load_glb(path: Path, convert_yup_to_zup: bool = True) -> TriangleMesh:
-    """Read a binary glTF 2.0 (.glb) file into a unified Z-up TriangleMesh."""
+    """Read a binary glTF 2.0 (.glb) file into a Z-up TriangleMesh preserving UVs & PBR textures."""
     raw = path.read_bytes()
     magic, version, _ = struct.unpack_from("<III", raw, 0)
     if magic != 0x46546C67 or version != 2:
@@ -1249,11 +1333,13 @@ def load_glb(path: Path, convert_yup_to_zup: bool = True) -> TriangleMesh:
 
     generator = str(gltf.get("asset", {}).get("generator", ""))
     colors_are_linear = "PBR Exporter 2.0" in generator
+    tex_cache: Dict[int, Optional[np.ndarray]] = {}
 
     meshes_out: List[TriangleMesh] = []
     nodes = gltf.get("nodes", [])
     scenes = gltf.get("scenes", [])
     root_nodes = scenes[gltf.get("scene", 0)]["nodes"] if scenes else list(range(len(nodes)))
+    materials_def = gltf.get("materials", [])
 
     def visit(node_idx: int, parent_mat: np.ndarray) -> None:
         node = nodes[node_idx]
@@ -1276,6 +1362,45 @@ def load_glb(path: Path, convert_yup_to_zup: bool = True) -> TriangleMesh:
                 uvs = None
                 if "TEXCOORD_0" in attrs:
                     uvs = _accessor_to_numpy(gltf, bin_data, attrs["TEXCOORD_0"]).astype(np.float32)
+
+                mat_obj: Optional[PBRMaterial] = None
+                mat_idx = prim.get("material", None)
+                base_c = [0.78, 0.78, 0.78]
+                if mat_idx is not None and 0 <= int(mat_idx) < len(materials_def):
+                    md = materials_def[int(mat_idx)]
+                    pbr = md.get("pbrMetallicRoughness", {})
+                    bcf = pbr.get("baseColorFactor", [1.0, 1.0, 1.0, 1.0])
+                    bcf_srgb = linear_to_srgb(np.asarray(bcf[:3], np.float32)).tolist() if colors_are_linear else [float(x) for x in bcf[:3]]
+                    bc_tex = _decode_gltf_texture(gltf, bin_data, pbr.get("baseColorTexture"), tex_cache)
+                    mr_tex = _decode_gltf_texture(gltf, bin_data, pbr.get("metallicRoughnessTexture"), tex_cache)
+                    nm_tex = _decode_gltf_texture(gltf, bin_data, md.get("normalTexture"), tex_cache)
+                    exts = md.get("extensions", {})
+                    cc = exts.get("KHR_materials_clearcoat", {})
+                    tr = exts.get("KHR_materials_transmission", {})
+                    ior_ext = exts.get("KHR_materials_ior", {})
+                    vol_ext = exts.get("KHR_materials_volume", {})
+                    if bc_tex is not None:
+                        base_c = (bc_tex.astype(np.float32).mean(axis=(0, 1)) / 255.0).tolist()
+                    else:
+                        base_c = bcf_srgb
+                    mat_obj = PBRMaterial(
+                        name=str(md.get("name", f"Mat_{mat_idx}")),
+                        base_color_factor=(float(bcf_srgb[0]), float(bcf_srgb[1]), float(bcf_srgb[2]), float(bcf[3]) if len(bcf) > 3 else 1.0),
+                        metallic_factor=float(pbr.get("metallicFactor", 0.04)),
+                        roughness_factor=float(pbr.get("roughnessFactor", 0.50)),
+                        clearcoat_factor=float(cc.get("clearcoatFactor", 0.0)),
+                        clearcoat_roughness=float(cc.get("clearcoatRoughnessFactor", 0.14)),
+                        transmission_factor=float(tr.get("transmissionFactor", 0.0)),
+                        ior=float(ior_ext.get("ior", 1.50)),
+                        thickness_factor=float(vol_ext.get("thicknessFactor", 0.0)),
+                        double_sided=bool(md.get("doubleSided", True)),
+                        use_vertex_colors=("COLOR_0" in attrs) and (bc_tex is None),
+                        base_color_texture=bc_tex,
+                        metallic_roughness_texture=mr_tex,
+                        normal_texture=nm_tex,
+                        normal_scale=float(md.get("normalTexture", {}).get("scale", 0.85)) if nm_tex is not None else 0.85,
+                    )
+
                 if "COLOR_0" in attrs:
                     col = _accessor_to_numpy(gltf, bin_data, attrs["COLOR_0"]).astype(np.float32)
                     if col.max() > 1.5:
@@ -1284,20 +1409,30 @@ def load_glb(path: Path, convert_yup_to_zup: bool = True) -> TriangleMesh:
                     if colors_are_linear:
                         col = linear_to_srgb(col)
                 else:
-                    mat_idx = prim.get("material", None)
-                    base_c = [0.76, 0.76, 0.76]
-                    if mat_idx is not None and mat_idx < len(gltf.get("materials", [])):
-                        pbr = gltf["materials"][mat_idx].get("pbrMetallicRoughness", {})
-                        bcf = pbr.get("baseColorFactor", [0.76, 0.76, 0.76, 1.0])
-                        base_c = linear_to_srgb(np.asarray(bcf[:3], np.float32)).tolist() if colors_are_linear else bcf[:3]
                     col = np.tile(np.asarray(base_c, dtype=np.float32)[None, :], (len(pos), 1))
-                meshes_out.append(TriangleMesh(pos, faces, vertex_colors=col, uvs=uvs, name=node.get("name", path.stem)))
+
+                meshes_out.append(
+                    TriangleMesh(
+                        pos,
+                        faces,
+                        vertex_colors=col,
+                        uvs=uvs,
+                        material=mat_obj,
+                        name=node.get("name", path.stem),
+                    )
+                )
         for child in node.get("children", []):
             visit(child, cur_mat)
 
     for r in root_nodes:
         visit(r, np.eye(4, dtype=np.float64))
 
+    if len(meshes_out) == 1:
+        meshes_out[0].name = path.stem
+        return meshes_out[0]
+    has_rich_mats = any(m.material is not None and (m.material.base_color_texture is not None or m.material.transmission_factor > 0.05) for m in meshes_out)
+    if has_rich_mats:
+        return assemble_multipart_mesh(meshes_out, name=path.stem)
     return merge_meshes(meshes_out, name=path.stem)
 
 

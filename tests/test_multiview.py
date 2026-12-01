@@ -13,7 +13,7 @@ from scipy.spatial import ConvexHull
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.mesh_io import make_box, save_glb
+from src.mesh_io import make_box, save_glb, load_glb, PBRMaterial
 from src.multiview import (
     Observation,
     RegisteredView,
@@ -31,6 +31,8 @@ class MultiviewTests(unittest.TestCase):
         table = TableGeometry(shape="rect", width_m=1.20, depth_m=.72, pedestal_style="four_legs")
         world_corners = np.array([[-.60, -.36, 0], [.60, -.36, 0], [.60, .36, 0], [-.60, .36, 0]])
         mesh = make_box([.20, .13, .16]).canonicalize()
+        mesh.uvs = np.zeros((len(mesh.vertices), 2), dtype=np.float32)
+        mesh.material = PBRMaterial(base_color_texture=np.full((16, 16, 3), 128, dtype=np.uint8))
         cameras = [
             CameraModel(384, 288, 46, [0., -1.45, 1.01], [0., 0., .08]),
             CameraModel(384, 288, 46, [1.05, -.90, 1.03], [0., 0., .08]),
@@ -105,6 +107,9 @@ class MultiviewTests(unittest.TestCase):
             layout = json.loads((out / "scene_layout.json").read_text(encoding="utf-8"))
             for obj in layout["objects"]:
                 np.testing.assert_allclose(obj["pose"]["position_m"], expected[obj["instance_id"]][0], atol=.035)
+            painted = load_glb(out / "assets" / "left.glb")
+            self.assertIsNotNone(painted.material.base_color_texture)
+            self.assertIsNotNone(painted.uvs)
             report = json.loads((out / "multiview_report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["objects"]["left"]["fitted_views"], [1, 2, 3])
             self.assertEqual(report["objects"]["right"]["fitted_views"], [1, 2])

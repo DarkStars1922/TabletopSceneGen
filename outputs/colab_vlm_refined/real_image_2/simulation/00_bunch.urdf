@@ -2,9 +2,9 @@
 <robot name="00_bunch">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.02868" rpy="0 0 0"/>
-      <mass value="0.0800"/>
-      <inertia ixx="0.000086" ixy="0.0" ixz="0.0" iyy="0.000128" iyz="0.0" izz="0.000170"/>
+      <origin xyz="0.00000 0.00000 0.02833" rpy="0 0 0"/>
+      <mass value="0.0850"/>
+      <inertia ixx="0.000096" ixy="0.0" ixz="0.0" iyy="0.000121" iyz="0.0" izz="0.000171"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/00_bunch.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="00_bunch_mat">
-        <color rgba="0.327 0.114 0.097 1.0"/>
+        <color rgba="0.303 0.086 0.052 1.0"/>
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.02833" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/00_bunch.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.11291 0.09776 0.05552"/>
       </geometry>
     </collision>
   </link>

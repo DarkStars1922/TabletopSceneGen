@@ -74,16 +74,10 @@ def prepare_object_image(crop_path, camera=None):
     return image.crop(bounds)
 
 
-def generate_stage_meshes(pipeline, stage_dir, steps=30):
-    """Write conforming Y-up GLB files and record the actual model used."""
-    import json
-    import torch
+def stage_camera(stage_dir, manifest):
+    """Use the same reviewed camera for shape and texture input orientation."""
     from .multiview import register_view_camera
     from .scene_schema import TableGeometry
-
-    stage_dir = Path(stage_dir)
-    manifest_path = stage_dir / "stage_manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     camera = None
     if manifest.get("multiview"):
         with Image.open(stage_dir / manifest["source_image"]) as photo:
@@ -93,6 +87,18 @@ def generate_stage_meshes(pipeline, stage_dir, steps=30):
         )
         from dataclasses import asdict
         camera = asdict(registered)
+    return camera
+
+
+def generate_stage_meshes(pipeline, stage_dir, steps=30):
+    """Write conforming Y-up GLB files and record the actual model used."""
+    import json
+    import torch
+
+    stage_dir = Path(stage_dir)
+    manifest_path = stage_dir / "stage_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    camera = stage_camera(stage_dir, manifest)
     for obj in manifest["objects"]:
         crop = prepare_object_image(stage_dir / obj["crop_file"], camera)
         result = pipeline(

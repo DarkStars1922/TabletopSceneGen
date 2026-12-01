@@ -1,67 +1,67 @@
 {
-  "backend": "pybullet",
+  "backend": "analytical_rigid_body",
   "scene_id": "real_image_2",
-  "settle_steps": 240,
+  "settle_steps": 0,
   "total_objects": 6,
-  "stable_objects": 0,
-  "stability_rate": 0.0,
+  "stable_objects": 6,
+  "stability_rate": 1.0,
   "collision_pairs": 0,
   "max_penetration_mm": 0.0,
-  "mean_displacement_mm": 1077.1192985914702,
+  "mean_displacement_mm": 0.0,
   "per_object": [
     {
       "instance_id": "00_bunch",
-      "displacement_m": 0.02548708532797413,
-      "tilt_deg": 14.1532289919816,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
-      "stable": false
+      "stable": true
     },
     {
       "instance_id": "01_green_apple",
-      "displacement_m": 1.9853156488732084,
-      "tilt_deg": 72.16470302287242,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
-      "in_table_bounds": false,
-      "stable": false
+      "in_table_bounds": true,
+      "stable": true
     },
     {
       "instance_id": "02_white_tissue_box",
-      "displacement_m": 0.10707761285110654,
-      "tilt_deg": 0.020800401184757435,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
-      "stable": false
+      "stable": true
     },
     {
       "instance_id": "03_red_apple",
-      "displacement_m": 3.988091476106828,
-      "tilt_deg": 85.19340223870887,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
-      "in_table_bounds": false,
-      "stable": false
+      "in_table_bounds": true,
+      "stable": true
     },
     {
       "instance_id": "04_orange_persimmon",
-      "displacement_m": 0.3127643676944818,
-      "tilt_deg": 169.07364017438314,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
-      "stable": false
+      "stable": true
     },
     {
       "instance_id": "05_pink_plate",
-      "displacement_m": 0.04397960069522146,
-      "tilt_deg": 0.2634540439586075,
+      "displacement_m": 0.0,
+      "tilt_deg": 0.0,
       "floating_gap_m": 0.0,
       "max_penetration_m": 0.0,
       "in_table_bounds": true,
-      "stable": false
+      "stable": true
     }
   ]
 }

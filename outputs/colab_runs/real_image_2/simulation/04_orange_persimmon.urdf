@@ -2,9 +2,9 @@
 <robot name="04_orange_persimmon">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.03018" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.02990" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.000217" ixy="0.0" ixz="0.0" iyy="0.000216" iyz="0.0" izz="0.000281"/>
+      <inertia ixx="0.000215" ixy="0.0" ixz="0.0" iyy="0.000215" iyz="0.0" izz="0.000281"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.02990" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/04_orange_persimmon.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.07884 0.07884 0.05860"/>
       </geometry>
     </collision>
   </link>

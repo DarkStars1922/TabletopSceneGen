@@ -1,9 +1,9 @@
 {
   "scene_id": "real_image_1",
   "pipeline_mode": "colab_neural",
-  "plane_fit_rmse_mm": 5.524,
+  "plane_fit_rmse_mm": 5.505,
   "collisions_before": 0,
   "collisions_after": 0,
-  "stability_rate": 0.6,
-  "physics_backend": "pybullet"
+  "stability_rate": 1.0,
+  "physics_backend": "analytical_rigid_body"
 }

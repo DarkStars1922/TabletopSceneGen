@@ -22,6 +22,7 @@
         document.getElementById("hud-stab").textContent = "原始摆放";
         document.getElementById("hud-pen").textContent = "几何查看";
       }
+      if (selectionHelper && loadedRoot) selectionHelper.update();
       dropButton.disabled = !currentScene?.gravity || !loadedRoot;
       bboxGroup.visible = false;
       document.getElementById("btn-bbox").classList.remove("active");
@@ -97,5 +98,6 @@
         item.node.quaternion.copy(q).multiply(item.quaternion);
         item.node.position.copy(item.position).applyQuaternion(q).add(translation);
       }
+      if (selectionHelper) selectionHelper.update();
     }
 

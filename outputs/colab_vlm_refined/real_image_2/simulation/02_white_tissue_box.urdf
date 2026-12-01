@@ -2,9 +2,9 @@
 <robot name="02_white_tissue_box">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.10271" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.10758" rpy="0 0 0"/>
       <mass value="0.3200"/>
-      <inertia ixx="0.001799" ixy="0.0" ixz="0.0" iyy="0.001562" iyz="0.0" izz="0.001111"/>
+      <inertia ixx="0.001928" ixy="0.0" ixz="0.0" iyy="0.001681" iyz="0.0" izz="0.001140"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/02_white_tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="02_white_tissue_box_mat">
-        <color rgba="0.973 0.971 0.964 1.0"/>
+        <color rgba="0.786 0.735 0.689 1.0"/>
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.10758" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/02_white_tissue_box.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.12422 0.15479 0.21086"/>
       </geometry>
     </collision>
   </link>

@@ -54,16 +54,16 @@
   },
   "neural_vlm_comparison": {
     "colab_raw_mean": {
-      "mean_collisions": 8.0,
-      "mean_max_pen_mm": 241.47,
-      "mean_stability_rate": 0.2977,
-      "mean_plane_rmse_mm": 5.369
+      "mean_collisions": 5.0,
+      "mean_max_pen_mm": 114.31,
+      "mean_stability_rate": 0.6875,
+      "mean_plane_rmse_mm": 5.393
     },
     "colab_vlm_refined_mean": {
-      "mean_collisions": 0.5,
-      "mean_max_pen_mm": 0.31,
+      "mean_collisions": 0.0,
+      "mean_max_pen_mm": 0.0,
       "mean_stability_rate": 1.0,
-      "total_outliers_removed": 4
+      "total_outliers_removed": 3
     },
     "per_scene_raw": [
       {
@@ -71,32 +71,32 @@
         "objects": 5,
         "collisions": 0,
         "max_pen_mm": 0.0,
-        "stability_rate": 0.6,
-        "plane_fit_rmse_mm": 5.524
+        "stability_rate": 1.0,
+        "plane_fit_rmse_mm": 5.505
       },
       {
         "scene_id": "real_image_2",
         "objects": 6,
         "collisions": 0,
         "max_pen_mm": 0.0,
-        "stability_rate": 0.0,
-        "plane_fit_rmse_mm": 5.284
+        "stability_rate": 1.0,
+        "plane_fit_rmse_mm": 5.29
       },
       {
         "scene_id": "real_image_3",
         "objects": 8,
-        "collisions": 9,
-        "max_pen_mm": 138.129365142495,
-        "stability_rate": 0.5,
-        "plane_fit_rmse_mm": 5.562
+        "collisions": 2,
+        "max_pen_mm": 5.704896640933072,
+        "stability_rate": 0.75,
+        "plane_fit_rmse_mm": 5.673
       },
       {
         "scene_id": "real_image_4",
         "objects": 11,
-        "collisions": 23,
-        "max_pen_mm": 827.7330410245182,
-        "stability_rate": 0.09090909090909091,
-        "plane_fit_rmse_mm": 5.104
+        "collisions": 18,
+        "max_pen_mm": 451.5181667785822,
+        "stability_rate": 0.0,
+        "plane_fit_rmse_mm": 5.103
       }
     ],
     "per_scene_refined": [
@@ -107,7 +107,7 @@
         "collisions": 0,
         "max_pen_mm": 0.0,
         "stability_rate": 1.0,
-        "vlm_notes": "All five objects rest directly on the tabletop; the pink dish is empty. The orange cube's excessive reconstructed depth was reduced to match its approximately equal sides, while the green block retains its rectangular proportions."
+        "vlm_notes": "All five objects rest directly on the tabletop; none is stacked or nested. The orange cube's reconstructed depth was excessive relative to its visible square faces."
       },
       {
         "scene_id": "real_image_2",
@@ -116,16 +116,16 @@
         "collisions": 0,
         "max_pen_mm": 0.0,
         "stability_rate": 1.0,
-        "vlm_notes": "The pink plate supports both apples and the persimmon; its height was reduced to reflect the shallow rim rather than the fruit above it. The grapes and tissue dispenser rest directly on the tabletop, and the dispenser height includes the exposed tissue."
+        "vlm_notes": "All six detections are distinct. The pink plate was resized to a shallow profile and supports both apples and the persimmon; the grapes and tissue box rest directly on the table."
       },
       {
         "scene_id": "real_image_3",
-        "objects": 6,
-        "rejected_outliers": 2,
-        "collisions": 2,
-        "max_pen_mm": 1.2491812202333197,
+        "objects": 7,
+        "rejected_outliers": 1,
+        "collisions": 0,
+        "max_pen_mm": 0.0,
         "stability_rate": 1.0,
-        "vlm_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation."
+        "vlm_notes": "Seven distinct objects rest directly on the tabletop. The roller-head detection was excluded to avoid double-counting, the scissors length was reduced to a plausible 0.22 m, and the wooden stick was identified as a closed folding fan."
       },
       {
         "scene_id": "real_image_4",
@@ -134,7 +134,7 @@
         "collisions": 0,
         "max_pen_mm": 0.0,
         "stability_rate": 1.0,
-        "vlm_notes": "The jug's meter-scale reconstruction was corrected to handheld size; its mass estimate assumes it is mostly empty. The banana bunch is represented once, and all retained objects are supported directly by the tabletop."
+        "vlm_notes": "The jug required an overall scale correction rather than an elongation fix. The two bananas are modeled as one bunch to avoid double-counting; all nine retained objects rest directly on the tabletop."
       }
     ]
   }

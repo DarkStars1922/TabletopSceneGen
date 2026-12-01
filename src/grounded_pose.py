@@ -108,7 +108,9 @@ def fit_grounded_pose(mesh, cameras, masks, table, position, yaw_deg, broad_cont
     tilted = mesh.transformed(transform)
     lo, hi = tilted.bounds
     offset = np.array([(lo[0]+hi[0])/2, (lo[1]+hi[1])/2, lo[2]])
-    tilted.vertices -= offset.astype(np.float32)
+    translation = np.eye(4)
+    translation[:3, 3] = -offset
+    tilted = tilted.transformed(translation)
     new_position = np.array([best[1][0]+offset[0], best[1][1]+offset[1], table.surface_z])
     report = {
         "before": before, "after": after,

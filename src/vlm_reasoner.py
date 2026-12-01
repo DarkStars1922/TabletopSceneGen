@@ -163,7 +163,7 @@ Return STRICT JSON matching this exact schema:
 Coordinate rules for `table_xy_norm = [ux, uy]`:
 - ux in [-0.45, +0.45]: -0.45 is far left edge of table, 0.0 is horizontal center, +0.45 is far right edge.
 - uy in [-0.45, +0.45]: -0.45 is front edge closest to camera, 0.0 is table center, +0.45 is back edge farthest from camera.
-- Be physically realistic for `target_extents_m` (e.g. mug ~[0.09,0.09,0.11], apple/persimmon ~[0.08,0.08,0.075], plate ~[0.23,0.23,0.03], tissue box ~[0.13,0.15,0.17], water jug ~[0.14,0.14,0.23], small cube ~[0.04,0.04,0.04], monitor ~[0.50,0.18,0.40], keyboard ~[0.32,0.12,0.02], mouse ~[0.065,0.105,0.038]).
+- Be physically realistic for `target_extents_m` (e.g. mug ~[0.09,0.09,0.11], apple/persimmon ~[0.08,0.08,0.075], plate ~[0.23,0.23,0.03], tissue box ~[0.13,0.15,0.17], water jug ~[0.14,0.14,0.23], small cube ~[0.04,0.04,0.04], closed folding fan ~[0.21,0.03,0.025], monitor ~[0.50,0.18,0.40], keyboard ~[0.32,0.12,0.02], mouse ~[0.065,0.105,0.038]).
 - Set `fix_elongation: true` ONLY if the real object in the photo is compact/cubic (e.g. a small cube or sphere) whose current_extents_m became badly stretched along one axis; otherwise false.
 - Set `keep: false` for ANY detection that is background furniture off the table (refrigerator, floor, trash bin, wall) OR a duplicate detection of the entire tabletop OR duplicate overlapping detection of the exact same object (e.g. multiple detections on the same bunch of bananas or same plant).
 """

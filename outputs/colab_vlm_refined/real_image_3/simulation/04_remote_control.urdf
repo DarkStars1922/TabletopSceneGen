@@ -2,9 +2,9 @@
 <robot name="04_remote_control">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.00894" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.00826" rpy="0 0 0"/>
       <mass value="0.0950"/>
-      <inertia ixx="0.000227" ixy="0.0" ixz="0.0" iyy="0.000051" iyz="0.0" izz="0.000273"/>
+      <inertia ixx="0.000194" ixy="0.0" ixz="0.0" iyy="0.000044" iyz="0.0" izz="0.000233"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.00826" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/04_remote_control.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.06958 0.14933 0.01618"/>
       </geometry>
     </collision>
   </link>

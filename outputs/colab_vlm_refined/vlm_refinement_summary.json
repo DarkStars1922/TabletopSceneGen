@@ -9,7 +9,7 @@
       "collisions_after": 0,
       "max_penetration_mm": 0.0,
       "stability_rate": 1.0,
-      "vlm_notes": "All five objects rest directly on the tabletop; the pink dish is empty. The orange cube's excessive reconstructed depth was reduced to match its approximately equal sides, while the green block retains its rectangular proportions."
+      "vlm_notes": "All five objects rest directly on the tabletop; none is stacked or nested. The orange cube's reconstructed depth was excessive relative to its visible square faces."
     },
     {
       "scene_id": "real_image_2",
@@ -20,27 +20,23 @@
       "collisions_after": 0,
       "max_penetration_mm": 0.0,
       "stability_rate": 1.0,
-      "vlm_notes": "The pink plate supports both apples and the persimmon; its height was reduced to reflect the shallow rim rather than the fruit above it. The grapes and tissue dispenser rest directly on the tabletop, and the dispenser height includes the exposed tissue."
+      "vlm_notes": "All six detections are distinct. The pink plate was resized to a shallow profile and supports both apples and the persimmon; the grapes and tissue box rest directly on the table."
     },
     {
       "scene_id": "real_image_3",
       "mode": "colab_vlm_refined",
-      "kept_objects": 6,
+      "kept_objects": 7,
       "rejected_outliers": [
         {
-          "instance_id": "06_fan",
-          "reason": "Cropped appliance at the far left is behind the table."
-        },
-        {
-          "instance_id": "07_obj",
-          "reason": "The cylinder is the head of 05_white_lint_roller, not a separate object."
+          "instance_id": "07_white_lint_roller",
+          "reason": "Duplicate detection of the roller head included in 06_white_lint_roller."
         }
       ],
-      "collisions_before": 3,
-      "collisions_after": 2,
-      "max_penetration_mm": 1.249,
+      "collisions_before": 4,
+      "collisions_after": 0,
+      "max_penetration_mm": 0.0,
       "stability_rate": 1.0,
-      "vlm_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation."
+      "vlm_notes": "Seven distinct objects rest directly on the tabletop. The roller-head detection was excluded to avoid double-counting, the scissors length was reduced to a plausible 0.22 m, and the wooden stick was identified as a closed folding fan."
     },
     {
       "scene_id": "real_image_4",
@@ -49,18 +45,18 @@
       "rejected_outliers": [
         {
           "instance_id": "09_banana",
-          "reason": "Overlapping detection of the right fruit in 07_banana."
+          "reason": "Right fruit is already included in 07_banana."
         },
         {
           "instance_id": "10_banana",
-          "reason": "Overlapping detection of the left fruit in 07_banana."
+          "reason": "Left fruit is already included in 07_banana."
         }
       ],
-      "collisions_before": 5,
+      "collisions_before": 4,
       "collisions_after": 0,
       "max_penetration_mm": 0.0,
       "stability_rate": 1.0,
-      "vlm_notes": "The jug's meter-scale reconstruction was corrected to handheld size; its mass estimate assumes it is mostly empty. The banana bunch is represented once, and all retained objects are supported directly by the tabletop."
+      "vlm_notes": "The jug required an overall scale correction rather than an elongation fix. The two bananas are modeled as one bunch to avoid double-counting; all nine retained objects rest directly on the tabletop."
     }
   ]
 }

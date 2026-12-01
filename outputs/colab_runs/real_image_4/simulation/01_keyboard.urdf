@@ -4,7 +4,7 @@
     <inertial>
       <origin xyz="0.00000 0.00000 0.01000" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.000359" ixy="0.0" ixz="0.0" iyy="0.002801" iyz="0.0" izz="0.003143"/>
+      <inertia ixx="0.000349" ixy="0.0" ixz="0.0" iyy="0.002764" iyz="0.0" izz="0.003097"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.01000" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/01_keyboard.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.34915 0.12278 0.01960"/>
       </geometry>
     </collision>
   </link>

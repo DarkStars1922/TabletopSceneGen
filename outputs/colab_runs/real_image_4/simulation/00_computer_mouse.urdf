@@ -2,9 +2,9 @@
 <robot name="00_computer_mouse">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.02415" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.02475" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.000248" ixy="0.0" ixz="0.0" iyy="0.000128" iyz="0.0" izz="0.000278"/>
+      <inertia ixx="0.000250" ixy="0.0" ixz="0.0" iyy="0.000130" iyz="0.0" izz="0.000278"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.02475" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/00_computer_mouse.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.05924 0.09382 0.04852"/>
       </geometry>
     </collision>
   </link>

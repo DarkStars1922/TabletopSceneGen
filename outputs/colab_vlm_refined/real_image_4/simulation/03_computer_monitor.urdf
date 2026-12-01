@@ -2,9 +2,9 @@
 <robot name="03_computer_monitor">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.19696" rpy="0 0 0"/>
-      <mass value="3.6000"/>
-      <inertia ixx="0.055333" ixy="0.0" ixz="0.0" iyy="0.132665" iyz="0.0" izz="0.094892"/>
+      <origin xyz="0.00000 0.00000 0.20320" rpy="0 0 0"/>
+      <mass value="3.5000"/>
+      <inertia ixx="0.057318" ixy="0.0" ixz="0.0" iyy="0.137417" iyz="0.0" izz="0.098390"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/03_computer_monitor.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="03_computer_monitor_mat">
-        <color rgba="0.078 0.081 0.089 1.0"/>
+        <color rgba="0.078 0.081 0.088 1.0"/>
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.20320" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/03_computer_monitor.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.53103 0.16999 0.39828"/>
       </geometry>
     </collision>
   </link>

@@ -1,6 +1,6 @@
 {
   "scene_id": "real_image_3",
-  "source_image": "colab_stage/real_image_3/input_resized.png",
+  "source_image": "outputs/colab_stage_painted/real_image_3/input_resized.png",
   "camera": {
     "width": 640,
     "height": 360,
@@ -35,120 +35,24 @@
       0.39
     ],
     "leg_color_rgb": [
-      0.68,
-      0.69,
-      0.71
+      0.85,
+      0.74,
+      0.56
     ]
   },
   "objects": [
     {
-      "instance_id": "00_ceramic_mug",
-      "name": "Ceramic Mug",
-      "category": "ceramic mug",
-      "mesh_path": "assets/00_ceramic_mug.glb",
-      "pose": {
-        "position_m": [
-          0.17001087663518313,
-          -0.1547755167834338,
-          0.0
-        ],
-        "yaw_deg": 347.42578125,
-        "pitch_deg": 0.0,
-        "roll_deg": 0.0,
-        "scale_xyz": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "canonical_extents_m": [
-        0.12814092636108398,
-        0.10507234185934067,
-        0.09555705636739731
-      ],
-      "bbox_2d_norm": [
-        0.5391947746276855,
-        0.3297315173678928,
-        0.6499120712280273,
-        0.5322785271538628
-      ],
-      "support_parent": "table",
-      "is_container": false,
-      "interior_z_offset_m": 0.012,
-      "color_rgb": [
-        0.73,
-        0.71,
-        0.607
-      ],
-      "mass_kg": 0.25,
-      "friction": 0.6,
-      "restitution": 0.05,
-      "optimization_stats": {
-        "initial_iou": 0.8212,
-        "final_iou": 0.8951,
-        "optimized_yaw_deg": 347.43
-      }
-    },
-    {
-      "instance_id": "01_scissors",
-      "name": "Scissors",
-      "category": "scissors",
-      "mesh_path": "assets/01_scissors.glb",
-      "pose": {
-        "position_m": [
-          0.11232103490796107,
-          -0.040214793078799944,
-          0.0
-        ],
-        "yaw_deg": 31.6875,
-        "pitch_deg": 0.0,
-        "roll_deg": 0.0,
-        "scale_xyz": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "canonical_extents_m": [
-        0.4310627579689026,
-        0.17451578378677368,
-        0.025609629228711128
-      ],
-      "bbox_2d_norm": [
-        0.628354835510254,
-        0.3095893647935655,
-        0.7533724784851075,
-        0.4518524593777127
-      ],
-      "support_parent": "table",
-      "is_container": false,
-      "interior_z_offset_m": 0.012,
-      "color_rgb": [
-        0.362,
-        0.353,
-        0.231
-      ],
-      "mass_kg": 0.25,
-      "friction": 0.6,
-      "restitution": 0.05,
-      "optimization_stats": {
-        "initial_iou": 0.284,
-        "final_iou": 0.6284,
-        "optimized_yaw_deg": 31.69
-      }
-    },
-    {
-      "instance_id": "02_green_tissue_box",
+      "instance_id": "00_green_tissue_box",
       "name": "Green Tissue Box",
       "category": "green tissue box",
-      "mesh_path": "assets/02_green_tissue_box.glb",
+      "mesh_path": "assets/00_green_tissue_box.glb",
       "pose": {
         "position_m": [
-          0.3334959585110408,
-          0.15312238050729754,
+          0.17053859460091159,
+          0.18508051072050044,
           0.0
         ],
-        "yaw_deg": 177.46875,
+        "yaw_deg": 1.44140625,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -158,15 +62,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.16771981120109558,
-        0.1264714151620865,
-        0.13560955226421356
+        0.16766484081745148,
+        0.11092223227024078,
+        0.12883786857128143
       ],
       "bbox_2d_norm": [
-        0.5774424552917481,
-        0.16961705949571398,
-        0.6982107639312745,
-        0.3452602598402235
+        0.5774250984191894,
+        0.16924063364664713,
+        0.698106050491333,
+        0.3455232408311632
       ],
       "support_parent": "table",
       "is_container": false,
@@ -180,23 +84,23 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.897,
-        "final_iou": 0.9111,
-        "optimized_yaw_deg": 177.47
+        "initial_iou": 0.8809,
+        "final_iou": 0.9336,
+        "optimized_yaw_deg": 1.44
       }
     },
     {
-      "instance_id": "03_black_massage_gun",
-      "name": "Black Massage Gun",
-      "category": "black massage gun",
-      "mesh_path": "assets/03_black_massage_gun.glb",
+      "instance_id": "01_ceramic_mug",
+      "name": "Ceramic Mug",
+      "category": "ceramic mug",
+      "mesh_path": "assets/01_ceramic_mug.glb",
       "pose": {
         "position_m": [
-          0.098187857643417,
-          0.14806374947321768,
+          0.21626868766796156,
+          -0.17529230426721884,
           0.0
         ],
-        "yaw_deg": 0.00025,
+        "yaw_deg": 345.46875,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -206,31 +110,127 @@
         ]
       },
       "canonical_extents_m": [
-        0.14379814267158508,
-        0.14387187361717224,
-        0.05746666342020035
+        0.12100111693143845,
+        0.11133717745542526,
+        0.09029673784971237
       ],
       "bbox_2d_norm": [
-        0.4742877960205078,
-        0.2257470236884223,
-        0.57420654296875,
-        0.4068297915988498
+        0.538893175125122,
+        0.3299281862046983,
+        0.6498977661132812,
+        0.5322645399305556
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.222,
-        0.223,
-        0.189
+        0.73,
+        0.71,
+        0.607
       ],
       "mass_kg": 0.25,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.8176,
-        "final_iou": 0.8176,
-        "optimized_yaw_deg": 0.0
+        "initial_iou": 0.8043,
+        "final_iou": 0.8845,
+        "optimized_yaw_deg": 345.47
+      }
+    },
+    {
+      "instance_id": "02_scissors",
+      "name": "Scissors",
+      "category": "scissors",
+      "mesh_path": "assets/02_scissors.glb",
+      "pose": {
+        "position_m": [
+          0.3147719283845215,
+          0.07130331063555233,
+          0.0
+        ],
+        "yaw_deg": 29.15625,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.43407967686653137,
+        0.17449809610843658,
+        0.02492530271410942
+      ],
+      "bbox_2d_norm": [
+        0.6284340858459473,
+        0.30930894215901694,
+        0.7535396575927734,
+        0.4518021901448568
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.362,
+        0.354,
+        0.231
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.3057,
+        "final_iou": 0.6211,
+        "optimized_yaw_deg": 29.16
+      }
+    },
+    {
+      "instance_id": "03_dark_brown_wooden_st",
+      "name": "Dark Brown Wooden Stick",
+      "category": "dark brown wooden stick",
+      "mesh_path": "assets/03_dark_brown_wooden_st.glb",
+      "pose": {
+        "position_m": [
+          -0.07287394795947749,
+          0.09027445544984199,
+          0.0
+        ],
+        "yaw_deg": 31.3125,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.034444935619831085,
+        0.2683347165584564,
+        0.019999999552965164
+      ],
+      "bbox_2d_norm": [
+        0.37677922248840334,
+        0.256187375386556,
+        0.48715872764587403,
+        0.45799662272135416
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.355,
+        0.28,
+        0.204
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.1446,
+        "final_iou": 0.849,
+        "optimized_yaw_deg": 31.31
       }
     },
     {
@@ -240,11 +240,11 @@
       "mesh_path": "assets/04_remote_control.glb",
       "pose": {
         "position_m": [
-          0.3449868949654767,
-          -0.022019768628277578,
+          0.3726707527294478,
+          -0.08232020373472679,
           0.0
         ],
-        "yaw_deg": 318.568359375,
+        "yaw_deg": 317.953125,
         "pitch_deg": 0.0,
         "roll_deg": 0.0,
         "scale_xyz": [
@@ -254,15 +254,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.08742009103298187,
-        0.18811920285224915,
+        0.08778421580791473,
+        0.18839390575885773,
         0.019999999552965164
       ],
       "bbox_2d_norm": [
-        0.6707542419433594,
-        0.3911590152316623,
-        0.778256607055664,
-        0.5397177378336588
+        0.6706971645355224,
+        0.3911304897732205,
+        0.7780466556549073,
+        0.5394944085015191
       ],
       "support_parent": "table",
       "is_container": false,
@@ -276,20 +276,68 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.4313,
-        "final_iou": 0.9375,
-        "optimized_yaw_deg": 318.57
+        "initial_iou": 0.4519,
+        "final_iou": 0.9359,
+        "optimized_yaw_deg": 317.95
       }
     },
     {
-      "instance_id": "05_white_lint_roller",
-      "name": "White Lint Roller",
-      "category": "white lint roller",
-      "mesh_path": "assets/05_white_lint_roller.glb",
+      "instance_id": "05_black_massage_gun",
+      "name": "Black Massage Gun",
+      "category": "black massage gun",
+      "mesh_path": "assets/05_black_massage_gun.glb",
       "pose": {
         "position_m": [
-          -0.22761758189814213,
-          0.10374460235661788,
+          0.013257482229364289,
+          0.17283855156600475,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.14382806420326233,
+        0.14390929043293,
+        0.056699492037296295
+      ],
+      "bbox_2d_norm": [
+        0.4741518020629883,
+        0.22620648278130426,
+        0.5740885257720947,
+        0.4066128200954861
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.222,
+        0.223,
+        0.189
+      ],
+      "mass_kg": 0.25,
+      "friction": 0.6,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "initial_iou": 0.784,
+        "final_iou": 0.784,
+        "optimized_yaw_deg": 0.0
+      }
+    },
+    {
+      "instance_id": "06_white_lint_roller",
+      "name": "White Lint Roller",
+      "category": "white lint roller",
+      "mesh_path": "assets/06_white_lint_roller.glb",
+      "pose": {
+        "position_m": [
+          -0.2885189462462756,
+          0.09887948045902288,
           0.0
         ],
         "yaw_deg": 352.546875,
@@ -302,15 +350,15 @@
         ]
       },
       "canonical_extents_m": [
-        0.26344186067581177,
-        0.2000284045934677,
-        0.046486057341098785
+        0.2623481750488281,
+        0.18647992610931396,
+        0.04797802492976189
       ],
       "bbox_2d_norm": [
-        0.18427660465240478,
-        0.2427130593193902,
-        0.38559296131134035,
-        0.445458009507921
+        0.18418020009994507,
+        0.24264072842068143,
+        0.3839719295501709,
+        0.4452139536539714
       ],
       "support_parent": "table",
       "is_container": false,
@@ -324,20 +372,20 @@
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7013,
-        "final_iou": 0.8468,
+        "initial_iou": 0.686,
+        "final_iou": 0.8142,
         "optimized_yaw_deg": 352.55
       }
     },
     {
-      "instance_id": "06_fan",
-      "name": "Fan",
-      "category": "fan",
-      "mesh_path": "assets/06_fan.glb",
+      "instance_id": "07_white_lint_roller",
+      "name": "White Lint Roller",
+      "category": "white lint roller",
+      "mesh_path": "assets/07_white_lint_roller.glb",
       "pose": {
         "position_m": [
-          -0.2276175818981421,
-          -0.05,
+          -0.4387187041630246,
+          0.21170251744105617,
           0.0
         ],
         "yaw_deg": 0.00025,
@@ -350,85 +398,37 @@
         ]
       },
       "canonical_extents_m": [
-        0.3268020451068878,
-        0.347636342048645,
-        0.36928102374076843
+        0.05093732848763466,
+        0.07432471960783005,
+        0.04080843925476074
       ],
       "bbox_2d_norm": [
-        0.0012147873640060425,
-        0.0017148852348327637,
-        0.14143028259277343,
-        0.28760662078857424
+        0.18524409532546998,
+        0.24236518012152777,
+        0.2596011161804199,
+        0.4345312754313151
       ],
       "support_parent": "table",
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.328,
-        0.322,
-        0.279
+        0.703,
+        0.688,
+        0.614
       ],
       "mass_kg": 0.25,
       "friction": 0.6,
       "restitution": 0.05,
       "optimization_stats": {
-        "initial_iou": 0.7665,
-        "final_iou": 0.7665,
+        "initial_iou": 0.8022,
+        "final_iou": 0.8022,
         "optimized_yaw_deg": 0.0
-      }
-    },
-    {
-      "instance_id": "07_obj",
-      "name": "",
-      "category": "",
-      "mesh_path": "assets/07_obj.glb",
-      "pose": {
-        "position_m": [
-          -0.3891621982537071,
-          0.13017564020607045,
-          0.0
-        ],
-        "yaw_deg": 342.169921875,
-        "pitch_deg": 0.0,
-        "roll_deg": 0.0,
-        "scale_xyz": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      "canonical_extents_m": [
-        0.0514276959002018,
-        0.17217141389846802,
-        0.047670792788267136
-      ],
-      "bbox_2d_norm": [
-        0.18517608642578126,
-        0.24285670386420355,
-        0.25923986434936525,
-        0.4300911797417535
-      ],
-      "support_parent": "table",
-      "is_container": false,
-      "interior_z_offset_m": 0.012,
-      "color_rgb": [
-        0.7,
-        0.685,
-        0.611
-      ],
-      "mass_kg": 0.25,
-      "friction": 0.6,
-      "restitution": 0.05,
-      "optimization_stats": {
-        "initial_iou": 0.5467,
-        "final_iou": 0.8191,
-        "optimized_yaw_deg": 342.17
       }
     }
   ],
   "pipeline_mode": "colab_neural",
   "metadata": {
     "display_title": "real_image_3 (Colab Neural 3D + DRO + Collision-Free TSA)",
-    "plane_fit_rmse_mm": 5.562
+    "plane_fit_rmse_mm": 5.673
   }
 }

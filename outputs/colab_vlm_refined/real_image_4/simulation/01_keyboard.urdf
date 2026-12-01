@@ -2,9 +2,9 @@
 <robot name="01_keyboard">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.00852" rpy="0 0 0"/>
-      <mass value="0.4600"/>
-      <inertia ixx="0.000482" ixy="0.0" ixz="0.0" iyy="0.003762" iyz="0.0" izz="0.004222"/>
+      <origin xyz="0.00000 0.00000 0.00834" rpy="0 0 0"/>
+      <mass value="0.4200"/>
+      <inertia ixx="0.000408" ixy="0.0" ixz="0.0" iyy="0.003229" iyz="0.0" izz="0.003617"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -12,13 +12,13 @@
         <mesh filename="../assets/01_keyboard.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="01_keyboard_mat">
-        <color rgba="0.538 0.558 0.579 1.0"/>
+        <color rgba="0.541 0.561 0.583 1.0"/>
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.00834" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/01_keyboard.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.29114 0.10238 0.01635"/>
       </geometry>
     </collision>
   </link>

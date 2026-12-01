@@ -138,7 +138,7 @@ python -m src.review_points scene/front.jpg scene/side.jpg scene/back.jpg --out 
 
 ### Hunyuan3D-2 物体生成
 
-默认的 MESH_BACKEND 为 hunyuan3d_2。低显存 GPU 使用 CPU 分阶段卸载，继续运行混元几何生成。每个物体使用第一张照片的透明抠图，审核后的相机方向用于摆正图像，生成 30 步后进入多视角布局。默认展示网格保留约 6000 个三角面，原始高模仍保留。此入口输出物体主色，纹理贴图生成尚未接入。
+默认的 MESH_BACKEND 为 hunyuan3d_2，默认生成 40 步。低于 20GB 显存时使用 CPU 分阶段卸载进行混元几何生成，并关闭 Paint；不会自动换成 TripoSR。每个物体使用第一张照片的透明抠图，审核后的相机方向同时用于摆正几何与纹理输入，再利用其他照片约束尺寸和摆放。大显存 GPU 默认开启 Hunyuan3D-2 Paint：先生成几何、减面至 PAINT_TARGET_FACES（默认 14000），释放几何模型后再生成纹理。纹理模型后续保留 UV，未贴图模型保留至最多 8000 面。需要保存减面前高模时勾选 SAVE_RAW_HIGHRES_BACKUP。
 
 
 ### HTML 重力预览

@@ -19,8 +19,10 @@ scripts/generate_report_docx.py
 # Raw archives & massive 500k-face un-decimated backups (reproducible via Colab)
 downloads_raw/
 TabletopSceneGen_Colab_Results.zip
+TabletopSceneGen_Colab_Stage_Painted.zip
 ShapeR_Eval_Results.zip
 TabletopSceneGen_Complete_Submission.zip
 colab/TabletopSceneGen_Colab_Bundle.zip
 outputs/colab_runs/*.zip
+outputs/colab_stage_painted/
 **/assets_highres_hunyuan/

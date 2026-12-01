@@ -10,17 +10,17 @@
       "instance_id": "00_computer_mouse",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Wireless mouse",
+      "refined_name": "Computer mouse",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
-        0.064,
+        0.065,
         0.105,
-        0.039
+        0.038
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        0.33,
+        0.34,
         -0.24
       ],
       "mass_kg": 0.09
@@ -29,58 +29,58 @@
       "instance_id": "01_keyboard",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Slim compact keyboard",
+      "refined_name": "Compact keyboard",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
-        0.31,
-        0.118,
-        0.019
+        0.3,
+        0.115,
+        0.02
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        0.16,
+        0.17,
         -0.23
       ],
-      "mass_kg": 0.46
+      "mass_kg": 0.42
     },
     {
       "instance_id": "02_dark_water_bottle",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Smoked plastic water jug with carry handle",
+      "refined_name": "Smoky wide-mouth water jug",
       "is_container": true,
       "support_parent": "table",
       "target_extents_m": [
-        0.145,
-        0.14,
-        0.235
+        0.15,
+        0.15,
+        0.23
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.29,
-        -0.18
+        -0.28,
+        -0.17
       ],
-      "mass_kg": 0.32
+      "mass_kg": 0.38
     },
     {
       "instance_id": "03_computer_monitor",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Flat-panel monitor on pedestal stand",
+      "refined_name": "Monitor with pedestal stand",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
         0.56,
-        0.175,
-        0.415
+        0.17,
+        0.4
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        0.16,
-        0.23
+        0.17,
+        0.25
       ],
-      "mass_kg": 3.6
+      "mass_kg": 3.5
     },
     {
       "instance_id": "04_white_tissue_box",
@@ -91,53 +91,53 @@
       "support_parent": "table",
       "target_extents_m": [
         0.11,
-        0.145,
-        0.09
+        0.15,
+        0.1
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.21,
-        0.23
+        -0.2,
+        0.24
       ],
-      "mass_kg": 0.22
+      "mass_kg": 0.18
     },
     {
       "instance_id": "05_drawer_organizer",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Three-drawer desktop organizer",
+      "refined_name": "Three-drawer desk organizer",
       "is_container": true,
       "support_parent": "table",
       "target_extents_m": [
-        0.175,
         0.18,
-        0.205
+        0.19,
+        0.19
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.09,
-        0.24
+        -0.075,
+        0.25
       ],
-      "mass_kg": 0.72
+      "mass_kg": 0.65
     },
     {
       "instance_id": "06_potted_plant",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Broadleaf plant in white pot",
+      "refined_name": "Broad-leaf plant in white pot",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
-        0.225,
-        0.195,
-        0.235
+        0.22,
+        0.19,
+        0.23
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.36,
-        0.28
+        -0.34,
+        0.3
       ],
-      "mass_kg": 0.68
+      "mass_kg": 0.55
     },
     {
       "instance_id": "07_banana",
@@ -147,84 +147,85 @@
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
-        0.165,
-        0.157,
-        0.047
+        0.17,
+        0.16,
+        0.045
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.08,
+        -0.075,
         -0.12
       ],
-      "mass_kg": 0.29
+      "mass_kg": 0.25
     },
     {
       "instance_id": "08_potted_plant",
       "keep": true,
       "reject_reason": "",
-      "refined_name": "Small potted plant beside monitor",
+      "refined_name": "Small leafy plant in white pot",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
-        0.16,
         0.15,
-        0.21
+        0.14,
+        0.2
       ],
       "fix_elongation": false,
       "table_xy_norm": [
         0.38,
-        0.29
+        0.3
       ],
-      "mass_kg": 0.48
+      "mass_kg": 0.35
     },
     {
       "instance_id": "09_banana",
       "keep": false,
-      "reject_reason": "Overlapping detection of the right fruit in 07_banana.",
-      "refined_name": "Banana within retained bunch",
+      "reject_reason": "Right fruit is already included in 07_banana.",
+      "refined_name": "Right banana in bunch",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
-        0.085,
-        0.157,
-        0.042
+        0.09,
+        0.16,
+        0.04
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.06,
+        -0.05,
         -0.12
       ],
-      "mass_kg": 0.145
+      "mass_kg": 0.13
     },
     {
       "instance_id": "10_banana",
       "keep": false,
-      "reject_reason": "Overlapping detection of the left fruit in 07_banana.",
-      "refined_name": "Banana within retained bunch",
+      "reject_reason": "Left fruit is already included in 07_banana.",
+      "refined_name": "Left banana in bunch",
       "is_container": false,
       "support_parent": "table",
       "target_extents_m": [
         0.14,
         0.13,
-        0.042
+        0.04
       ],
       "fix_elongation": false,
       "table_xy_norm": [
-        -0.1,
-        -0.11
+        -0.09,
+        -0.12
       ],
-      "mass_kg": 0.145
+      "mass_kg": 0.12
     }
   ],
-  "audit_notes": "The jug's meter-scale reconstruction was corrected to handheld size; its mass estimate assumes it is mostly empty. The banana bunch is represented once, and all retained objects are supported directly by the tabletop.",
+  "audit_notes": "The jug required an overall scale correction rather than an elongation fix. The two bananas are modeled as one bunch to avoid double-counting; all nine retained objects rest directly on the tabletop.",
   "_meta": {
     "model_used": "gpt-6.2-astra",
     "usage": {
-      "prompt_tokens": 2515,
-      "completion_tokens": 1372,
-      "total_tokens": 3887,
+      "prompt_tokens": 2532,
+      "completion_tokens": 1362,
+      "total_tokens": 3894,
       "prompt_tokens_details": {
         "cached_tokens": 0,
+        "cache_write_tokens": 0,
         "audio_tokens": 0
       },
       "completion_tokens_details": {

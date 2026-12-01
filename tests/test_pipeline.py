@@ -23,16 +23,22 @@ from src.depth_and_plane import (
 from src.evaluation import compute_chamfer_and_fscore, compute_mask_iou
 from src.layout_solver import audit_scene_collisions, solve_collision_free_layout
 from src.mesh_io import (
+    PBRMaterial,
+    TriangleMesh,
     build_parametric_asset,
     load_glb,
     load_obj,
+    make_beveled_box,
     make_box,
     make_lint_roller_mesh,
     make_table_mesh,
+    merge_meshes,
+    remove_floating_debris,
     rotate_mesh_z,
     save_glb,
     save_obj,
     save_scene_glb,
+    translate_mesh,
 )
 from src.pbr_materials import enhance_object_pbr
 from src.physics_sim import validate_physics_analytical
@@ -200,6 +206,67 @@ class TestTabletopPipeline(unittest.TestCase):
             rgb, alpha, _ = render_scene_pbr(table, [jug_pbr], cam, ssaa=1)
             self.assertEqual(rgb.shape, (120, 160, 3))
             self.assertGreater(float(alpha.mean()), 0.15)
+
+    def test_neural_uv_glb_roundtrip_and_hybrid_pbr(self) -> None:
+        """Verify embedded Hunyuan3D-2 Paint textures survive load_glb, debris cleanup & hybrid PBR."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            # Construct a UV-seam-split mesh (make_beveled_box has 6 separate UV faces meeting at seams!)
+            fan_mesh = make_beveled_box((0.21, 0.032, 0.026), bevel=0.003, subdiv=2, name="07_wooden_folding_fan")
+            n_main_faces = len(fan_mesh.faces)
+            # Synthetic 64x64 neural albedo texture with recognizable pattern
+            tex = np.zeros((64, 64, 3), dtype=np.uint8)
+            tex[:, :, 0] = 128
+            tex[:, :, 1] = 74
+            tex[:, :, 2] = 44
+            tex[16:48, 16:48, :] = [210, 165, 95]
+            fan_mesh.material = PBRMaterial(
+                name="HunyuanPaintDemo",
+                base_color_factor=(1.0, 1.0, 1.0, 1.0),
+                metallic_factor=0.0,
+                roughness_factor=0.5,
+                use_vertex_colors=False,
+                base_color_texture=tex,
+            )
+
+            # Attach a tiny spatially detached floating speck far away; welded debris filter must remove ONLY the speck
+            speck = translate_mesh(make_box((0.004, 0.004, 0.004)), 0.35, 0.0, 0.25)
+            speck.uvs = np.zeros((len(speck.vertices), 2), dtype=np.float32)
+            with_speck = merge_meshes([fan_mesh, speck], name="fan_with_speck")
+            with_speck.material = fan_mesh.material.copy()
+            cleaned = remove_floating_debris(with_speck, min_ratio=0.05)
+            self.assertEqual(len(cleaned.faces), n_main_faces)
+            self.assertIsNotNone(cleaned.uvs)
+            self.assertIsNotNone(cleaned.material)
+            self.assertIsNotNone(cleaned.material.base_color_texture)
+
+            # Roundtrip through GLB -> load_glb() must decode embedded PNG texture & UVs intact
+            glb_path = tdir / "painted_fan.glb"
+            save_glb(cleaned, glb_path)
+            reloaded = load_glb(glb_path)
+            self.assertIsNotNone(reloaded.uvs)
+            self.assertIsNotNone(reloaded.material)
+            self.assertIsNotNone(reloaded.material.base_color_texture)
+            self.assertEqual(reloaded.material.base_color_texture.shape, (64, 64, 3))
+            self.assertEqual(int(reloaded.material.base_color_texture[32, 32, 0]), 210)
+
+            # Hybrid PBR enhancement keeps neural UV texture & overlays physical response
+            enh_fan, desc_fan = enhance_object_pbr(
+                reloaded, "07_wooden_folding_fan", "Wooden Folding Fan", "wooden folding fan", "real_image_3"
+            )
+            self.assertIn("Hunyuan3D Paint", desc_fan)
+            self.assertIsNotNone(enh_fan.material)
+            self.assertIsNotNone(enh_fan.material.base_color_texture)
+            self.assertGreater(enh_fan.material.clearcoat_factor, 0.25)
+
+            # Multi-part physical glass upgrade on water jug avoids muddy baked albedo while keeping transmission
+            enh_jug, desc_jug = enhance_object_pbr(
+                reloaded, "02_dark_water_bottle", "Smoked Water Jug", "water bottle", "real_image_4"
+            )
+            self.assertIn("Glass", desc_jug)
+            prims = enh_jug.iter_primitives()
+            self.assertGreaterEqual(len(prims), 2)
+            self.assertTrue(any(p.material.transmission_factor > 0.5 for p in prims))
 
 
 if __name__ == "__main__":

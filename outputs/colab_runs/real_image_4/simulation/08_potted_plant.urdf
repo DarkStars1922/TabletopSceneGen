@@ -2,9 +2,9 @@
 <robot name="08_potted_plant">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.24667" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.26209" rpy="0 0 0"/>
       <mass value="0.2500"/>
-      <inertia ixx="0.006808" ixy="0.0" ixz="0.0" iyy="0.006447" iyz="0.0" izz="0.003114"/>
+      <inertia ixx="0.007380" ixy="0.0" ixz="0.0" iyy="0.007104" iyz="0.0" izz="0.003036"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,9 +16,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0.26209" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="../assets/08_potted_plant.obj" scale="1.00000 1.00000 1.00000"/>
+        <box size="0.24704 0.27069 0.51369"/>
       </geometry>
     </collision>
   </link>
