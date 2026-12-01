@@ -129,6 +129,7 @@ for p in sorted((WORK_DIR / "data/raw_images/real_world").glob("*.png")):
         code_cell(
             """#@title 2. 选择 3D 生成模型与待重建场景（A100 强烈推荐 hunyuan3d_2 + ALL_REAL）
 SCENE_SELECTION = "ALL_REAL" #@param ["real_image_2", "real_image_1", "real_image_3", "real_image_4", "ALL_REAL"]
+MULTIVIEW_SCENE = "" #@param {type:"string"}
 MESH_BACKEND = "hunyuan3d_2" #@param ["hunyuan3d_2", "triposr"]
 ENABLE_HUNYUAN_PAINT = True #@param {type:"boolean"}
 HUNYUAN_STEPS = 40 #@param {type:"slider", min:20, max:60, step:5}
@@ -177,13 +178,30 @@ SCENE_PROMPTS = {
 }
 
 SCENES_TO_RUN = list(SCENE_PROMPTS.keys()) if SCENE_SELECTION == "ALL_REAL" else [SCENE_SELECTION]
+if MULTIVIEW_SCENE.strip():
+    # The Colab bundle already contains everything below data/raw_images/real_world.
+    import json
+    sid = MULTIVIEW_SCENE.strip()
+    if not sid.replace("_", "").replace("-", "").isalnum():
+        raise ValueError("Use a scene name with letters, numbers, underscores or hyphens.")
+    spec_path = WORK_DIR / "data" / "raw_images" / "real_world" / sid / "views.json"
+    config = json.loads(spec_path.read_text(encoding="utf-8-sig"))
+    if len(config["views"]) < 2 or len({view["file"] for view in config["views"]}) != len(config["views"]):
+        raise ValueError("List at least two different photos of the same tabletop in views.json.")
+    if config["table"].get("shape", "rect") != "rect":
+        raise ValueError("The multiview workflow requires a rectangular table.")
+    SCENE_PROMPTS[sid] = {
+        **config, "views_dir": spec_path.parent,
+        "table": {**config["table"], "shape": "rect"},
+    }
+    SCENES_TO_RUN = [sid]
 print("Queued scenes:", SCENES_TO_RUN)"""
         ),
         code_cell(
             """%%bash
 # 3. 安装通用视觉、物理仿真（PyBullet + MuJoCo）与 3D 网格依赖
 # 锁定 transformers==4.49.0 以严格兼容 Hunyuan3D-2 的 DINOv2 state_dict 权重键名
-pip install -q "transformers==4.49.0" "diffusers==0.32.2" "huggingface-hub>=0.26.0,<1.0" accelerate timm einops omegaconf trimesh scipy scikit-image matplotlib "imageio[ffmpeg]" pybullet mujoco rembg onnxruntime-gpu pymeshlab xatlas
+pip install -q "transformers==4.49.0" "diffusers==0.32.2" "huggingface-hub>=0.26.0,<1.0" accelerate timm einops omegaconf trimesh scipy scikit-image matplotlib "imageio[ffmpeg]" pybullet mujoco rembg onnxruntime-gpu pymeshlab xatlas opencv-python-headless
 echo "Core vision + physics libraries ready!" """
         ),
         code_cell(
@@ -249,10 +267,10 @@ def box_iou_xyxy(a, b):
     return inter / max(area_a + area_b - inter, 1e-6)
 
 
-def run_stage1_and_stage2(scene_id: str) -> Path:
-    cfg = SCENE_PROMPTS[scene_id]
-    img_path = WORK_DIR / "data/raw_images/real_world" / f"{scene_id}.png"
-    image = Image.open(img_path).convert("RGB")
+def process_view(scene_id: str, cfg: dict, img_path: Path, stage_dir: Path, primary: bool) -> dict:
+    from PIL import ImageOps
+    with Image.open(img_path) as source:
+        image = ImageOps.exif_transpose(source).convert("RGB") if "views" in cfg else source.convert("RGB")
     max_side = 1280
     if max(image.size) > max_side:
         scale = max_side / max(image.size)
@@ -260,11 +278,8 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     W, H = image.size
     rgb_np = np.asarray(image, dtype=np.float32) / 255.0
 
-    stage_dir = WORK_DIR / "colab_stage" / scene_id
-    if stage_dir.exists():
-        import shutil as _shutil
-        _shutil.rmtree(stage_dir, ignore_errors=True)
-    for sub in ("masks", "crops", "raw_meshes"):
+    folders = ("masks", "crops", "raw_meshes") if primary else ("masks",)
+    for sub in folders:
         (stage_dir / sub).mkdir(parents=True, exist_ok=True)
     image.save(stage_dir / "input_resized.png")
 
@@ -280,7 +295,7 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     kept = []
     for idx in order:
         box = res["boxes"][idx].cpu().tolist()
-        label = str(res["labels"][idx]).strip()
+        label = str(res.get("text_labels", res["labels"])[idx]).strip()
         score = float(res["scores"][idx])
         area_ratio = ((box[2] - box[0]) * (box[3] - box[1])) / (W * H)
         if area_ratio > 0.28 or area_ratio < 0.0003:
@@ -309,13 +324,14 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
         ys, xs = np.where(mask > 127)
         if len(xs) < 25:
             continue
-        pad = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 0.14) + 10
-        x0, y0 = max(0, int(xs.min()) - pad), max(0, int(ys.min()) - pad)
-        x1, y1 = min(W, int(xs.max()) + pad), min(H, int(ys.max()) + pad)
-        rgba = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
-        rgba[..., :3] = np.asarray(image)[y0:y1, x0:x1]
-        rgba[..., 3] = mask[y0:y1, x0:x1]
-        Image.fromarray(rgba, mode="RGBA").save(stage_dir / "crops" / f"{oid}.png")
+        if primary:
+            pad = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 0.14) + 10
+            x0, y0 = max(0, int(xs.min()) - pad), max(0, int(ys.min()) - pad)
+            x1, y1 = min(W, int(xs.max()) + pad), min(H, int(ys.max()) + pad)
+            rgba = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+            rgba[..., :3] = np.asarray(image)[y0:y1, x0:x1]
+            rgba[..., 3] = mask[y0:y1, x0:x1]
+            Image.fromarray(rgba, mode="RGBA").save(stage_dir / "crops" / f"{oid}.png")
 
         mean_rgb = rgb_np[mask > 127].mean(axis=0).tolist()
         objects_meta.append({
@@ -331,6 +347,8 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
             "color_rgb": [round(float(c), 3) for c in mean_rgb],
         })
 
+    if not primary:
+        return {"objects": objects_meta}
     # 3) 桌面区域分割 + Depth Anything V2 尺度深度
     t_in = gdino_proc(images=image, text=cfg["table_prompt"], return_tensors="pt").to(device)
     with torch.no_grad():
@@ -360,11 +378,10 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     stage_manifest = {
         "scene_id": scene_id,
         "source_image": "input_resized.png",
-        "camera": {**cfg["camera"], "width": 640, "height": int(round(640 * H / W))},
+        "camera": {**cfg.get("camera", {}), "width": 640, "height": int(round(640 * H / W))},
         "table": cfg["table"],
         "objects": objects_meta,
     }
-    (stage_dir / "stage_manifest.json").write_text(json.dumps(stage_manifest, indent=2), encoding="utf-8")
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
     axes[0].imshow(image); axes[0].set_title(f"{scene_id}: Input ({len(objects_meta)} objs)"); axes[0].axis("off")
@@ -378,6 +395,61 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     plt.tight_layout()
     plt.savefig(stage_dir / "stage1_2_overview.png", dpi=140)
     plt.show()
+    plt.close(fig)
+    return stage_manifest
+
+
+def run_stage1_and_stage2(scene_id: str) -> Path:
+    import shutil
+    cfg = SCENE_PROMPTS[scene_id]
+    stage_dir = WORK_DIR / "colab_stage" / scene_id
+    if stage_dir.exists():
+        shutil.rmtree(stage_dir)
+    if "views" not in cfg:
+        photo = WORK_DIR / "data/raw_images/real_world" / f"{scene_id}.png"
+        manifest = process_view(scene_id, cfg, photo, stage_dir, primary=True)
+    else:
+        from src.multiview import register_camera
+        from src.scene_schema import TableGeometry
+        from PIL import ImageOps
+
+        table = TableGeometry(**cfg["table"])
+        if not {"width_m", "depth_m"} <= cfg["table"].keys():
+            raise ValueError("Measure the tabletop and set width_m and depth_m in views.json.")
+        views = []
+        manifest = None
+        for index, view in enumerate(cfg["views"]):
+            photo = (cfg["views_dir"] / view["file"]).resolve()
+            if not photo.is_relative_to(cfg["views_dir"].resolve()):
+                raise ValueError("View image paths must stay inside the scene folder.")
+            fov = view.get("fov_y_deg", cfg.get("fov_y_deg"))
+            if fov is not None:
+                fov = float(fov)
+            with Image.open(photo) as source:
+                width, height = ImageOps.exif_transpose(source).size
+            try:
+                registered_camera, _ = register_camera(view["table_corners"], width, height, fov, table)
+            except ValueError as exc:
+                raise ValueError(f"{view['file']}: {exc}") from exc
+            entry = {
+                "table_corners": view["table_corners"], "fov_y_deg": registered_camera.fov_y_deg,
+            }
+            if index == 0:
+                manifest = process_view(scene_id, cfg, photo, stage_dir, primary=True)
+                if not manifest["objects"]:
+                    raise ValueError("No objects detected in the first photo. Check prompt or select a clearer first view.")
+            else:
+                folder = stage_dir / "views" / f"{index:02d}"
+                observations = process_view(scene_id, cfg, photo, folder, primary=False)
+                for obj in observations["objects"]:
+                    obj["mask_file"] = (folder / obj["mask_file"]).relative_to(stage_dir).as_posix()
+                    obj.pop("crop_file")
+                    obj.pop("mesh_file")
+                entry.update(image=(folder / "input_resized.png").relative_to(stage_dir).as_posix(),
+                             objects=observations["objects"])
+            views.append(entry)
+        manifest["multiview"] = views
+    (stage_dir / "stage_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return stage_dir
 
 

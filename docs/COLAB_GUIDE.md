@@ -94,3 +94,25 @@ python viewer/serve_viewer.py
 - **Hugging Face 下载慢或偶发超时**：重新运行当前 Cell 即可断点续传（已下载的模型权重会缓存在 Colab 磁盘中）。
 - **Colab 长时间无操作断连**：所有最终成果在 Cell 8 都会同步备份到 Google Drive `MyDrive/TabletopSceneGen/Outputs/`，即使网页关闭也不会丢失。
 - **想换成自己手机拍的桌面照片**：把照片放进本地 `lab/data/raw_images/real_world/`，在 Cell 2 的 `SCENE_PROMPTS` 里加一行你桌面上物体的英文词（如 `"laptop . coffee cup . notebook ."`），重新执行 `python -m src.colab_bridge export` 打包上传即可！
+
+### 同一张桌面的多角度照片
+
+在 Colab 笔记本的第 2 节填写 `MULTIVIEW_SCENE`，即可把一组照片合成一个场景。系统用长方形桌面的四个角对齐相机，把各角度的物体分割结果对应起来，再用多个轮廓共同估计物体的位置、朝向和统一缩放比例。第一张照片用于生成单件网格，后续照片用于校准布局。
+
+1. 保持桌子和物体不动，用手机同一镜头和倍率从不同位置拍摄。至少需要两张，建议先选三到五张，第一张尽量让所有要重建的物体都清楚可见。每张都要拍到长方形桌面的四个角，角度要有明显差异。
+2. 新建 `data/raw_images/real_world/my_desk/`，把照片和 `views.json` 放进去。测量桌面的实际宽和深。选定桌子的物理正面，所有照片都按同一顺序记录这四个角：**前左、前右、后右、后左**。绕到桌后时，原来标为「前左」的物理角仍使用相同编号。坐标使用正向显示后的照片，左上角是原点，分别将横、纵像素坐标除以照片宽、高。
+3. 运行 `python -m src.colab_bridge export` 并上传新打包的 ZIP。在更新后的 `01_TabletopGen_OpenSource_Colab.ipynb` 第 2 节填入 `MULTIVIEW_SCENE = "my_desk"`，然后运行整个笔记本。输出中的 `multiview_report.json` 会列出每个角度的对齐误差，以及每件物体匹配和实际采用了哪些照片。只有一个可靠观测的物体继续使用第一张照片的估计。
+
+```json
+{
+  "prompt": "computer monitor . computer keyboard . computer mouse . desk lamp .",
+  "table_prompt": "wooden tabletop .",
+  "table": {"width_m": 1.20, "depth_m": 0.65, "height_m": 0.74, "pedestal_style": "four_legs"},
+  "views": [
+    {"file": "front.jpg", "table_corners": [[0.17, 0.76], [0.84, 0.75], [0.71, 0.41], [0.30, 0.41]]},
+    {"file": "side.jpg", "table_corners": [[0.24, 0.62], [0.58, 0.85], [0.84, 0.58], [0.51, 0.37]]}
+  ]
+}
+```
+
+示例坐标需要换成实拍值。`fov_y_deg` 是可选的竖直视角。系统默认从桌面四角估计，也可以填写在整个场景或单张照片的配置里。对齐误差过大时，检查四角顺序、桌面尺寸和视角设置。多视图布局只会处理参考照片里检测到的物体；遮挡严重、相同物体摆得太近、或叠放关系复杂时，部分观测可能无法匹配。单件网格的背面仍由生成模型推断。若要在本机通过 `--colab-scene-dir` 重跑多视角组装，先按 README 安装本地依赖。

@@ -49,6 +49,8 @@ python scripts/package_submission.py
 ```
 
 ### Colab GPU 推理流程
+
+同一张长方形桌面的多角度照片可共用一个布局，配置和拍摄方法见 [多角度照片说明](docs/COLAB_GUIDE.md#同一张桌面的多角度照片)。
 详细步骤见 [docs/COLAB_GUIDE.md](docs/COLAB_GUIDE.md)：
 - [colab/01_TabletopGen_OpenSource_Colab.ipynb](colab/01_TabletopGen_OpenSource_Colab.ipynb)：运行 Grounding DINO + SAM + Depth Anything V2 + Hunyuan3D-2（显存低于 20 GB 时自动回退至 TripoSR）+ DRO/TSA + PyBullet/MuJoCo 验证。
 - [colab/02_ShapeR_MultiView_Colab.ipynb](colab/02_ShapeR_MultiView_Colab.ipynb)：在 `facebook/ShapeR-Evaluation` 样例上运行 Meta ShapeR 推理与可视化对比。
