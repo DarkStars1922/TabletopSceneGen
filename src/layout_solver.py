@@ -50,6 +50,46 @@ def _is_circular_category(category: str) -> bool:
     return any(k in c for k in ("plate", "bowl", "apple", "persimmon", "pomegranate", "fruit", "mug", "cup", "bottle", "jug", "plant"))
 
 
+def _obb_penetration_2d(
+    pa: np.ndarray,
+    ext_a: Tuple[float, float, float],
+    yaw_a_deg: float,
+    pb: np.ndarray,
+    ext_b: Tuple[float, float, float],
+    yaw_b_deg: float,
+    margin_m: float = 0.0,
+) -> Tuple[float, np.ndarray]:
+    """Exact 2D Oriented Bounding Box Separating Axis Theorem (OBB SAT) penetration & MTV."""
+    ra = math.radians(yaw_a_deg)
+    rb = math.radians(yaw_b_deg)
+    ca, sa = math.cos(ra), math.sin(ra)
+    cb, sb = math.cos(rb), math.sin(rb)
+
+    ua0 = np.array([ca, sa], dtype=np.float64)
+    ua1 = np.array([-sa, ca], dtype=np.float64)
+    ub0 = np.array([cb, sb], dtype=np.float64)
+    ub1 = np.array([-sb, cb], dtype=np.float64)
+
+    ha0, ha1 = 0.5 * float(ext_a[0]), 0.5 * float(ext_a[1])
+    hb0, hb1 = 0.5 * float(ext_b[0]), 0.5 * float(ext_b[1])
+    delta = pb - pa
+
+    min_overlap = float("inf")
+    best_axis = np.array([1.0, 0.0], dtype=np.float64)
+    for ax in (ua0, ua1, ub0, ub1):
+        proj_a = ha0 * abs(float(np.dot(ua0, ax))) + ha1 * abs(float(np.dot(ua1, ax)))
+        proj_b = hb0 * abs(float(np.dot(ub0, ax))) + hb1 * abs(float(np.dot(ub1, ax)))
+        center_dist = float(np.dot(delta, ax))
+        overlap = (proj_a + proj_b + margin_m) - abs(center_dist)
+        if overlap <= 0.0:
+            return 0.0, np.zeros(2, dtype=np.float64)
+        if overlap < min_overlap:
+            min_overlap = overlap
+            best_axis = ax if center_dist >= 0.0 else -ax
+
+    return float(min_overlap), best_axis
+
+
 def compute_pair_penetration(
     a: ObjectInstance,
     b: ObjectInstance,
@@ -57,8 +97,8 @@ def compute_pair_penetration(
 ) -> Tuple[float, np.ndarray]:
     """Compute horizontal penetration depth (>0 if colliding) and push vector from A to B.
 
-    Returns (0.0, zero_vec) if A and B do not overlap in Z or belong to a parent-child
-    support relationship.
+    Uses circular footprints for round objects and exact 2D OBB SAT for oriented objects so
+    slender diagonal items (folding fan, scissors, remote) never suffer AABB corner inflation.
     """
     if a.support_parent == b.instance_id or b.support_parent == a.instance_id:
         return 0.0, np.zeros(2, dtype=np.float64)
@@ -88,18 +128,16 @@ def compute_pair_penetration(
         direction = delta / dist if dist > 1e-6 else np.array([1.0, 0.0], dtype=np.float64)
         return float(pen), direction
 
-    # Otherwise use rotated-AABB overlap in XY with minimum translation axis
-    hxa, hya = _rotated_xy_half_extents(a)
-    hxb, hyb = _rotated_xy_half_extents(b)
-    ox = (hxa + hxb + margin_m) - abs(delta[0])
-    oy = (hya + hyb + margin_m) - abs(delta[1])
-    if ox <= 0.0 or oy <= 0.0:
-        return 0.0, np.zeros(2, dtype=np.float64)
-    if ox < oy:
-        sign = 1.0 if delta[0] >= 0 else -1.0
-        return float(ox), np.array([sign, 0.0], dtype=np.float64)
-    sign = 1.0 if delta[1] >= 0 else -1.0
-    return float(oy), np.array([0.0, sign], dtype=np.float64)
+    # Exact 2D OBB Separating Axis Theorem for oriented tabletop objects
+    return _obb_penetration_2d(
+        pa,
+        a.world_extents_m(),
+        a.pose.yaw_deg,
+        pb,
+        b.world_extents_m(),
+        b.pose.yaw_deg,
+        margin_m=margin_m,
+    )
 
 
 def audit_scene_collisions(

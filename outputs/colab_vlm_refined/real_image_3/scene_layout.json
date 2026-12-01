@@ -48,8 +48,8 @@
       "mesh_path": "assets/00_ceramic_mug.glb",
       "pose": {
         "position_m": [
-          0.09024976537415057,
-          -0.15054825477435574,
+          0.12010831010683116,
+          -0.08314217896159984,
           0.0
         ],
         "yaw_deg": 347.42578125,
@@ -97,8 +97,8 @@
       "mesh_path": "assets/01_scissors.glb",
       "pose": {
         "position_m": [
-          0.26391708447445916,
-          0.027407746246128798,
+          0.2817696261523046,
+          0.05112875517104492,
           0.0
         ],
         "yaw_deg": 31.6875,
@@ -146,8 +146,8 @@
       "mesh_path": "assets/02_green_tissue_box.glb",
       "pose": {
         "position_m": [
-          0.2873363073454181,
-          0.18356482424943352,
+          0.20401906761905303,
+          0.16638140813134897,
           0.0
         ],
         "yaw_deg": 177.46875,
@@ -195,8 +195,8 @@
       "mesh_path": "assets/03_black_massage_gun.glb",
       "pose": {
         "position_m": [
-          0.0414,
-          0.1056,
+          0.045343724765075345,
+          0.11836362366639698,
           0.0
         ],
         "yaw_deg": 0.00025,
@@ -244,8 +244,8 @@
       "mesh_path": "assets/04_remote_control.glb",
       "pose": {
         "position_m": [
-          0.26084640041388035,
-          -0.15838009673712763,
+          0.3111951519354933,
+          -0.0628875711985877,
           0.0
         ],
         "yaw_deg": 318.568359375,
@@ -293,8 +293,8 @@
       "mesh_path": "assets/05_white_lint_roller.glb",
       "pose": {
         "position_m": [
-          -0.2622,
-          0.072,
+          -0.2858776864088818,
+          0.059919792878886095,
           0.0
         ],
         "yaw_deg": 352.546875,
@@ -333,6 +333,53 @@
         "final_iou": 0.8468,
         "optimized_yaw_deg": 352.55,
         "material_pbr": "Glossy White ABS + Matte Adhesive Paper"
+      }
+    },
+    {
+      "instance_id": "06_wooden_folding_fan",
+      "name": "Closed wooden folding fan",
+      "category": "wooden folding fan",
+      "mesh_path": "assets/06_wooden_folding_fan.glb",
+      "pose": {
+        "position_m": [
+          -0.08513500995864047,
+          0.08750247486819064,
+          0.0
+        ],
+        "yaw_deg": 305.0,
+        "pitch_deg": 0.0,
+        "roll_deg": 0.0,
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "canonical_extents_m": [
+        0.2289,
+        0.0252,
+        0.024
+      ],
+      "bbox_2d_norm": [
+        0.375,
+        0.256,
+        0.486,
+        0.46
+      ],
+      "support_parent": "table",
+      "is_container": false,
+      "interior_z_offset_m": 0.012,
+      "color_rgb": [
+        0.34,
+        0.21,
+        0.12
+      ],
+      "mass_kg": 0.065,
+      "friction": 0.58,
+      "restitution": 0.05,
+      "optimization_stats": {
+        "recovery_source": "high_craft_pbr_missing_object_recovery",
+        "material_pbr": "Dark Rosewood Guard Sticks + Pleated Bamboo-Paper Leaf + Brass Rivet"
       }
     }
   ],

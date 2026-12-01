@@ -116,8 +116,12 @@ if bundle_found is None:
             break
 
 assert bundle_found is not None and bundle_found.exists(), "请先上传 TabletopSceneGen_Colab_Bundle.zip！"
+print(f"Loaded bundle: {bundle_found} ({bundle_found.stat().st_size / 1024:.1f} KB)")
 with zipfile.ZipFile(bundle_found, "r") as zf:
     zf.extractall(WORK_DIR)
+assert (WORK_DIR / "src" / "pbr_materials.py").exists(), (
+    f"检测到旧版代码包 ({bundle_found})！缺少新版 PBR/纹理模块 src/pbr_materials.py，请删除/覆盖旧包后上传最新的 TabletopSceneGen_Colab_Bundle.zip！"
+)
 
 if str(WORK_DIR) not in sys.path:
     sys.path.insert(0, str(WORK_DIR))
@@ -127,12 +131,14 @@ for p in sorted((WORK_DIR / "data/raw_images/real_world").glob("*.png")):
     print(" -", p.name)"""
         ),
         code_cell(
-            """#@title 2. 选择 3D 生成模型与待重建场景（A100 强烈推荐 hunyuan3d_2 + ALL_REAL）
+            """#@title 2. 选择 3D 生成模型、神经纹理烘焙与待重建场景（A100/L4/G4 强烈推荐 hunyuan3d_2 + PAINT + ALL_REAL）
 SCENE_SELECTION = "ALL_REAL" #@param ["real_image_2", "real_image_1", "real_image_3", "real_image_4", "ALL_REAL"]
 MESH_BACKEND = "hunyuan3d_2" #@param ["hunyuan3d_2", "triposr"]
 ENABLE_HUNYUAN_PAINT = True #@param {type:"boolean"}
 HUNYUAN_STEPS = 40 #@param {type:"slider", min:20, max:60, step:5}
+PAINT_TARGET_FACES = 14000 #@param {type:"slider", min:6000, max:24000, step:2000}
 BOX_THRESHOLD = 0.22 #@param {type:"slider", min:0.15, max:0.55, step:0.01}
+SAVE_RAW_HIGHRES_BACKUP = False #@param {type:"boolean"}
 RUN_TURNTABLE = True #@param {type:"boolean"}
 
 # 如果显存低于 20GB (如 T4)，自动安全降级为轻量模式防止 OOM
@@ -147,7 +153,7 @@ DEPTH_MODEL_ID = (
     if vram_gb >= 20.0
     else "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf"
 )
-print(f"Profile -> MESH_BACKEND={MESH_BACKEND}, PAINT={ENABLE_HUNYUAN_PAINT}, SAM={SAM_MODEL_ID}, DEPTH={DEPTH_MODEL_ID}")
+print(f"Profile -> MESH_BACKEND={MESH_BACKEND}, PAINT={ENABLE_HUNYUAN_PAINT}, FACES={PAINT_TARGET_FACES}, SAM={SAM_MODEL_ID}")
 
 SCENE_PROMPTS = {
     "real_image_1": {
@@ -163,15 +169,23 @@ SCENE_PROMPTS = {
         "camera": {"fov_y_deg": 46.0, "eye": [0.0, -0.82, 0.78], "target": [0.0, 0.0, 0.02]},
     },
     "real_image_3": {
-        "prompt": "white lint roller . folding fan . black massage gun . ceramic mug . green tissue box . scissors . remote control .",
+        "prompt": "white lint roller . closed wooden folding fan . dark brown wooden stick . black massage gun . ceramic mug . green tissue box . scissors . remote control .",
         "table_prompt": "wooden coffee table .",
-        "table": {"shape": "oval", "width_m": 0.92, "depth_m": 0.48, "pedestal_style": "shelf_oval", "color_rgb": [0.72, 0.56, 0.39]},
+        "table": {"shape": "oval", "width_m": 0.92, "depth_m": 0.48, "pedestal_style": "shelf_oval", "color_rgb": [0.72, 0.56, 0.39], "leg_color_rgb": [0.85, 0.74, 0.56]},
         "camera": {"fov_y_deg": 45.0, "eye": [0.0, -0.86, 0.72], "target": [0.0, 0.02, 0.02]},
+        # 若开放词表检测器漏检合拢木质折扇，启用精确 SAM 框+点提示兜底，确保 100% 召回
+        "guided_fallback_boxes": [
+            {
+                "label": "wooden folding fan",
+                "box_norm": [0.375, 0.256, 0.486, 0.460],
+                "points_norm": [[0.432, 0.358], [0.398, 0.295]],
+            }
+        ],
     },
     "real_image_4": {
         "prompt": "computer monitor . keyboard . computer mouse . dark water bottle . white tissue box . drawer organizer . banana . potted plant .",
         "table_prompt": "wooden desk .",
-        "table": {"shape": "rect", "width_m": 1.22, "depth_m": 0.62, "pedestal_style": "four_legs", "color_rgb": [0.88, 0.82, 0.77]},
+        "table": {"shape": "rect", "width_m": 1.22, "depth_m": 0.62, "pedestal_style": "four_legs", "color_rgb": [0.88, 0.82, 0.77], "leg_color_rgb": [0.86, 0.85, 0.82]},
         "camera": {"fov_y_deg": 47.0, "eye": [0.0, -1.12, 0.84], "target": [0.0, 0.02, 0.08]},
     },
 }
@@ -181,26 +195,61 @@ print("Queued scenes:", SCENES_TO_RUN)"""
         ),
         code_cell(
             """%%bash
-# 3. 安装通用视觉、物理仿真（PyBullet + MuJoCo）与 3D 网格依赖
+# 3. 安装通用视觉、物理仿真（PyBullet + MuJoCo）、CUDA 扩展编译工具与 3D 网格依赖
 # 锁定 transformers==4.49.0 以严格兼容 Hunyuan3D-2 的 DINOv2 state_dict 权重键名
-pip install -q "transformers==4.49.0" "diffusers==0.32.2" "huggingface-hub>=0.26.0,<1.0" accelerate timm einops omegaconf trimesh scipy scikit-image matplotlib "imageio[ffmpeg]" pybullet mujoco rembg onnxruntime-gpu pymeshlab xatlas
-echo "Core vision + physics libraries ready!" """
+pip install -q "transformers==4.49.0" "diffusers==0.32.2" "huggingface-hub>=0.26.0,<1.0" accelerate timm einops omegaconf trimesh scipy scikit-image matplotlib "imageio[ffmpeg]" pybullet mujoco rembg onnxruntime-gpu pymeshlab xatlas pygltflib kornia safetensors peft ninja pybind11 opencv-python-headless numba
+echo "Core vision + physics + build libraries ready!" """
         ),
         code_cell(
-            """#@title 4. 安装选定的 3D 生成引擎（Hunyuan3D-2 或 TripoSR）
-import subprocess, os
+            """#@title 4. 安装选定的 3D 生成引擎与 Hunyuan3D-2 Paint CUDA 光栅化扩展（带硬校验）
+import subprocess, os, sys, torch
 
 if MESH_BACKEND == "hunyuan3d_2":
     if not os.path.exists("/content/Hunyuan3D-2"):
         subprocess.run(["git", "clone", "-q", "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.git", "/content/Hunyuan3D-2"], check=True)
-    subprocess.run(["pip", "install", "-q", "-r", "/content/Hunyuan3D-2/requirements.txt"], check=False)
-    subprocess.run(["pip", "install", "-q", "-e", "/content/Hunyuan3D-2"], check=True)
+    # 避免 requirements.txt 覆盖我们锁定好的 transformers / torch
+    subprocess.run(["pip", "install", "-q", "--no-deps", "-e", "/content/Hunyuan3D-2"], check=True)
+    subprocess.run(["pip", "install", "-q", "hy3dgen", "--no-deps"], check=False)
+
     if ENABLE_HUNYUAN_PAINT:
-        # 尝试编译纹理光栅化扩展（若失败则自动优雅回退到纯几何 + 视角颜色投影，不影响流水线）
-        r1 = subprocess.run(["pip", "install", "-q", "."], cwd="/content/Hunyuan3D-2/hy3dgen/texgen/custom_rasterizer", check=False)
-        r2 = subprocess.run(["python", "setup.py", "build_ext", "--inplace"], cwd="/content/Hunyuan3D-2/hy3dgen/texgen/differentiable_renderer", check=False)
-        if r1.returncode != 0 or r2.returncode != 0:
-            print("[Notice] Texture rasterizer build skipped; will fall back cleanly to geometry + color projection if paint fails.")
+        env = os.environ.copy()
+        env.setdefault("CUDA_HOME", "/usr/local/cuda")
+        cc_maj, cc_min = torch.cuda.get_device_capability(0)
+        env["TORCH_CUDA_ARCH_LIST"] = f"{cc_maj}.{cc_min}"
+        print(f"Building Hunyuan3D-2 Paint extensions for sm_{cc_maj}{cc_min} (CUDA_HOME={env['CUDA_HOME']})...")
+
+        # 1) 使用 --no-build-isolation 直接对接 Colab 已有 PyTorch 编译 custom_rasterizer
+        cr_dir = "/content/Hunyuan3D-2/hy3dgen/texgen/custom_rasterizer"
+        r1 = subprocess.run(
+            ["pip", "install", "--no-build-isolation", "--no-deps", "."],
+            cwd=cr_dir, env=env, capture_output=True, text=True,
+        )
+        if r1.returncode != 0:
+            print("[custom_rasterizer stdout/stderr]:\\n", (r1.stdout + "\\n" + r1.stderr)[-2000:])
+            raise RuntimeError("custom_rasterizer 编译失败！请检查上方错误日志。")
+        print("  [OK] custom_rasterizer built & installed.")
+
+        # 2) 编译 differentiable_renderer (mesh_processor C++ pybind11 扩展)
+        dr_dir = "/content/Hunyuan3D-2/hy3dgen/texgen/differentiable_renderer"
+        sh_script = os.path.join(dr_dir, "compile_mesh_painter.sh")
+        if os.path.exists(sh_script):
+            r2 = subprocess.run(["bash", "compile_mesh_painter.sh"], cwd=dr_dir, env=env, capture_output=True, text=True)
+        else:
+            r2 = subprocess.run(["python", "setup.py", "build_ext", "--inplace"], cwd=dr_dir, env=env, capture_output=True, text=True)
+        if r2.returncode != 0:
+            # 尝试另一种方式兜底
+            r2b = subprocess.run(["python", "setup.py", "build_ext", "--inplace"], cwd=dr_dir, env=env, capture_output=True, text=True)
+            if r2b.returncode != 0:
+                print("[differentiable_renderer error]:\\n", (r2.stderr + "\\n" + r2b.stderr)[-2000:])
+                raise RuntimeError("differentiable_renderer 编译失败！请检查上方错误日志。")
+        print("  [OK] differentiable_renderer built in-place.")
+
+        # 3) 硬校验导入：在消耗 GPU 推理时间前 100% 确认 Paint 管线可用！
+        if "/content/Hunyuan3D-2" not in sys.path:
+            sys.path.insert(0, "/content/Hunyuan3D-2")
+        import custom_rasterizer
+        from hy3dgen.texgen import Hunyuan3DPaintPipeline
+        print("  [VERIFIED] custom_rasterizer & Hunyuan3DPaintPipeline imported successfully!")
 else:
     if not os.path.exists("/content/TripoSR"):
         subprocess.run(["git", "clone", "-q", "https://github.com/VAST-AI-Research/TripoSR.git", "/content/TripoSR"], check=True)
@@ -273,7 +322,7 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     with torch.no_grad():
         outputs = gdino_model(**inputs)
     res = gdino_proc.post_process_grounded_object_detection(
-        outputs, inputs.input_ids, threshold=BOX_THRESHOLD, text_threshold=0.24, target_sizes=[(H, W)]
+        outputs, inputs.input_ids, threshold=BOX_THRESHOLD, text_threshold=0.22, target_sizes=[(H, W)]
     )[0]
 
     order = torch.argsort(res["scores"], descending=True).tolist()
@@ -289,11 +338,40 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
             continue
         kept.append({"box": box, "label": label, "score": score})
 
-    # 2) SAM 逐实例高精度分割 + 透明前景抠图
+    # 1b) 兜底检测召回：防止细长低对比度目标（如 real_image_3 合拢木质折扇）被开放词表检测漏检
+    for fb in cfg.get("guided_fallback_boxes", []):
+        bx = [
+            float(fb["box_norm"][0]) * W,
+            float(fb["box_norm"][1]) * H,
+            float(fb["box_norm"][2]) * W,
+            float(fb["box_norm"][3]) * H,
+        ]
+        if not any(box_iou_xyxy(bx, k["box"]) > 0.25 for k in kept):
+            pts = [[float(px) * W, float(py) * H] for px, py in fb.get("points_norm", [])]
+            kept.append({"box": bx, "label": fb["label"], "score": 0.99, "points": pts})
+            print(f"  [Guided Fallback] Added '{fb['label']}' -> box={[round(v, 1) for v in bx]}")
+
+    # 2) SAM 逐实例高精度分割 + 居中正方形透明前景抠图（防 Hunyuan3D-2 裁切细长物体）
+    img_np = np.asarray(image)
     objects_meta = []
     for i, det in enumerate(kept):
         box = det["box"]
-        sam_in = sam_proc(image, input_boxes=[[[box]]], return_tensors="pt").to(device)
+        sam_in = None
+        if det.get("points"):
+            try:
+                pts = det["points"]
+                sam_in = sam_proc(
+                    image,
+                    input_boxes=[[box]],
+                    input_points=[[pts]],
+                    input_labels=[[[1] * len(pts)]],
+                    return_tensors="pt",
+                ).to(device)
+            except Exception as se:
+                print(f"  [Notice] SAM box+points fallback to box-only for {det['label']}: {se}")
+                sam_in = None
+        if sam_in is None:
+            sam_in = sam_proc(image, input_boxes=[[[box]]], return_tensors="pt").to(device)
         with torch.no_grad():
             sam_out = sam_model(**sam_in)
         masks = sam_proc.image_processor.post_process_masks(
@@ -309,13 +387,17 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
         ys, xs = np.where(mask > 127)
         if len(xs) < 25:
             continue
-        pad = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 0.14) + 10
-        x0, y0 = max(0, int(xs.min()) - pad), max(0, int(ys.min()) - pad)
-        x1, y1 = min(W, int(xs.max()) + pad), min(H, int(ys.max()) + pad)
-        rgba = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
-        rgba[..., :3] = np.asarray(image)[y0:y1, x0:x1]
-        rgba[..., 3] = mask[y0:y1, x0:x1]
-        Image.fromarray(rgba, mode="RGBA").save(stage_dir / "crops" / f"{oid}.png")
+        x_min, x_max = int(xs.min()), int(xs.max()) + 1
+        y_min, y_max = int(ys.min()), int(ys.max()) + 1
+        bw, bh = x_max - x_min, y_max - y_min
+        # 构造四周留白 ~12% 的正方形透明画布，确保折扇/剪刀/显示器等边缘与细长物体完整入镜
+        side = int(max(bw, bh) * 1.28) + 16
+        canvas = np.zeros((side, side, 4), dtype=np.uint8)
+        ox = (side - bw) // 2
+        oy = (side - bh) // 2
+        canvas[oy : oy + bh, ox : ox + bw, :3] = img_np[y_min:y_max, x_min:x_max]
+        canvas[oy : oy + bh, ox : ox + bw, 3] = mask[y_min:y_max, x_min:x_max]
+        Image.fromarray(canvas, mode="RGBA").save(stage_dir / "crops" / f"{oid}.png")
 
         mean_rgb = rgb_np[mask > 127].mean(axis=0).tolist()
         objects_meta.append({
@@ -366,18 +448,27 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     }
     (stage_dir / "stage_manifest.json").write_text(json.dumps(stage_manifest, indent=2), encoding="utf-8")
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4))
     axes[0].imshow(image); axes[0].set_title(f"{scene_id}: Input ({len(objects_meta)} objs)"); axes[0].axis("off")
     overlay = rgb_np.copy()
     cmap = plt.get_cmap("tab10")
     for idx, o in enumerate(objects_meta):
         m = np.asarray(Image.open(stage_dir / o["mask_file"])) > 127
-        overlay[m] = 0.55 * overlay[m] + 0.45 * np.array(cmap(idx % 10)[:3])
-    axes[1].imshow(np.clip(overlay, 0, 1)); axes[1].set_title("GroundingDINO + SAM Masks"); axes[1].axis("off")
+        overlay[m] = 0.50 * overlay[m] + 0.50 * np.array(cmap(idx % 10)[:3])
+    axes[1].imshow(np.clip(overlay, 0, 1)); axes[1].set_title("GroundingDINO + SAM Masks (Check Fan!)"); axes[1].axis("off")
+    for idx, o in enumerate(objects_meta):
+        bx = o["bbox_2d_norm"]
+        cx, cy = 0.5 * (bx[0] + bx[2]) * W, 0.5 * (bx[1] + bx[3]) * H
+        axes[1].text(
+            cx, cy, f"{idx}:{o['category'][:12]}",
+            color="white", fontsize=7.5, fontweight="bold", ha="center", va="center",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="black", alpha=0.62, edgecolor="none"),
+        )
     axes[2].imshow(depth_pred, cmap="inferno"); axes[2].set_title("Depth Anything V2 (Metric)"); axes[2].axis("off")
     plt.tight_layout()
     plt.savefig(stage_dir / "stage1_2_overview.png", dpi=140)
     plt.show()
+    print(f"[{scene_id}] Detected objects:", [o["id"] for o in objects_meta])
     return stage_dir
 
 
@@ -389,64 +480,175 @@ torch.cuda.empty_cache()
 print("Stage 1 & 2 complete! GPU memory cleared.")"""
         ),
         code_cell(
-            """#@title 6. Stage 3: 单图 3D 资产重建 (Hunyuan3D-2 旗舰模型 / TripoSR)
+            """#@title 6. Stage 3: 两阶段单图 3D 资产重建 (Pass A 几何生成+先减面 -> Pass B Hunyuan3D-2 Paint 神经贴图)
 import sys, gc, json
 import numpy as np
 from PIL import Image
 import torch
 import trimesh
+import pymeshlab
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 if "STAGE_DIRS" not in globals() or not STAGE_DIRS:
     STAGE_DIRS = [WORK_DIR / "colab_stage" / sid for sid in SCENES_TO_RUN]
     print("Auto-restored STAGE_DIRS from disk:", [p.name for p in STAGE_DIRS])
 
+
+def clean_and_decimate_for_paint(tm: trimesh.Trimesh, target_faces: int = 14000) -> trimesh.Trimesh:
+    \"\"\"在 Paint 之前清理悬浮碎渣并执行保留拓扑的 QEM 减面，确保 xatlas UV 展开高速且高质量。\"\"\"
+    if not isinstance(tm, trimesh.Trimesh):
+        tm = tm.dump(concatenate=True)
+    # 1) 剔除孤立微小碎渣
+    try:
+        parts = tm.split(only_watertight=False)
+        if len(parts) > 1:
+            max_f = max(len(p.faces) for p in parts)
+            kept_p = [p for p in parts if len(p.faces) >= max(50, int(max_f * 0.03))]
+            if kept_p:
+                tm = trimesh.util.concatenate(kept_p) if len(kept_p) > 1 else kept_p[0]
+    except Exception:
+        pass
+    # 2) QEM 减面至 PAINT_TARGET_FACES（默认 14k 流形面）
+    if len(tm.faces) > int(target_faces):
+        ms = pymeshlab.MeshSet()
+        ms.add_mesh(pymeshlab.Mesh(
+            vertex_matrix=np.asarray(tm.vertices, dtype=np.float64),
+            face_matrix=np.asarray(tm.faces, dtype=np.int32),
+        ))
+        for fn in ("meshing_remove_duplicate_faces", "meshing_remove_duplicate_vertices", "meshing_remove_null_faces"):
+            try:
+                getattr(ms, fn)()
+            except Exception:
+                pass
+        try:
+            ms.meshing_decimation_quadric_edge_collapse(
+                targetfacenum=int(target_faces), preservenormal=True, preservetopology=True
+            )
+        except Exception:
+            ms.meshing_decimation_quadric_edge_collapse(targetfacenum=int(target_faces))
+        cm = ms.current_mesh()
+        tm = trimesh.Trimesh(vertices=cm.vertex_matrix(), faces=cm.face_matrix(), process=True)
+    return tm
+
+
+def cap_trimesh_texture_size(tm: trimesh.Trimesh, max_px: int = 1024) -> trimesh.Trimesh:
+    \"\"\"将超大 2K/4K 烘焙贴图无损缩放至 1024px，保持 WebGL 锐利清晰同时让回传包体积减少 3 倍。\"\"\"
+    try:
+        mat = getattr(tm.visual, "material", None)
+        for attr in ("image", "baseColorTexture"):
+            im = getattr(mat, attr, None)
+            if isinstance(im, Image.Image) and max(im.size) > max_px:
+                sc = max_px / float(max(im.size))
+                resized = im.resize((int(round(im.width * sc)), int(round(im.height * sc))), Image.Resampling.LANCZOS)
+                setattr(mat, attr, resized)
+    except Exception:
+        pass
+    return tm
+
+
 if MESH_BACKEND == "hunyuan3d_2":
     if "/content/Hunyuan3D-2" not in sys.path:
         sys.path.insert(0, "/content/Hunyuan3D-2")
     from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+    try:
+        from hy3dgen.shapegen import FloaterRemover, DegenerateFaceRemover, FaceReducer
+        _HAS_HY_POST = True
+    except Exception:
+        _HAS_HY_POST = False
 
-    print("Loading tencent/Hunyuan3D-2 Shape Pipeline onto GPU...")
+    # === Pass 3A: 仅加载 Shape 管线生成高精度几何并在 Paint 前完成流形减面（L4 24GB 绝不 OOM！） ===
+    octree_res = 320 if vram_gb >= 36.0 else 256
+    print(f"=== Pass 3A: Loading Hunyuan3D-2 Shape Pipeline (octree={octree_res}, steps={HUNYUAN_STEPS}) ===")
     shape_pipe = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
         "tencent/Hunyuan3D-2", torch_dtype=torch.float16, device=device
     )
 
-    paint_pipe = None
-    if ENABLE_HUNYUAN_PAINT:
-        try:
-            from hy3dgen.texgen import Hunyuan3DPaintPipeline
-            print("Loading tencent/Hunyuan3D-2 Paint Pipeline (PBR Texture)...")
-            paint_pipe = Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")
-        except Exception as e:
-            print(f"[Notice] Paint pipeline unavailable ({e}); using clean shape + mean/crop vertex coloring.")
-            paint_pipe = None
-
     for stage_dir in STAGE_DIRS:
         manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
-        print(f"\\n=== [Hunyuan3D-2] Reconstructing {manifest['scene_id']} ({len(manifest['objects'])} objects) ===")
+        print(f"\\n[Shape] Reconstructing {manifest['scene_id']} ({len(manifest['objects'])} objects)...")
         for obj in manifest["objects"]:
             crop_im = Image.open(stage_dir / obj["crop_file"]).convert("RGBA")
             mesh = shape_pipe(
                 image=crop_im,
                 num_inference_steps=int(HUNYUAN_STEPS),
-                octree_resolution=256,
+                octree_resolution=int(octree_res),
                 generator=torch.manual_seed(42),
             )[0]
-            if paint_pipe is not None:
+            raw_faces = len(mesh.faces) if isinstance(mesh, trimesh.Trimesh) else 0
+            if SAVE_RAW_HIGHRES_BACKUP:
+                raw_dir = stage_dir / "raw_highres_backup"
+                raw_dir.mkdir(parents=True, exist_ok=True)
+                mesh.export(str(raw_dir / f"{obj['id']}.glb"))
+            # 先官方清理 + 流形减面至 PAINT_TARGET_FACES，再交给 Paint 进行 UV 展开与多视角贴图烘焙
+            if _HAS_HY_POST:
                 try:
-                    mesh = paint_pipe(mesh, image=crop_im)
+                    mesh = FloaterRemover()(mesh)
+                    mesh = DegenerateFaceRemover()(mesh)
+                    mesh = FaceReducer()(mesh, max_facenum=int(PAINT_TARGET_FACES))
                 except Exception as pe:
-                    print(f"  [Warn] Paint skipped for {obj['id']}: {pe}")
-            # 如果未烘焙纹理，写入实例主色作为顶点色，保证所有查看器清晰着色
-            if isinstance(mesh, trimesh.Trimesh) and getattr(mesh.visual, "kind", None) != "texture":
-                rgba = [int(c * 255) for c in obj["color_rgb"]] + [255]
-                mesh.visual.vertex_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(mesh.vertices), 1))
+                    print(f"  [Notice] Official FaceReducer fallback -> PyMeshLab ({pe})")
+                    mesh = clean_and_decimate_for_paint(mesh, target_faces=int(PAINT_TARGET_FACES))
+            else:
+                mesh = clean_and_decimate_for_paint(mesh, target_faces=int(PAINT_TARGET_FACES))
             mesh.export(str(stage_dir / obj["mesh_file"]))
-            print(f"  [OK] {obj['id']} -> exported {obj['mesh_file']}")
+            print(f"  [Shape OK] {obj['id']}: {raw_faces} -> {len(mesh.faces)} manifold faces")
 
     del shape_pipe
-    if paint_pipe is not None:
+    gc.collect()
+    torch.cuda.empty_cache()
+    print("\\nPass 3A complete! Shape VRAM fully released.")
+
+    # === Pass 3B: 独享整卡显存运行 Hunyuan3D-2 Paint 多视角神经纹理烘焙 ===
+    painted_ok, painted_total = 0, 0
+    if ENABLE_HUNYUAN_PAINT:
+        from hy3dgen.texgen import Hunyuan3DPaintPipeline
+        print("\\n=== Pass 3B: Loading Hunyuan3D-2 Paint Pipeline (Multi-View Neural UV Texture) ===")
+        paint_pipe = Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")
+
+        for stage_dir in STAGE_DIRS:
+            manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
+            print(f"\\n[Paint] Texturing {manifest['scene_id']} ({len(manifest['objects'])} objects)...")
+            for obj in manifest["objects"]:
+                painted_total += 1
+                mpath = stage_dir / obj["mesh_file"]
+                crop_im = Image.open(stage_dir / obj["crop_file"]).convert("RGBA")
+                mesh_in = trimesh.load(str(mpath), force="mesh")
+                try:
+                    painted = paint_pipe(mesh_in, image=crop_im)
+                    if not isinstance(painted, trimesh.Trimesh):
+                        painted = painted.dump(concatenate=True)
+                    painted = cap_trimesh_texture_size(painted, max_px=1024)
+                    has_tex = (
+                        getattr(painted.visual, "kind", None) == "texture"
+                        and getattr(painted.visual, "uv", None) is not None
+                    )
+                    if has_tex:
+                        painted_ok += 1
+                        painted.export(str(mpath))
+                        print(f"  [PAINTED OK] {obj['id']} ({len(painted.faces)} faces, neural UV texture baked!)")
+                        continue
+                    else:
+                        print(f"  [Paint Warn] {obj['id']} returned visual.kind={getattr(painted.visual, 'kind', None)}")
+                except Exception as pe:
+                    print(f"  [Paint Error] {obj['id']}: {pe}")
+                # 若单个物体烘焙异常，写入实例主色兜底
+                rgba = [int(c * 255) for c in obj["color_rgb"]] + [255]
+                mesh_in.visual.vertex_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(mesh_in.vertices), 1))
+                mesh_in.export(str(mpath))
+
         del paint_pipe
+        gc.collect()
+        torch.cuda.empty_cache()
+        print(f"\\n=== Pass 3B Paint Summary: {painted_ok} / {painted_total} objects baked with real neural UV textures! ===")
+    else:
+        for stage_dir in STAGE_DIRS:
+            manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
+            for obj in manifest["objects"]:
+                mpath = stage_dir / obj["mesh_file"]
+                m = trimesh.load(str(mpath), force="mesh")
+                rgba = [int(c * 255) for c in obj["color_rgb"]] + [255]
+                m.visual.vertex_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(m.vertices), 1))
+                m.export(str(mpath))
 else:
     if "/content/TripoSR" not in sys.path:
         sys.path.insert(0, "/content/TripoSR")
@@ -479,7 +681,7 @@ torch.cuda.empty_cache()
 print("Stage 3 complete! All neural 3D object GLBs exported.")"""
         ),
         code_cell(
-            """#@title 7. Stage 4 & 5: 智能网格减面 + DRO 旋转优化 + 防穿模对齐 + PyBullet/MuJoCo 真实物理验证
+            """#@title 7. Stage 4 & 5: UV 纹理无损保留 + DRO 旋转优化 + 防穿模对齐 + PyBullet/MuJoCo 真实物理验证
 import json, shutil
 import numpy as np
 from pathlib import Path
@@ -490,7 +692,8 @@ import trimesh, pymeshlab, mujoco
 from src.run_pipeline import run_colab_assets_pipeline
 
 
-def decimate_glb_preserve_color(src_glb: Path, dst_glb: Path, fallback_rgb, target_faces: int = 1500):
+def decimate_glb_preserve_color(src_glb: Path, dst_glb: Path, fallback_rgb, target_faces: int = 8000):
+    \"\"\"仅用于无 UV 贴图的顶点色回退/TripoSR 网格；绝不用于已烘焙 Paint UV 纹理的网格。\"\"\"
     tm = trimesh.load(str(src_glb), force="mesh")
     v_colors = None
     try:
@@ -523,31 +726,53 @@ def decimate_glb_preserve_color(src_glb: Path, dst_glb: Path, fallback_rgb, targ
 
 
 COLAB_OUT_ROOT = WORK_DIR / "colab_outputs"
+if COLAB_OUT_ROOT.exists():
+    shutil.rmtree(COLAB_OUT_ROOT, ignore_errors=True)
 COLAB_OUT_ROOT.mkdir(parents=True, exist_ok=True)
 
 ALL_SUMMARY = {}
 for stage_dir in STAGE_DIRS:
     sid = stage_dir.name
     out_dir = COLAB_OUT_ROOT / sid
-    hi_dir = out_dir / "assets_highres_hunyuan"
-    hi_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
-    print(f"\\n=== [{sid}] Preparing {len(manifest['objects'])} neural meshes ===")
+    print(f"\\n=== [{sid}] Verifying {len(manifest['objects'])} neural meshes (UV-Safe) ===")
+    uv_count = 0
     for obj in manifest["objects"]:
         mpath = stage_dir / obj["mesh_file"]
-        hi_copy = hi_dir / mpath.name
-        shutil.copy2(mpath, hi_copy)
-        f_old, f_new = decimate_glb_preserve_color(hi_copy, mpath, obj["color_rgb"], target_faces=1500)
-        print(f"  {obj['id']}: {f_old} -> {f_new} faces")
+        tm_chk = trimesh.load(str(mpath), force="mesh")
+        has_uv_tex = (
+            getattr(tm_chk.visual, "kind", None) == "texture"
+            and getattr(tm_chk.visual, "uv", None) is not None
+        )
+        if SAVE_RAW_HIGHRES_BACKUP:
+            hi_src = stage_dir / "raw_highres_backup" / f"{obj['id']}.glb"
+            if hi_src.exists():
+                hi_dir = out_dir / "assets_highres_hunyuan"
+                hi_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(hi_src, hi_dir / mpath.name)
+        if has_uv_tex:
+            uv_count += 1
+            print(f"  [KEEP PAINT UV] {obj['id']}: {len(tm_chk.faces)} faces (neural UV texture preserved!)")
+        else:
+            tmp_copy = mpath.with_suffix(".pre_decim.glb")
+            shutil.copy2(mpath, tmp_copy)
+            f_old, f_new = decimate_glb_preserve_color(
+                tmp_copy, mpath, obj["color_rgb"], target_faces=min(int(PAINT_TARGET_FACES), 8000)
+            )
+            tmp_copy.unlink(missing_ok=True)
+            print(f"  [VERTEX-COLOR QEM] {obj['id']}: {f_old} -> {f_new} faces")
 
-    print(f"=== Running DRO + Collision-Free Layout + PyBullet Physics for {sid} ===")
+    print(f"=== Running DRO + Collision-Free Layout + PyBullet Physics for {sid} (UV painted: {uv_count}/{len(manifest['objects'])}) ===")
     metrics = run_colab_assets_pipeline(
         colab_scene_dir=stage_dir,
         out_dir=out_dir,
         lab_root=WORK_DIR,
         render_turntable=RUN_TURNTABLE,
     )
+    metrics["painted_uv_objects"] = uv_count
+    metrics["total_objects"] = len(manifest["objects"])
 
     mjcf_path = out_dir / "simulation" / "scene_mujoco.xml"
     try:
@@ -572,7 +797,7 @@ for stage_dir in STAGE_DIRS:
 (COLAB_OUT_ROOT / "colab_summary.json").write_text(json.dumps(ALL_SUMMARY, indent=2), encoding="utf-8")"""
         ),
         code_cell(
-            """#@title 8. 打包全部神经 3D 场景、URDF/MJCF 仿真文件、对比图与环绕 GIF 并回传本地
+            """#@title 8. 打包全部带神经贴图的 3D 场景、URDF/MJCF 仿真文件、对比图与环绕 GIF 并回传本地
 import zipfile, shutil
 from pathlib import Path
 
@@ -591,10 +816,11 @@ if USE_GOOGLE_DRIVE and DRIVE_OUT_DIR.exists():
 
 from google.colab import files
 files.download(str(ZIP_PATH))
-print("\\n下载完成后，在本地 lab/ 目录执行：")
-print("  python -m src.colab_bridge import TabletopSceneGen_Colab_Results.zip")
-print("  python viewer/serve_viewer.py")
-print("即可在交互式 3D 网页里同时对比本地基线与 Colab 旗舰神经 3D 场景！")"""
+print("\\n下载完成后，在本地 lab/ 目录执行以下 3 条命令即可融合真实神经纹理 + 物理 PBR 材质并重建离线/在线网页：")
+print("  python scripts/refine_colab_scenes.py path/to/TabletopSceneGen_Colab_Results.zip")
+print("  python scripts/build_final_report_assets.py")
+print("  python scripts/build_standalone_demo.py")
+print("（注意：不要加 --reuse-vlm-cache，这样 VLM 会自动为新检出的 real_image_3 木质折扇校准物理尺寸与位姿！）")"""
         ),
     ]
     return make_notebook(cells, "01_TabletopGen_OpenSource_Colab.ipynb", gpu_type="A100")

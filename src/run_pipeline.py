@@ -41,6 +41,8 @@ from .mesh_io import (
     build_parametric_asset,
     load_mesh,
     make_table_mesh,
+    remove_floating_debris,
+    simplify_mesh_quadric_grid,
 )
 from .physics_sim import validate_scene_physics
 from .renderer import (
@@ -459,17 +461,18 @@ def run_colab_assets_pipeline(
             mask, camera, depth_m=depth_m, T_world_from_cam=T_wc, support_z=table.surface_z
         )
         raw_mesh = load_mesh(mesh_file)
-        # Preserve neural mesh aspect ratio while scaling max extent to lifted metric extent
+        # Preserve neural mesh aspect ratio, UVs & embedded textures while scaling to lifted metric extent
         canon = raw_mesh.canonicalize()
         raw_ext = np.maximum(canon.extents, 1e-4)
         scale_u = float(np.median(est_ext / raw_ext))
         scale_u = max(0.03, min(scale_u, 2.5))
-        canon.vertices = (canon.vertices * scale_u).astype(np.float32)
-        canon = canon.canonicalize()
+        canon = canon.canonicalize(target_extents=(raw_ext * scale_u).tolist())
         canonical_meshes[oid] = canon
 
+        # Use lightweight proxy only for fast 360-deg DRO silhouette optimization; keep full textured mesh for export
+        dro_mesh = simplify_mesh_quadric_grid(canon, target_faces=1800) if len(canon.faces) > 3500 else canon
         res = optimize_object_rotation(
-            canon,
+            dro_mesh,
             target_mask=mask,
             target_rgb=src_rgb_full,
             elevation_deg=camera.elevation_deg,

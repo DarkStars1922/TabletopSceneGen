@@ -120,9 +120,9 @@
       "perspective_url": "/outputs/colab_vlm_refined/real_image_3/render_perspective.png",
       "top_view_url": "/outputs/colab_vlm_refined/real_image_3/render_top_view.png",
       "turntable_url": "/outputs/colab_vlm_refined/real_image_3/turntable.gif",
-      "num_objects": 6,
+      "num_objects": 7,
       "stability_rate": 1.0,
-      "collision_pairs": 2,
+      "collision_pairs": 0,
       "physics_backend": "analytical_rigid_body",
       "scene_dir": "outputs/colab_vlm_refined/real_image_3"
     },
