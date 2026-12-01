@@ -55,12 +55,33 @@ def register_camera(
         raise ValueError("The four tabletop corners must form a visible, convex quadrilateral in physical order.")
 
     world_corners = _table_corners(table)
+    return register_support_camera(corners, _table_corners(table)[:, :2], width, height, fov_y_deg, table.surface_z)
+
+
+def register_support_camera(points, positions_m, width, height, fov_y_deg, surface_z=0.0, *, point_ids=None):
+    """Fit a camera from reviewed corresponding image and metric support-plane points."""
+    import cv2
+
+    image_points = np.asarray(points, dtype=float)
+    xy = np.asarray(positions_m, dtype=float)
+    if (xy.ndim != 2 or xy.shape[1] != 2 or len(xy) < 4 or image_points.shape != xy.shape
+            or not np.isfinite(xy).all() or not np.isfinite(image_points).all()
+            or np.any((image_points < 0) | (image_points > 1))):
+        raise ValueError("Provide at least four matching image points and measured XY positions.")
+    if fov_y_deg is not None and not 10 < fov_y_deg < 130:
+        raise ValueError("fov_y_deg must be between 10 and 130 degrees.")
+    image_points = image_points * [width, height]
+    for coords, min_area in ((image_points, width * height * 0.002), (xy, 0.0001)):
+        hull = cv2.convexHull(coords.astype(np.float32))
+        if len(np.unique(coords, axis=0)) != len(coords) or cv2.contourArea(hull) < min_area:
+            raise ValueError("Use distinct points spread across the support surface.")
+    world_points = np.column_stack((xy, np.full(len(xy), surface_z)))
     if fov_y_deg is None:
         # A rectangle's homography columns describe orthogonal axes with the same metric scale.
-        centered = (image_corners - [width / 2, height / 2]) / height
-        homography = cv2.getPerspectiveTransform(
-            world_corners[:, :2].astype(np.float32), centered.astype(np.float32)
-        )
+        centered = (image_points - [width / 2, height / 2]) / height
+        homography = cv2.findHomography(world_points[:, :2], centered)[0]
+        if homography is None:
+            raise ValueError("The selected points do not define a stable plane.")
         a, b = homography[:, :2].T
         constant = np.array([a[:2] @ b[:2], a[:2] @ a[:2] - b[:2] @ b[:2]])
         coefficient = np.array([a[2] * b[2], a[2] ** 2 - b[2] ** 2])
@@ -75,30 +96,45 @@ def register_camera(
                     fov_y_deg = inferred
     camera = CameraModel(width=width, height=height, fov_y_deg=fov_y_deg)
     _, rotations, translations, _ = cv2.solvePnPGeneric(
-        world_corners, image_corners, camera.intrinsics, None, flags=cv2.SOLVEPNP_IPPE
+        world_points, image_points, camera.intrinsics, None, flags=cv2.SOLVEPNP_IPPE
     )
     candidates = []
     for rotation_vector, translation in zip(rotations, translations):
         rotation_vector, translation = cv2.solvePnPRefineLM(
-            world_corners, image_corners, camera.intrinsics, None, rotation_vector, translation
+            world_points, image_points, camera.intrinsics, None, rotation_vector, translation
         )
         rotation = cv2.Rodrigues(rotation_vector)[0]
         eye = -rotation.T @ translation.ravel()
         forward = rotation[2]
-        table_center = np.array([0., 0., table.surface_z])
+        table_center = np.array([0., 0., surface_z])
         distance = max(.1, float((table_center - eye) @ forward))
         candidate = CameraModel(width, height, fov_y_deg, eye.tolist(),
                                 (eye + forward * distance).tolist(), (-rotation[1]).tolist())
-        projected, depth = candidate.project_points(world_corners)
-        if eye[2] > table.surface_z and np.all(depth > 0):
-            error = float(np.sqrt(np.mean(np.sum((projected - image_corners) ** 2, axis=1))))
-            candidates.append((candidate, error))
+        projected, depth = candidate.project_points(world_points)
+        if eye[2] > surface_z and np.all(depth > 0):
+            offsets = np.linalg.norm(projected - image_points, axis=1)
+            error = float(np.sqrt(np.mean(offsets ** 2)))
+            candidates.append((candidate, error, offsets))
     if not candidates:
         raise ValueError("Camera could not be placed above the table. Check corner ordering and camera field of view.")
-    camera, error = min(candidates, key=lambda candidate: candidate[1])
-    if error > 0.015 * math.hypot(width, height):
-        raise ValueError(f"Corner reprojection error is too large ({error:.1f} px). Check corners and fov_y_deg.")
+    camera, error, offsets = min(candidates, key=lambda candidate: candidate[1])
+    limit = 0.015 * math.hypot(width, height)
+    if error > limit:
+        ids = point_ids if point_ids is not None else range(1, len(offsets) + 1)
+        worst = sorted(zip(ids, offsets), key=lambda pair: -pair[1])[:3]
+        details = ", ".join(f"#{number} ({offset:.1f} px)" for number, offset in worst)
+        raise ValueError(
+            f"Point reprojection error is too large ({error:.1f} px, limit {limit:.1f} px). "
+            f"Largest offsets: {details}. Check point correspondence, measured X/Y and camera field of view."
+        )
     return camera, error
+
+
+def register_view_camera(spec, width, height, table):
+    if "support_points" in spec:
+        return register_support_camera(spec["support_points"], spec["positions_m"], width, height,
+                                       spec.get("fov_y_deg"), table.surface_z)
+    return register_camera(spec["table_corners"], width, height, spec.get("fov_y_deg"), table)
 
 
 def _read_observations(
@@ -137,7 +173,7 @@ def register_views(
         with Image.open(stage_dir / (manifest["source_image"] if index == 0 else spec["image"])) as image:
             width, height = image.size
         try:
-            camera, error = register_camera(spec["table_corners"], width, height, spec["fov_y_deg"], table)
+            camera, error = register_view_camera(spec, width, height, table)
         except ValueError as exc:
             raise ValueError(f"View {index + 1}: {exc}") from exc
         detections = manifest["objects"] if index == 0 else spec["objects"]

@@ -109,6 +109,15 @@ def _write_table_urdf(layout: SceneLayout, table_mesh_rel: str, urdf_path: Path)
   </link>
 </robot>
 """
+    if t.outline_xy_m:
+        from xml.etree import ElementTree as ET
+        tree = ET.fromstring(urdf)
+        collision = tree.find("./link/collision")
+        collision.find("origin").set("xyz", "0 0 0")
+        geometry = collision.find("geometry")
+        geometry.clear()
+        ET.SubElement(geometry, "mesh", filename=table_mesh_rel, scale="1 1 1")
+        urdf = ET.tostring(tree, encoding="unicode")
     urdf_path.parent.mkdir(parents=True, exist_ok=True)
     urdf_path.write_text(urdf, encoding="utf-8")
 
@@ -124,7 +133,12 @@ def _write_mujoco_mjcf(
     asset_lines: List[str] = ['    <mesh name="table_mesh" file="../assets/table.obj"/>']
     body_lines: List[str] = []
 
-    if t.shape == "round":
+    if t.outline_xy_m:
+        table_geom = (
+            '      <geom name="table_collider" type="mesh" mesh="table_mesh" '
+            f'rgba="{tr:.3f} {tg:.3f} {tb:.3f} 1" friction="0.7 0.01 0.001"/>'
+        )
+    elif t.shape == "round":
         table_geom = (
             f'      <geom name="table_collider" type="cylinder" '
             f'pos="0 0 {t.surface_z - t.thickness_m * 0.5:.4f}" '

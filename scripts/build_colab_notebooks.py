@@ -130,16 +130,16 @@ for p in sorted((WORK_DIR / "data/raw_images/real_world").glob("*.png")):
             """#@title 2. 选择 3D 生成模型与待重建场景（A100 强烈推荐 hunyuan3d_2 + ALL_REAL）
 SCENE_SELECTION = "ALL_REAL" #@param ["real_image_2", "real_image_1", "real_image_3", "real_image_4", "ALL_REAL"]
 MULTIVIEW_SCENE = "" #@param {type:"string"}
+SINGLE_PHOTO = "" #@param {type:"string"}
+OBJECT_PROMPT = "baseball cap . computer mouse . bottle . mug . book . box . plate ." #@param {type:"string"}
 MESH_BACKEND = "hunyuan3d_2" #@param ["hunyuan3d_2", "triposr"]
-ENABLE_HUNYUAN_PAINT = True #@param {type:"boolean"}
-HUNYUAN_STEPS = 40 #@param {type:"slider", min:20, max:60, step:5}
+ENABLE_HUNYUAN_PAINT = False #@param {type:"boolean"}
+HUNYUAN_STEPS = 30 #@param {type:"slider", min:20, max:60, step:5}
 BOX_THRESHOLD = 0.22 #@param {type:"slider", min:0.15, max:0.55, step:0.01}
 RUN_TURNTABLE = True #@param {type:"boolean"}
 
-# 如果显存低于 20GB (如 T4)，自动安全降级为轻量模式防止 OOM
-if vram_gb < 20.0 and MESH_BACKEND == "hunyuan3d_2":
-    print("VRAM < 20GB detected -> switching to triposr (safe for T4 15GB).")
-    MESH_BACKEND = "triposr"
+# Keep the selected shape model on small GPUs, with model CPU offload.
+if vram_gb < 20.0:
     ENABLE_HUNYUAN_PAINT = False
 
 SAM_MODEL_ID = "facebook/sam-vit-huge" if vram_gb >= 20.0 else "facebook/sam-vit-base"
@@ -178,6 +178,15 @@ SCENE_PROMPTS = {
 }
 
 SCENES_TO_RUN = list(SCENE_PROMPTS.keys()) if SCENE_SELECTION == "ALL_REAL" else [SCENE_SELECTION]
+if SINGLE_PHOTO.strip() and MULTIVIEW_SCENE.strip():
+    raise ValueError("Choose either SINGLE_PHOTO or MULTIVIEW_SCENE.")
+if SINGLE_PHOTO.strip():
+    photo_dir = (WORK_DIR / "data/raw_images/real_world").resolve()
+    photo = (photo_dir / SINGLE_PHOTO.strip()).resolve()
+    if not photo.is_relative_to(photo_dir) or not photo.is_file():
+        raise ValueError("Set SINGLE_PHOTO to an existing photo in data/raw_images/real_world.")
+    SCENE_PROMPTS["custom_photo"] = {"photo": photo, "prompt": OBJECT_PROMPT, "auto_support": True}
+    SCENES_TO_RUN = ["custom_photo"]
 if MULTIVIEW_SCENE.strip():
     # The Colab bundle already contains everything below data/raw_images/real_world.
     import json
@@ -188,11 +197,13 @@ if MULTIVIEW_SCENE.strip():
     config = json.loads(spec_path.read_text(encoding="utf-8-sig"))
     if len(config["views"]) < 2 or len({view["file"] for view in config["views"]}) != len(config["views"]):
         raise ValueError("List at least two different photos of the same tabletop in views.json.")
-    if config["table"].get("shape", "rect") != "rect":
-        raise ValueError("The multiview workflow requires a rectangular table.")
+    from src.review_points import load_approval
+    approval = load_approval(spec_path.parent, config)
+    if approval is None and config["table"].get("shape", "rect") != "rect":
+        raise ValueError("A non-rectangular surface requires approved support points.")
     SCENE_PROMPTS[sid] = {
-        **config, "views_dir": spec_path.parent,
-        "table": {**config["table"], "shape": "rect"},
+        **config, "views_dir": spec_path.parent, "point_approval": approval,
+        "table": {"shape": "rect", **config["table"]},
     }
     SCENES_TO_RUN = [sid]
 print("Queued scenes:", SCENES_TO_RUN)"""
@@ -267,10 +278,39 @@ def box_iou_xyxy(a, b):
     return inter / max(area_a + area_b - inter, 1e-6)
 
 
+def segment_support(image, cfg):
+    from src.support_surface import support_contour
+
+    prompt = cfg.get("table_prompt", "tabletop . desk surface . wooden chair seat . chair seat .")
+    inputs = gdino_proc(images=image, text=prompt, return_tensors="pt").to(device)
+    with torch.no_grad():
+        predictions = gdino_model(**inputs)
+    detected = gdino_proc.post_process_grounded_object_detection(
+        predictions, inputs.input_ids, threshold=0.22, text_threshold=0.2,
+        target_sizes=[(image.height, image.width)],
+    )[0]
+    order = torch.argsort(detected["scores"], descending=True).tolist()
+    labels = detected.get("text_labels", detected["labels"])
+    candidates = []
+    for index in order[:6]:
+        box = detected["boxes"][index].cpu().tolist()
+        inputs = sam_proc(image, input_boxes=[[[box]]], return_tensors="pt").to(device)
+        with torch.no_grad():
+            segmented = sam_model(**inputs)
+        masks = sam_proc.image_processor.post_process_masks(
+            segmented.pred_masks.cpu(), inputs["original_sizes"].cpu(), inputs["reshaped_input_sizes"].cpu()
+        )[0][0]
+        for candidate in torch.argsort(segmented.iou_scores[0, 0], descending=True).tolist():
+            mask = masks[candidate].numpy().astype(bool)
+            if support_contour(mask) is not None:
+                candidates.append((mask, str(labels[index])))
+    return candidates
+
+
 def process_view(scene_id: str, cfg: dict, img_path: Path, stage_dir: Path, primary: bool) -> dict:
     from PIL import ImageOps
     with Image.open(img_path) as source:
-        image = ImageOps.exif_transpose(source).convert("RGB") if "views" in cfg else source.convert("RGB")
+        image = ImageOps.exif_transpose(source).convert("RGB")
     max_side = 1280
     if max(image.size) > max_side:
         scale = max_side / max(image.size)
@@ -282,6 +322,9 @@ def process_view(scene_id: str, cfg: dict, img_path: Path, stage_dir: Path, prim
     for sub in folders:
         (stage_dir / sub).mkdir(parents=True, exist_ok=True)
     image.save(stage_dir / "input_resized.png")
+
+    if primary:
+        support_candidates = segment_support(image, cfg)
 
     # 1) GroundingDINO 物体检测
     inputs = gdino_proc(images=image, text=cfg["prompt"], return_tensors="pt").to(device)
@@ -298,7 +341,8 @@ def process_view(scene_id: str, cfg: dict, img_path: Path, stage_dir: Path, prim
         label = str(res.get("text_labels", res["labels"])[idx]).strip()
         score = float(res["scores"][idx])
         area_ratio = ((box[2] - box[0]) * (box[3] - box[1])) / (W * H)
-        if area_ratio > 0.28 or area_ratio < 0.0003:
+        max_object_area = 0.42 if cfg.get("auto_support") else 0.28
+        if area_ratio > max_object_area or area_ratio < 0.0003:
             continue
         if any(box_iou_xyxy(box, k["box"]) > 0.72 for k in kept):
             continue
@@ -349,24 +393,6 @@ def process_view(scene_id: str, cfg: dict, img_path: Path, stage_dir: Path, prim
 
     if not primary:
         return {"objects": objects_meta}
-    # 3) 桌面区域分割 + Depth Anything V2 尺度深度
-    t_in = gdino_proc(images=image, text=cfg["table_prompt"], return_tensors="pt").to(device)
-    with torch.no_grad():
-        t_out = gdino_model(**t_in)
-    t_res = gdino_proc.post_process_grounded_object_detection(
-        t_out, t_in.input_ids, threshold=0.22, text_threshold=0.2, target_sizes=[(H, W)]
-    )[0]
-    if len(t_res["boxes"]) > 0:
-        t_box = t_res["boxes"][0].cpu().tolist()
-        ts_in = sam_proc(image, input_boxes=[[[t_box]]], return_tensors="pt").to(device)
-        with torch.no_grad():
-            ts_out = sam_model(**ts_in)
-        t_masks = sam_proc.image_processor.post_process_masks(
-            ts_out.pred_masks.cpu(), ts_in["original_sizes"].cpu(), ts_in["reshaped_input_sizes"].cpu()
-        )[0][0]
-        t_mask = t_masks[int(torch.argmax(ts_out.iou_scores[0, 0]).item())].numpy().astype(np.uint8) * 255
-        Image.fromarray(t_mask).save(stage_dir / "table_mask.png")
-
     d_in = depth_proc(images=image, return_tensors="pt").to(device)
     with torch.no_grad():
         d_out = depth_model(**d_in)
@@ -375,16 +401,47 @@ def process_view(scene_id: str, cfg: dict, img_path: Path, stage_dir: Path, prim
     ).squeeze().cpu().numpy().astype(np.float32)
     np.save(stage_dir / "depth.npy", depth_pred)
 
+    from src.scene_schema import CameraModel
+    from src.support_surface import describe_support, choose_support
+
+    table = dict(cfg.get("table", {}))
+    camera_cfg = cfg.get("camera", {})
+    camera = CameraModel(width=W, height=H, fov_y_deg=camera_cfg.get("fov_y_deg", 45.0))
+    object_masks = [np.asarray(Image.open(stage_dir / obj["mask_file"])) > 127 for obj in objects_meta]
+    support_mask, support_label = choose_support(support_candidates, object_masks, depth_pred.shape)
+    foreground = np.logical_or.reduce(object_masks) if object_masks else np.zeros_like(support_mask)
+    support, plane_mask = describe_support(support_mask, depth_pred, camera, foreground)
+    support["label"] = support_label
+    print("Detected support:", support)
+    Image.fromarray(support_mask.astype(np.uint8) * 255).save(stage_dir / "support_mask.png")
+    if plane_mask.any():
+        Image.fromarray(plane_mask.astype(np.uint8) * 255).save(stage_dir / "table_mask.png")
+    if cfg.get("auto_support"):
+        fallback = "oval" if support.get("shape") == "rounded" else "rect"
+        shape = support["shape"] if support["shape"] in ("rect", "round", "oval") else fallback
+        size = support.get("size_m_estimate", [.72, .72])
+        if shape == "round":
+            size = [sum(size) / 2] * 2
+        table = {"shape": shape, "width_m": size[0], "depth_m": size[1],
+                 "pedestal_style": "four_legs", **table}
+        support["use_estimated_plane"] = True
+        support["used_fallback_shape"] = support["shape"] not in ("rect", "round", "oval")
+
     stage_manifest = {
         "scene_id": scene_id,
         "source_image": "input_resized.png",
         "camera": {**cfg.get("camera", {}), "width": 640, "height": int(round(640 * H / W))},
-        "table": cfg["table"],
+        "table": table,
+        "support_surface": support,
         "objects": objects_meta,
     }
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
-    axes[0].imshow(image); axes[0].set_title(f"{scene_id}: Input ({len(objects_meta)} objs)"); axes[0].axis("off")
+    axes[0].imshow(image)
+    if support_mask.any() and not support_mask.all():
+        axes[0].contour(support_mask, levels=[0.5], colors=["#04e4bb"], linewidths=1.5)
+    axes[0].set_title(f"Support: {support['shape']}")
+    axes[0].axis("off")
     overlay = rgb_np.copy()
     cmap = plt.get_cmap("tab10")
     for idx, o in enumerate(objects_meta):
@@ -406,10 +463,10 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
     if stage_dir.exists():
         shutil.rmtree(stage_dir)
     if "views" not in cfg:
-        photo = WORK_DIR / "data/raw_images/real_world" / f"{scene_id}.png"
+        photo = cfg.get("photo", WORK_DIR / "data/raw_images/real_world" / f"{scene_id}.png")
         manifest = process_view(scene_id, cfg, photo, stage_dir, primary=True)
     else:
-        from src.multiview import register_camera
+        from src.multiview import register_view_camera
         from src.scene_schema import TableGeometry
         from PIL import ImageOps
 
@@ -427,13 +484,18 @@ def run_stage1_and_stage2(scene_id: str) -> Path:
                 fov = float(fov)
             with Image.open(photo) as source:
                 width, height = ImageOps.exif_transpose(source).size
+            approval = cfg["point_approval"]
+            if approval is None:
+                entry = {"table_corners": view["table_corners"]}
+            else:
+                entry = {"support_points": approval["views"][view["file"]],
+                         "positions_m": approval["positions_m"]}
+            entry["fov_y_deg"] = fov
             try:
-                registered_camera, _ = register_camera(view["table_corners"], width, height, fov, table)
+                registered_camera, _ = register_view_camera(entry, width, height, table)
             except ValueError as exc:
                 raise ValueError(f"{view['file']}: {exc}") from exc
-            entry = {
-                "table_corners": view["table_corners"], "fov_y_deg": registered_camera.fov_y_deg,
-            }
+            entry["fov_y_deg"] = registered_camera.fov_y_deg
             if index == 0:
                 manifest = process_view(scene_id, cfg, photo, stage_dir, primary=True)
                 if not manifest["objects"]:
@@ -476,49 +538,12 @@ if "STAGE_DIRS" not in globals() or not STAGE_DIRS:
 if MESH_BACKEND == "hunyuan3d_2":
     if "/content/Hunyuan3D-2" not in sys.path:
         sys.path.insert(0, "/content/Hunyuan3D-2")
-    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
-
-    print("Loading tencent/Hunyuan3D-2 Shape Pipeline onto GPU...")
-    shape_pipe = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
-        "tencent/Hunyuan3D-2", torch_dtype=torch.float16, device=device
-    )
-
-    paint_pipe = None
-    if ENABLE_HUNYUAN_PAINT:
-        try:
-            from hy3dgen.texgen import Hunyuan3DPaintPipeline
-            print("Loading tencent/Hunyuan3D-2 Paint Pipeline (PBR Texture)...")
-            paint_pipe = Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")
-        except Exception as e:
-            print(f"[Notice] Paint pipeline unavailable ({e}); using clean shape + mean/crop vertex coloring.")
-            paint_pipe = None
-
+    from src.hunyuan_backend import load_shape_pipeline, generate_stage_meshes
+    shape_pipe = load_shape_pipeline()
     for stage_dir in STAGE_DIRS:
-        manifest = json.loads((stage_dir / "stage_manifest.json").read_text(encoding="utf-8"))
-        print(f"\\n=== [Hunyuan3D-2] Reconstructing {manifest['scene_id']} ({len(manifest['objects'])} objects) ===")
-        for obj in manifest["objects"]:
-            crop_im = Image.open(stage_dir / obj["crop_file"]).convert("RGBA")
-            mesh = shape_pipe(
-                image=crop_im,
-                num_inference_steps=int(HUNYUAN_STEPS),
-                octree_resolution=256,
-                generator=torch.manual_seed(42),
-            )[0]
-            if paint_pipe is not None:
-                try:
-                    mesh = paint_pipe(mesh, image=crop_im)
-                except Exception as pe:
-                    print(f"  [Warn] Paint skipped for {obj['id']}: {pe}")
-            # 如果未烘焙纹理，写入实例主色作为顶点色，保证所有查看器清晰着色
-            if isinstance(mesh, trimesh.Trimesh) and getattr(mesh.visual, "kind", None) != "texture":
-                rgba = [int(c * 255) for c in obj["color_rgb"]] + [255]
-                mesh.visual.vertex_colors = np.tile(np.array(rgba, dtype=np.uint8), (len(mesh.vertices), 1))
-            mesh.export(str(stage_dir / obj["mesh_file"]))
-            print(f"  [OK] {obj['id']} -> exported {obj['mesh_file']}")
-
+        generate_stage_meshes(shape_pipe, stage_dir, steps=int(HUNYUAN_STEPS))
     del shape_pipe
-    if paint_pipe is not None:
-        del paint_pipe
+
 else:
     if "/content/TripoSR" not in sys.path:
         sys.path.insert(0, "/content/TripoSR")
@@ -610,7 +635,7 @@ for stage_dir in STAGE_DIRS:
         mpath = stage_dir / obj["mesh_file"]
         hi_copy = hi_dir / mpath.name
         shutil.copy2(mpath, hi_copy)
-        f_old, f_new = decimate_glb_preserve_color(hi_copy, mpath, obj["color_rgb"], target_faces=1500)
+        f_old, f_new = decimate_glb_preserve_color(hi_copy, mpath, obj["color_rgb"], target_faces=6000)
         print(f"  {obj['id']}: {f_old} -> {f_new} faces")
 
     print(f"=== Running DRO + Collision-Free Layout + PyBullet Physics for {sid} ===")

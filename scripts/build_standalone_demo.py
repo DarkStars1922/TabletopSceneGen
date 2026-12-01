@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 from PIL import Image
 
 LAB_ROOT = Path(__file__).resolve().parent.parent
+GRAVITY_SCRIPT = (LAB_ROOT / "viewer" / "gravity_preview.js").read_text(encoding="utf-8-sig")
 
 
 def _img_to_data_url(path: Path, max_w: int = 860, quality: int = 84) -> str:
@@ -34,12 +35,19 @@ def _glb_to_b64(path: Path) -> str:
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-def build_standalone_html(lab_root: Path) -> Path:
+def build_standalone_html(lab_root: Path, scene_dir: Path | None = None, output: Path | None = None) -> Path:
+    import sys
+    if str(LAB_ROOT) not in sys.path:
+        sys.path.insert(0, str(LAB_ROOT))
+    from src.browser_physics import build_gravity_payload
     ref_root = lab_root / "outputs" / "colab_vlm_refined"
     scenes_payload: List[Dict[str, Any]] = []
 
-    for sid in ["real_image_2", "real_image_1", "real_image_3", "real_image_4"]:
-        sdir = ref_root / sid
+    scene_dirs = [scene_dir] if scene_dir is not None else [
+        ref_root / sid for sid in ("real_image_2", "real_image_1", "real_image_3", "real_image_4")
+    ]
+    for sdir in scene_dirs:
+        sid = sdir.name
         glb_path = sdir / "scene_assembled.glb"
         layout_path = sdir / "scene_layout.json"
         if not glb_path.exists() or not layout_path.exists():
@@ -49,6 +57,8 @@ def build_standalone_html(lab_root: Path) -> Path:
         phys = json.loads((sdir / "physics_report.json").read_text(encoding="utf-8")) if (sdir / "physics_report.json").exists() else {}
         metrics = json.loads((sdir / "scene_metrics.json").read_text(encoding="utf-8")) if (sdir / "scene_metrics.json").exists() else {}
         src_img = lab_root / layout["source_image"]
+        if not src_img.is_file() and (sdir / "reference_photo.png").is_file():
+            src_img = sdir / "reference_photo.png"
 
         scenes_payload.append(
             {
@@ -56,6 +66,7 @@ def build_standalone_html(lab_root: Path) -> Path:
                 "label": layout.get("metadata", {}).get("display_title", sid),
                 "pipeline_mode": layout.get("pipeline_mode", "colab_vlm_refined"),
                 "layout": layout,
+                "gravity": build_gravity_payload(sdir, layout),
                 "physics": {
                     "stability_rate": phys.get("stability_rate", 1.0),
                     "collision_pairs": phys.get("collision_pairs", 0),
@@ -330,6 +341,9 @@ def build_standalone_html(lab_root: Path) -> Path:
       <button id="btn-bbox">AABBs</button>
       <button id="btn-grid">Grid</button>
       <button id="btn-wire">Wireframe</button>
+      <button id="btn-drop" disabled>重力落下</button>
+      <button id="btn-pause" disabled>暂停</button>
+      <button id="btn-reset-physics" disabled>恢复摆放</button>
     </div>
   </header>
 
@@ -387,6 +401,7 @@ def build_standalone_html(lab_root: Path) -> Path:
   </script>
   <script type="module">
     import * as THREE from "three";
+    import * as CANNON from "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js";
     import {{ OrbitControls }} from "three/addons/controls/OrbitControls.js";
     import {{ GLTFLoader }} from "three/addons/loaders/GLTFLoader.js";
 
@@ -681,9 +696,11 @@ def build_standalone_html(lab_root: Path) -> Path:
       }}
     }}
 
+{GRAVITY_SCRIPT}
     function loadScene(idx) {{
       const entry = SCENES[idx];
       if (!entry) return;
+      resetGravity();
       currentScene = entry;
       selectedId = null;
       statusToast.textContent = `Parsing embedded PBR scene ${{entry.scene_id}}...`;
@@ -739,6 +756,7 @@ def build_standalone_html(lab_root: Path) -> Path:
             }}
           }}
           scene.add(loadedRoot);
+          dropButton.disabled = !entry.gravity;
           const floorY = -(layout.table.height_m || 0.72);
           studioFloor.position.y = floorY - 0.002;
           contactShadowDisc.position.y = floorY - 0.0005;
@@ -815,6 +833,7 @@ def build_standalone_html(lab_root: Path) -> Path:
     function animate() {{
       requestAnimationFrame(animate);
       controls.update();
+      stepGravity();
       renderer.render(scene, camera);
     }}
     animate();
@@ -822,11 +841,19 @@ def build_standalone_html(lab_root: Path) -> Path:
 </body>
 </html>
 """
-    out_path = lab_root / "demo_standalone.html"
+    if not scenes_payload:
+        raise ValueError("No scene_assembled.glb and scene_layout.json found in the selected scene.")
+    out_path = output or (lab_root / "demo_standalone.html")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
     return out_path
 
 
 if __name__ == "__main__":
-    p = build_standalone_html(LAB_ROOT)
+    import argparse
+    parser = argparse.ArgumentParser(description="Create a self-contained HTML scene viewer.")
+    parser.add_argument("--scene-dir", type=Path, help="Directory containing an assembled scene")
+    parser.add_argument("--out", type=Path, help="Output HTML path")
+    args = parser.parse_args()
+    p = build_standalone_html(LAB_ROOT, args.scene_dir, args.out)
     print(f"Built zero-server Studio PBR standalone demo -> {p} ({p.stat().st_size / (1024*1024):.2f} MB)")

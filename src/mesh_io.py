@@ -1824,8 +1824,37 @@ def make_ridged_plate_mesh(
     return mesh
 
 
+def make_support_outline_mesh(table_cfg: Any) -> TriangleMesh:
+    """Extrude a convex observed footprint into a support slab in the shared world frame."""
+    from scipy.spatial import ConvexHull
+
+    ring = np.asarray(table_cfg.outline_xy_m, dtype=float)
+    if ring.ndim != 2 or ring.shape[1] != 2 or len(ring) < 3 or not np.isfinite(ring).all():
+        raise ValueError("The support footprint requires at least three finite XY points.")
+    if table_cfg.thickness_m <= 0:
+        raise ValueError("Support thickness must be positive.")
+    ring = ring[ConvexHull(ring).vertices]
+    count = len(ring)
+    center = ring.mean(axis=0)
+    z = float(table_cfg.surface_z)
+    thickness = float(table_cfg.thickness_m)
+    vertices = np.vstack((
+        np.column_stack((ring, np.full(count, z))),
+        np.column_stack((ring, np.full(count, z - thickness))),
+        [*center, z], [*center, z - thickness],
+    ))
+    faces = []
+    for i in range(count):
+        j = (i + 1) % count
+        faces.extend([[2 * count, i, j], [2 * count + 1, count + j, count + i],
+                      [i, count + i, count + j], [i, count + j, j]])
+    return TriangleMesh(vertices, np.array(faces), vertex_colors=np.array(table_cfg.color_rgb), name="table")
+
+
 def make_table_mesh(table_cfg: Any, high_craft_pbr: bool = True) -> TriangleMesh:
     """Build high-craft PBR tabletop + edge banding + legs/pedestal with top flush at z = surface_z."""
+    if getattr(table_cfg, "outline_xy_m", None):
+        return make_support_outline_mesh(table_cfg)
     if high_craft_pbr:
         try:
             from .pbr_materials import build_pbr_table_mesh
