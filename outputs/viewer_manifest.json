@@ -75,7 +75,7 @@
     {
       "id": "colab_vlm_refined__real_image_1",
       "scene_id": "real_image_1",
-      "label": "real_image_1 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+      "label": "real_image_1 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
       "pipeline_mode": "colab_vlm_refined",
       "source_image": "data/raw_images/real_world/real_image_1.png",
       "glb_url": "/outputs/colab_vlm_refined/real_image_1/scene_assembled.glb",
@@ -93,7 +93,7 @@
     {
       "id": "colab_vlm_refined__real_image_2",
       "scene_id": "real_image_2",
-      "label": "real_image_2 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+      "label": "real_image_2 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
       "pipeline_mode": "colab_vlm_refined",
       "source_image": "data/raw_images/real_world/real_image_2.png",
       "glb_url": "/outputs/colab_vlm_refined/real_image_2/scene_assembled.glb",
@@ -111,7 +111,7 @@
     {
       "id": "colab_vlm_refined__real_image_3",
       "scene_id": "real_image_3",
-      "label": "real_image_3 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+      "label": "real_image_3 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
       "pipeline_mode": "colab_vlm_refined",
       "source_image": "data/raw_images/real_world/real_image_3.png",
       "glb_url": "/outputs/colab_vlm_refined/real_image_3/scene_assembled.glb",
@@ -129,7 +129,7 @@
     {
       "id": "colab_vlm_refined__real_image_4",
       "scene_id": "real_image_4",
-      "label": "real_image_4 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+      "label": "real_image_4 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
       "pipeline_mode": "colab_vlm_refined",
       "source_image": "data/raw_images/real_world/real_image_4.png",
       "glb_url": "/outputs/colab_vlm_refined/real_image_4/scene_assembled.glb",

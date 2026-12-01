@@ -17,41 +17,41 @@
       <geom name="table_visual" type="mesh" mesh="table_mesh" rgba="0.720 0.560 0.390 1" contype="0" conaffinity="0"/>
       <geom name="table_collider" type="box" pos="0 0 -0.0140" size="0.4600 0.2400 0.0140" rgba="0.720 0.560 0.390 1" friction="0.7 0.01 0.001"/>
     </body>
-    <body name="00_ceramic_mug" pos="0.09004 -0.15067 0.00000" quat="-0.99399 -0.00000 0.00000 0.10951">
+    <body name="00_ceramic_mug" pos="0.09025 -0.15055 0.00000" quat="-0.99399 -0.00000 0.00000 0.10951">
       <freejoint name="00_ceramic_mug_free"/>
       <inertial pos="0 0 0.05235" mass="0.3600" diaginertia="0.000726 0.000920 0.000989"/>
-      <geom name="00_ceramic_mug_visual" type="mesh" mesh="00_ceramic_mug_mesh" rgba="0.730 0.710 0.607 1" contype="0" conaffinity="0"/>
-      <geom name="00_ceramic_mug_col" type="box" pos="0 0 0.05235" size="0.06739 0.05525 0.05130" rgba="0.730 0.710 0.607 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="00_ceramic_mug_visual" type="mesh" mesh="00_ceramic_mug_mesh" rgba="0.850 0.830 0.800 1" contype="0" conaffinity="0"/>
+      <geom name="00_ceramic_mug_col" type="box" pos="0 0 0.05235" size="0.06739 0.05520 0.05130" rgba="0.850 0.830 0.800 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="01_scissors" pos="0.26391 0.02736 0.00000" quat="0.96201 0.00000 0.00000 0.27301">
+    <body name="01_scissors" pos="0.26392 0.02741 0.00000" quat="0.96201 0.00000 0.00000 0.27301">
       <freejoint name="01_scissors_free"/>
       <inertial pos="0 0 0.00670" mass="0.0950" diaginertia="0.000067 0.000404 0.000469"/>
-      <geom name="01_scissors_visual" type="mesh" mesh="01_scissors_mesh" rgba="0.362 0.353 0.231 1" contype="0" conaffinity="0"/>
-      <geom name="01_scissors_col" type="box" pos="0 0 0.00670" size="0.10824 0.04382 0.00657" rgba="0.362 0.353 0.231 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="01_scissors_visual" type="mesh" mesh="01_scissors_mesh" rgba="0.480 0.653 0.272 1" contype="0" conaffinity="0"/>
+      <geom name="01_scissors_col" type="box" pos="0 0 0.00670" size="0.10824 0.04382 0.00657" rgba="0.480 0.653 0.272 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="02_green_tissue_box" pos="0.28777 0.18352 0.00000" quat="0.02209 0.00000 0.00000 0.99976">
+    <body name="02_green_tissue_box" pos="0.28734 0.18356 0.00000" quat="0.02209 0.00000 0.00000 0.99976">
       <freejoint name="02_green_tissue_box_free"/>
-      <inertial pos="0 0 0.06020" mass="0.1700" diaginertia="0.000384 0.000519 0.000493"/>
-      <geom name="02_green_tissue_box_visual" type="mesh" mesh="02_green_tissue_box_mesh" rgba="0.562 0.649 0.337 1" contype="0" conaffinity="0"/>
-      <geom name="02_green_tissue_box_col" type="box" pos="0 0 0.06020" size="0.07147 0.05390 0.05900" rgba="0.562 0.649 0.337 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.06015" mass="0.1700" diaginertia="0.000383 0.000520 0.000493"/>
+      <geom name="02_green_tissue_box_visual" type="mesh" mesh="02_green_tissue_box_mesh" rgba="0.620 0.840 0.240 1" contype="0" conaffinity="0"/>
+      <geom name="02_green_tissue_box_col" type="box" pos="0 0 0.06015" size="0.07152 0.05386 0.05895" rgba="0.620 0.840 0.240 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="03_black_massage_gun" pos="0.04140 0.10560 0.00000" quat="1.00000 0.00000 0.00000 0.00000">
       <freejoint name="03_black_massage_gun_free"/>
-      <inertial pos="0 0 0.03070" mass="0.4800" diaginertia="0.001096 0.001095 0.001889"/>
-      <geom name="03_black_massage_gun_visual" type="mesh" mesh="03_black_massage_gun_mesh" rgba="0.222 0.223 0.189 1" contype="0" conaffinity="0"/>
-      <geom name="03_black_massage_gun_col" type="box" pos="0 0 0.03070" size="0.07373 0.07378 0.03009" rgba="0.222 0.223 0.189 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.03065" mass="0.4800" diaginertia="0.001096 0.001095 0.001890"/>
+      <geom name="03_black_massage_gun_visual" type="mesh" mesh="03_black_massage_gun_mesh" rgba="0.167 0.171 0.181 1" contype="0" conaffinity="0"/>
+      <geom name="03_black_massage_gun_col" type="box" pos="0 0 0.03065" size="0.07373 0.07382 0.03004" rgba="0.167 0.171 0.181 0.0" friction="0.600 0.005 0.0005"/>
     </body>
-    <body name="04_remote_control" pos="0.26064 -0.15838 0.00000" quat="-0.93535 -0.00000 0.00000 0.35373">
+    <body name="04_remote_control" pos="0.26085 -0.15838 0.00000" quat="-0.93535 -0.00000 0.00000 0.35373">
       <freejoint name="04_remote_control_free"/>
       <inertial pos="0 0 0.00895" mass="0.0950" diaginertia="0.000227 0.000051 0.000273"/>
-      <geom name="04_remote_control_visual" type="mesh" mesh="04_remote_control_mesh" rgba="0.536 0.477 0.344 1" contype="0" conaffinity="0"/>
-      <geom name="04_remote_control_col" type="box" pos="0 0 0.00895" size="0.03754 0.08078 0.00877" rgba="0.536 0.477 0.344 0.0" friction="0.600 0.005 0.0005"/>
+      <geom name="04_remote_control_visual" type="mesh" mesh="04_remote_control_mesh" rgba="0.838 0.798 0.698 1" contype="0" conaffinity="0"/>
+      <geom name="04_remote_control_col" type="box" pos="0 0 0.00895" size="0.03754 0.08078 0.00877" rgba="0.838 0.798 0.698 0.0" friction="0.600 0.005 0.0005"/>
     </body>
     <body name="05_white_lint_roller" pos="-0.26220 0.07200 0.00000" quat="-0.99789 -0.00000 0.00000 0.06499">
       <freejoint name="05_white_lint_roller_free"/>
-      <inertial pos="0 0 0.02295" mass="0.1600" diaginertia="0.000548 0.000931 0.001423"/>
-      <geom name="05_white_lint_roller_visual" type="mesh" mesh="05_white_lint_roller_mesh" rgba="0.717 0.712 0.644 1" contype="0" conaffinity="0"/>
-      <geom name="05_white_lint_roller_col" type="box" pos="0 0 0.02295" size="0.12490 0.09480 0.02249" rgba="0.717 0.712 0.644 0.0" friction="0.600 0.005 0.0005"/>
+      <inertial pos="0 0 0.02275" mass="0.1600" diaginertia="0.000547 0.000932 0.001423"/>
+      <geom name="05_white_lint_roller_visual" type="mesh" mesh="05_white_lint_roller_mesh" rgba="0.938 0.933 0.913 1" contype="0" conaffinity="0"/>
+      <geom name="05_white_lint_roller_col" type="box" pos="0 0 0.02275" size="0.12499 0.09475 0.02229" rgba="0.938 0.933 0.913 0.0" friction="0.600 0.005 0.0005"/>
     </body>
   </worldbody>
 </mujoco>

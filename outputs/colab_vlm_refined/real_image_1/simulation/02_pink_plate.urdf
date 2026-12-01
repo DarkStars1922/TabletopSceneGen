@@ -2,7 +2,7 @@
 <robot name="02_pink_plate">
   <link name="base_link">
     <inertial>
-      <origin xyz="0.00000 0.00000 0.01780" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.01776" rpy="0 0 0"/>
       <mass value="0.1400"/>
       <inertia ixx="0.000259" ixy="0.0" ixz="0.0" iyy="0.000259" iyz="0.0" izz="0.000489"/>
     </inertial>
@@ -12,7 +12,7 @@
         <mesh filename="../assets/02_pink_plate.obj" scale="1.00000 1.00000 1.00000"/>
       </geometry>
       <material name="02_pink_plate_mat">
-        <color rgba="0.832 0.620 0.618 1.0"/>
+        <color rgba="0.950 0.670 0.690 1.0"/>
       </material>
     </visual>
     <collision>

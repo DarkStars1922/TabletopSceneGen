@@ -12,7 +12,7 @@
       "reason": "Overlapping detection of the left fruit in 07_banana."
     }
   ],
-  "collisions_before": 6,
+  "collisions_before": 5,
   "collisions_after": 0,
   "max_penetration_mm": 0.0,
   "stability_rate": 1.0,

@@ -14,7 +14,7 @@
   ],
   "collisions_before": 3,
   "collisions_after": 2,
-  "max_penetration_mm": 1.293,
+  "max_penetration_mm": 1.249,
   "stability_rate": 1.0,
   "vlm_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation."
 }

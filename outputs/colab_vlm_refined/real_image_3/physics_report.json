@@ -6,8 +6,8 @@
   "stable_objects": 6,
   "stability_rate": 1.0,
   "collision_pairs": 2,
-  "max_penetration_mm": 1.2933452902088027,
-  "mean_displacement_mm": 0.549434119721307,
+  "max_penetration_mm": 1.2491812202333197,
+  "mean_displacement_mm": 0.5306648984903186,
   "per_object": [
     {
       "instance_id": "00_ceramic_mug",
@@ -20,19 +20,19 @@
     },
     {
       "instance_id": "01_scissors",
-      "displacement_m": 0.0010993434966774824,
-      "tilt_deg": 1.136154642997132,
+      "displacement_m": 0.0010618040371983216,
+      "tilt_deg": 1.0973678419929604,
       "floating_gap_m": 0.0,
-      "max_penetration_m": 0.0012933452902088027,
+      "max_penetration_m": 0.0012491812202333197,
       "in_table_bounds": true,
       "stable": true
     },
     {
       "instance_id": "02_green_tissue_box",
-      "displacement_m": 0.0010993434966774824,
-      "tilt_deg": 0.9237357828619158,
+      "displacement_m": 0.0010618040371983216,
+      "tilt_deg": 0.8929930738642281,
       "floating_gap_m": 0.0,
-      "max_penetration_m": 0.0012933452902088027,
+      "max_penetration_m": 0.0012491812202333197,
       "in_table_bounds": true,
       "stable": true
     },
@@ -47,10 +47,10 @@
     },
     {
       "instance_id": "04_remote_control",
-      "displacement_m": 0.0010979177249728772,
-      "tilt_deg": 1.3246995594234925,
+      "displacement_m": 0.0010603813165452683,
+      "tilt_deg": 1.2794250892044476,
       "floating_gap_m": 0.0,
-      "max_penetration_m": 0.0012916679117327967,
+      "max_penetration_m": 0.0012475074312297274,
       "in_table_bounds": true,
       "stable": true
     },

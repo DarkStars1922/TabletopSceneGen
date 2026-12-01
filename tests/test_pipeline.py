@@ -28,13 +28,15 @@ from src.mesh_io import (
     load_obj,
     make_box,
     make_lint_roller_mesh,
+    make_table_mesh,
     rotate_mesh_z,
     save_glb,
     save_obj,
     save_scene_glb,
 )
+from src.pbr_materials import enhance_object_pbr
 from src.physics_sim import validate_physics_analytical
-from src.renderer import render_mesh_software
+from src.renderer import render_mesh_software, render_scene_pbr
 from src.rotation_optimizer import optimize_object_rotation
 from src.scene_assembler import assemble_and_export_scene
 from src.scene_schema import CameraModel, ObjectInstance, ObjectPose, SceneLayout, TableGeometry
@@ -170,6 +172,34 @@ class TestTabletopPipeline(unittest.TestCase):
             nb = json.loads(nb_path.read_text(encoding="utf-8"))
             self.assertEqual(nb["nbformat"], 4)
             self.assertGreaterEqual(len(nb["cells"]), 5)
+
+    def test_multipart_pbr_glb_and_renderer(self) -> None:
+        import struct
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            table = make_table_mesh(TableGeometry(shape="oval", width_m=0.92, depth_m=0.48, pedestal_style="shelf_oval"))
+            self.assertGreaterEqual(len(table.iter_primitives()), 4)
+
+            jug_raw = build_parametric_asset("water_bottle", (0.14, 0.14, 0.22), (0.25, 0.22, 0.20), "02_dark_water_bottle")
+            jug_pbr, mat_desc = enhance_object_pbr(jug_raw, "02_dark_water_bottle", "Smoked jug", "water bottle", "real_image_4")
+            self.assertIn("Glass", mat_desc)
+            self.assertGreaterEqual(len(jug_pbr.iter_primitives()), 2)
+
+            out_glb = tdir / "pbr_scene.glb"
+            save_scene_glb([("table", table), ("02_dark_water_bottle", jug_pbr)], out_glb)
+            raw = out_glb.read_bytes()
+            jlen, _ = struct.unpack_from("<II", raw, 12)
+            gltf = json.loads(raw[20 : 20 + jlen].decode("utf-8"))
+            self.assertGreaterEqual(len(gltf["materials"]), 3)
+            self.assertGreaterEqual(len(gltf.get("textures", [])), 1)
+            self.assertIn("KHR_materials_transmission", gltf.get("extensionsUsed", []))
+            self.assertIn("KHR_materials_clearcoat", gltf.get("extensionsUsed", []))
+
+            cam = CameraModel(width=160, height=120, fov_y_deg=45.0, eye=[0.0, -0.9, 0.7], target=[0.0, 0.0, 0.05])
+            rgb, alpha, _ = render_scene_pbr(table, [jug_pbr], cam, ssaa=1)
+            self.assertEqual(rgb.shape, (120, 160, 3))
+            self.assertGreater(float(alpha.mean()), 0.15)
 
 
 if __name__ == "__main__":

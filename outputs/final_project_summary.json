@@ -61,7 +61,7 @@
     },
     "colab_vlm_refined_mean": {
       "mean_collisions": 0.5,
-      "mean_max_pen_mm": 0.32,
+      "mean_max_pen_mm": 0.31,
       "mean_stability_rate": 1.0,
       "total_outliers_removed": 4
     },
@@ -123,7 +123,7 @@
         "objects": 6,
         "rejected_outliers": 2,
         "collisions": 2,
-        "max_pen_mm": 1.2933452902088027,
+        "max_pen_mm": 1.2491812202333197,
         "stability_rate": 1.0,
         "vlm_notes": "All six retained objects rest directly on the tabletop. The scissors were resized to a plausible handheld length; the background appliance and duplicate roller head were excluded from simulation."
       },

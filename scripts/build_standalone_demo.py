@@ -1,8 +1,8 @@
 """Build a zero-server, double-click-openable `demo_standalone.html` embedding all 4 refined
-Hunyuan3D-2 + GPT-6.2-Astra 3D digital twin scenes (GLB + layouts + previews + metrics).
+Hunyuan3D-2 + Multi-Material PBR + GPT VLM 3D digital twin scenes (GLB + layouts + previews).
 
-Uses `GLTFLoader.parse(ArrayBuffer)` on embedded base64 payloads so there are ZERO `fetch()`
-requests and ZERO `file://` CORS errors when opened directly from Windows Explorer / macOS Finder.
+Uses `GLTFLoader.parse(ArrayBuffer)` on embedded base64 payloads and a procedural Studio HDRI
+environment (PMREMGenerator) so there are ZERO external asset fetches and ZERO `file://` CORS errors.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from PIL import Image
 LAB_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _img_to_data_url(path: Path, max_w: int = 860, quality: int = 82) -> str:
+def _img_to_data_url(path: Path, max_w: int = 860, quality: int = 84) -> str:
     if not path.exists():
         return ""
     im = Image.open(path).convert("RGB")
@@ -65,9 +65,9 @@ def build_standalone_html(lab_root: Path) -> Path:
                 "vlm_notes": metrics.get("vlm_notes", ""),
                 "rejected_outliers": metrics.get("rejected_outliers", []),
                 "glb_b64": _glb_to_b64(glb_path),
-                "real_img": _img_to_data_url(src_img, max_w=720, quality=82),
-                "comparison_img": _img_to_data_url(sdir / "comparison_panel.png", max_w=960, quality=82),
-                "top_img": _img_to_data_url(sdir / "render_top_view.png", max_w=540, quality=82),
+                "real_img": _img_to_data_url(src_img, max_w=760, quality=84),
+                "comparison_img": _img_to_data_url(sdir / "comparison_panel.png", max_w=1080, quality=84),
+                "top_img": _img_to_data_url(sdir / "render_top_view.png", max_w=600, quality=84),
             }
         )
 
@@ -78,7 +78,7 @@ def build_standalone_html(lab_root: Path) -> Path:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TabletopSceneGen - Standalone Interactive 3D Digital Twin Demo</title>
+  <title>TabletopSceneGen - Standalone Studio PBR 3D Digital Twin Demo</title>
   <style>
     :root {{
       --bg: #0f131a;
@@ -103,13 +103,13 @@ def build_standalone_html(lab_root: Path) -> Path:
     }}
     header {{
       height: 54px;
-      padding: 0 18px;
+      padding: 0 16px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
     }}
     .brand {{
       display: flex;
@@ -130,7 +130,7 @@ def build_standalone_html(lab_root: Path) -> Path:
     .toolbar {{
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }}
     select, button {{
@@ -138,17 +138,18 @@ def build_standalone_html(lab_root: Path) -> Path:
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12.5px;
+      padding: 5px 10px;
+      font-size: 12px;
       cursor: pointer;
     }}
-    select {{ min-width: 280px; max-width: 440px; }}
+    #scene-select {{ min-width: 240px; max-width: 380px; }}
+    #env-select {{ min-width: 125px; }}
     button:hover {{ border-color: var(--accent); }}
     button.active {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
     main {{
       flex: 1;
       display: grid;
-      grid-template-columns: 390px 1fr 295px;
+      grid-template-columns: 370px 1fr 295px;
       min-height: 0;
     }}
     .pane {{
@@ -183,7 +184,7 @@ def build_standalone_html(lab_root: Path) -> Path:
     }}
     .img-box img {{
       max-width: 100%;
-      max-height: 76%;
+      max-height: 75%;
       border-radius: 8px;
       border: 1px solid var(--border);
       object-fit: contain;
@@ -203,7 +204,7 @@ def build_standalone_html(lab_root: Path) -> Path:
     #viewport {{
       position: relative;
       flex: 1;
-      background: radial-gradient(circle at 50% 35%, #232c3d 0%, #111620 100%);
+      background: #e9ecf2;
       overflow: hidden;
     }}
     #hud {{
@@ -211,31 +212,50 @@ def build_standalone_html(lab_root: Path) -> Path:
       top: 12px;
       left: 12px;
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       pointer-events: none;
+      z-index: 5;
     }}
     .pill {{
-      background: rgba(15, 19, 26, 0.84);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 19, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
       padding: 5px 10px;
       border-radius: 7px;
-      font-size: 12px;
-      color: var(--text);
+      font-size: 11.5px;
+      color: #f1f5f9;
     }}
-    .pill strong {{ color: var(--ok); }}
+    .pill strong {{ color: #34d399; }}
     .pill.warn strong {{ color: var(--warn); }}
+    #cam-bar {{
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 5px;
+      z-index: 5;
+    }}
+    #cam-bar button {{
+      background: rgba(15, 19, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      padding: 4px 8px;
+      color: #f1f5f9;
+    }}
     #status-toast {{
       position: absolute;
       bottom: 12px;
       left: 12px;
-      background: rgba(15, 19, 26, 0.88);
-      border: 1px solid var(--border);
+      background: rgba(15, 19, 26, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
       padding: 6px 12px;
       border-radius: 7px;
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      z-index: 5;
     }}
     .inspector {{
       flex: 1;
@@ -258,7 +278,7 @@ def build_standalone_html(lab_root: Path) -> Path:
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       margin-bottom: 4px;
     }}
@@ -268,16 +288,26 @@ def build_standalone_html(lab_root: Path) -> Path:
       border-radius: 3px;
       display: inline-block;
       margin-right: 6px;
-      border: 1px solid rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.28);
+    }}
+    .mat-tag {{
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(76, 139, 245, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(76, 139, 245, 0.25);
     }}
     .obj-meta {{
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       line-height: 1.5;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }}
     @media (max-width: 1100px) {{
-      main {{ grid-template-columns: 310px 1fr; }}
+      main {{ grid-template-columns: 300px 1fr; }}
       .pane:last-child {{ display: none; }}
     }}
   </style>
@@ -286,14 +316,20 @@ def build_standalone_html(lab_root: Path) -> Path:
   <header>
     <div class="brand">
       <span>TabletopSceneGen</span>
-      <span class="badge">Standalone 3D Demo (Hunyuan3D-2 + GPT-6.2-Astra)</span>
+      <span class="badge">Studio PBR 3D Demo (Hunyuan3D-2 + Multi-Material PBR)</span>
     </div>
     <div class="toolbar">
       <select id="scene-select"></select>
+      <select id="env-select" title="Studio Lighting Preset">
+        <option value="bright">Bright Studio</option>
+        <option value="warm">Warm Daylight</option>
+        <option value="showroom">Soft Showroom</option>
+        <option value="dark">Dark Inspect</option>
+      </select>
       <button id="btn-rotate">Auto Rotate</button>
-      <button id="btn-bbox">Collision AABBs</button>
+      <button id="btn-bbox">AABBs</button>
+      <button id="btn-grid">Grid</button>
       <button id="btn-wire">Wireframe</button>
-      <button id="btn-reset">Reset Camera</button>
     </div>
   </header>
 
@@ -320,8 +356,14 @@ def build_standalone_html(lab_root: Path) -> Path:
           <div class="pill" id="hud-objs">Objects: <strong>-</strong></div>
           <div class="pill" id="hud-stab">Stability: <strong>-</strong></div>
           <div class="pill" id="hud-pen">Max Pen: <strong>-</strong></div>
+          <div class="pill">PBR: <strong>IBL + ACES</strong></div>
         </div>
-        <div id="status-toast">Initializing Three.js WebGL renderer...</div>
+        <div id="cam-bar">
+          <button id="cam-photo">Photo View</button>
+          <button id="cam-hero">Hero 3/4</button>
+          <button id="cam-top">Top View</button>
+        </div>
+        <div id="status-toast">Initializing Studio PBR WebGL2 renderer...</div>
       </div>
     </section>
 
@@ -352,6 +394,7 @@ def build_standalone_html(lab_root: Path) -> Path:
     const viewport = document.getElementById("viewport");
     const statusToast = document.getElementById("status-toast");
     const sceneSelect = document.getElementById("scene-select");
+    const envSelect = document.getElementById("env-select");
     const previewImg = document.getElementById("preview-img");
     const vlmNotesEl = document.getElementById("vlm-notes");
     const objectListEl = document.getElementById("object-list");
@@ -360,25 +403,174 @@ def build_standalone_html(lab_root: Path) -> Path:
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(viewport.clientWidth, viewport.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     viewport.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe9ecf2);
+    scene.fog = new THREE.Fog(0xe9ecf2, 3.6, 8.8);
+
     const camera = new THREE.PerspectiveCamera(45, viewport.clientWidth / viewport.clientHeight, 0.02, 40);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
 
-    scene.add(new THREE.HemisphereLight(0xf6f8ff, 0x3b4252, 1.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(1.6, 2.4, 1.8);
+    function buildStudioEnvironment(pmrem) {{
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x9ca4b2);
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(12, 24, 16),
+        new THREE.MeshBasicMaterial({{ color: 0xaab2c0, side: THREE.BackSide }})
+      );
+      envScene.add(dome);
+      const floorCard = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 18),
+        new THREE.MeshBasicMaterial({{ color: 0x2c3038, side: THREE.DoubleSide }})
+      );
+      floorCard.rotation.x = -Math.PI / 2;
+      floorCard.position.y = -2.2;
+      envScene.add(floorCard);
+
+      const addSoftbox = (w, h, color, pos, lookAt) => {{
+        const panel = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({{ color, side: THREE.DoubleSide }})
+        );
+        panel.position.set(...pos);
+        panel.lookAt(...lookAt);
+        envScene.add(panel);
+      }};
+      addSoftbox(5.0, 3.8, new THREE.Color(3.2, 3.15, 3.05), [1.6, 4.4, 1.8], [0, 0, 0]);
+      addSoftbox(4.0, 3.0, new THREE.Color(2.1, 2.35, 2.75), [-4.5, 2.3, 1.5], [0, 0, 0]);
+      addSoftbox(3.6, 2.6, new THREE.Color(2.4, 2.15, 1.80), [4.2, 2.1, -3.2], [0, 0, 0]);
+      addSoftbox(5.2, 1.2, new THREE.Color(1.8, 1.85, 1.95), [0.0, 2.4, 4.8], [0, 0, 0]);
+      return pmrem.fromScene(envScene, 0.035).texture;
+    }}
+
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    pmremGen.compileEquirectangularShader();
+    scene.environment = buildStudioEnvironment(pmremGen);
+    scene.environmentIntensity = 1.05;
+
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x8a857e, 0.58);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.15);
+    keyLight.position.set(1.25, 2.35, 1.55);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.4;
+    keyLight.shadow.camera.far = 7.5;
+    keyLight.shadow.camera.left = -1.1;
+    keyLight.shadow.camera.right = 1.1;
+    keyLight.shadow.camera.top = 1.1;
+    keyLight.shadow.camera.bottom = -1.1;
+    keyLight.shadow.bias = -0.00025;
+    keyLight.shadow.normalBias = 0.012;
+    keyLight.shadow.radius = 3.2;
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xcbe0ff, 0.55);
-    fillLight.position.set(-1.8, 1.2, -1.2);
+
+    const fillLight = new THREE.DirectionalLight(0xd4e5ff, 0.65);
+    fillLight.position.set(-1.9, 1.4, 0.9);
     scene.add(fillLight);
 
-    const grid = new THREE.GridHelper(3.0, 24, 0x3b475d, 0x242c3b);
-    grid.position.y = -0.73;
+    const rimLight = new THREE.DirectionalLight(0xffe7cc, 0.55);
+    rimLight.position.set(1.0, 1.6, -1.9);
+    scene.add(rimLight);
+
+    function makeTerrazzoFloorTexture() {{
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#d9dce0";
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = "rgba(150, 156, 165, 0.22)";
+      ctx.lineWidth = 1.5;
+      for (let k = 0; k <= 512; k += 128) {{
+        ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, k); ctx.lineTo(512, k); ctx.stroke();
+      }}
+      let seed = 1337;
+      const rand = () => {{ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }};
+      const palette = ["#c2c6cc", "#b0b4ba", "#eceef0", "#a69f95", "#cfd4db"];
+      for (let i = 0; i < 1600; i++) {{
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        const x = rand() * 512, y = rand() * 512, r = 0.8 + rand() * 1.9;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }}
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(9, 9);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }}
+
+    const floorMat = new THREE.MeshStandardMaterial({{
+      map: makeTerrazzoFloorTexture(),
+      roughness: 0.72,
+      metalness: 0.02,
+    }});
+    const studioFloor = new THREE.Mesh(new THREE.CircleGeometry(4.8, 64), floorMat);
+    studioFloor.rotation.x = -Math.PI / 2;
+    studioFloor.position.y = -0.725;
+    studioFloor.receiveShadow = true;
+    scene.add(studioFloor);
+
+    function makeContactShadowDisc() {{
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
+      g.addColorStop(0.0, "rgba(18, 22, 30, 0.24)");
+      g.addColorStop(0.55, "rgba(18, 22, 30, 0.09)");
+      g.addColorStop(1.0, "rgba(18, 22, 30, 0.0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 1.5),
+        new THREE.MeshBasicMaterial({{ map: tex, transparent: true, depthWrite: false }})
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = -0.721;
+      return m;
+    }}
+    const contactShadowDisc = makeContactShadowDisc();
+    scene.add(contactShadowDisc);
+
+    const grid = new THREE.GridHelper(3.2, 24, 0x4b5b76, 0x2c3648);
+    grid.position.y = -0.723;
+    grid.visible = false;
     scene.add(grid);
+
+    const ENV_PRESETS = {{
+      bright: {{ bg: 0xd5dbe4, floorColor: 0xd8dce2, floorVis: true, gridDef: false, envInt: 0.90, keyInt: 1.78, keyCol: 0xfffaf2, fillInt: 0.42, rimInt: 0.50, hemiInt: 0.36, exp: 0.94 }},
+      warm: {{ bg: 0xe4dcd0, floorColor: 0xeae2d6, floorVis: true, gridDef: false, envInt: 0.92, keyInt: 2.00, keyCol: 0xffe9cc, fillInt: 0.38, rimInt: 0.65, hemiInt: 0.34, exp: 0.96 }},
+      showroom: {{ bg: 0xc2cad6, floorColor: 0xbbc3cf, floorVis: true, gridDef: false, envInt: 1.15, keyInt: 2.15, keyCol: 0xffffff, fillInt: 0.32, rimInt: 0.88, hemiInt: 0.28, exp: 0.98 }},
+      dark: {{ bg: 0x131924, floorColor: 0x273040, floorVis: false, gridDef: true, envInt: 0.95, keyInt: 1.85, keyCol: 0xffffff, fillInt: 0.55, rimInt: 0.80, hemiInt: 0.38, exp: 0.98 }},
+    }};
+
+    function applyEnvPreset(key) {{
+      const p = ENV_PRESETS[key] || ENV_PRESETS.bright;
+      scene.background = new THREE.Color(p.bg);
+      scene.fog = new THREE.Fog(p.bg, 3.6, 8.8);
+      floorMat.color.setHex(p.floorColor);
+      studioFloor.visible = p.floorVis;
+      contactShadowDisc.visible = p.floorVis;
+      grid.visible = p.gridDef;
+      document.getElementById("btn-grid").classList.toggle("active", grid.visible);
+      scene.environmentIntensity = p.envInt;
+      keyLight.intensity = p.keyInt;
+      keyLight.color.setHex(p.keyCol);
+      fillLight.intensity = p.fillInt;
+      rimLight.intensity = p.rimInt;
+      hemiLight.intensity = p.hemiInt;
+      renderer.toneMappingExposure = p.exp;
+    }}
+    applyEnvPreset("bright");
 
     const loader = new GLTFLoader();
     const raycaster = new THREE.Raycaster();
@@ -402,6 +594,14 @@ def build_standalone_html(lab_root: Path) -> Path:
       return bytes.buffer;
     }}
 
+    function getInstanceName(obj) {{
+      let cur = obj;
+      while (cur && cur.parent && cur.parent !== loadedRoot) {{
+        cur = cur.parent;
+      }}
+      return cur ? cur.name : "";
+    }}
+
     function updatePreview() {{
       if (!currentScene) return;
       const map = {{
@@ -416,9 +616,10 @@ def build_standalone_html(lab_root: Path) -> Path:
       if (!loadedRoot) return;
       loadedRoot.traverse((child) => {{
         if (child.isMesh) {{
-          const isSel = selectedId && (child.name === selectedId || child.parent?.name === selectedId);
+          const isSel = selectedId && getInstanceName(child) === selectedId;
           if (child.material) {{
-            child.material.emissive = new THREE.Color(isSel ? 0x224488 : 0x000000);
+            child.material.emissive = new THREE.Color(isSel ? 0x1d4ed8 : 0x000000);
+            child.material.emissiveIntensity = isSel ? 0.35 : 0.0;
             child.material.wireframe = wireframeMode;
           }}
         }}
@@ -426,6 +627,29 @@ def build_standalone_html(lab_root: Path) -> Path:
       document.querySelectorAll(".obj-card").forEach((el) => {{
         el.classList.toggle("selected", el.dataset.id === selectedId);
       }});
+    }}
+
+    function setCameraView(mode) {{
+      if (!currentScene) return;
+      const layout = currentScene.layout;
+      const cam = layout.camera;
+      if (mode === "photo") {{
+        camera.fov = cam.fov_y_deg || 45;
+        camera.position.set(cam.eye[0], cam.eye[2], -cam.eye[1]);
+        controls.target.set(cam.target[0], cam.target[2], -cam.target[1]);
+      }} else if (mode === "hero") {{
+        const span = Math.max(layout.table.width_m || 0.8, layout.table.depth_m || 0.7);
+        camera.fov = 40;
+        camera.position.set(span * 0.62, span * 0.62, span * 0.86);
+        controls.target.set(0.0, 0.05, 0.0);
+      }} else if (mode === "top") {{
+        const span = Math.max(layout.table.width_m || 0.8, layout.table.depth_m || 0.7);
+        camera.fov = 38;
+        camera.position.set(0.0, span * 1.48, 0.08);
+        controls.target.set(0.0, 0.0, 0.0);
+      }}
+      camera.updateProjectionMatrix();
+      controls.update();
     }}
 
     function renderInspector(layout) {{
@@ -437,16 +661,17 @@ def build_standalone_html(lab_root: Path) -> Path:
         const c = obj.color_rgb.map((v) => Math.round(v * 255));
         const pos = obj.pose.position_m.map((v) => (v * 100).toFixed(1));
         const ext = obj.canonical_extents_m.map((v) => (v * 100).toFixed(1));
+        const pbrTag = obj.optimization_stats?.material_pbr || "Multi-Part PBR";
         card.innerHTML = `
           <div class="obj-title">
             <span><span class="swatch" style="background:rgb(${{c[0]}},${{c[1]}},${{c[2]}})"></span>${{obj.name}}</span>
-            <span style="font-size:11px;color:#8fa0b8;">${{obj.support_parent}}</span>
+            <span style="font-size:10.5px;color:#8fa0b8;">${{obj.support_parent}}</span>
           </div>
           <div class="obj-meta">
             pos(cm): [${{pos.join(", ")}}]<br/>
-            size(cm): ${{ext.join("×")}} | mass: ${{obj.mass_kg.toFixed(2)}}kg<br/>
-            yaw: ${{obj.pose.yaw_deg.toFixed(1)}}°
+            size(cm): ${{ext.join("×")}} | mass: ${{obj.mass_kg.toFixed(2)}}kg | yaw: ${{obj.pose.yaw_deg.toFixed(0)}}°
           </div>
+          <span class="mat-tag">${{pbrTag}}</span>
         `;
         card.addEventListener("click", () => {{
           selectedId = selectedId === obj.instance_id ? null : obj.instance_id;
@@ -461,7 +686,7 @@ def build_standalone_html(lab_root: Path) -> Path:
       if (!entry) return;
       currentScene = entry;
       selectedId = null;
-      statusToast.textContent = `Parsing embedded 3D scene ${{entry.scene_id}}...`;
+      statusToast.textContent = `Parsing embedded PBR scene ${{entry.scene_id}}...`;
 
       const layout = entry.layout;
       const phys = entry.physics;
@@ -470,17 +695,18 @@ def build_standalone_html(lab_root: Path) -> Path:
       document.getElementById("hud-pen").innerHTML = `Max Pen: <strong>${{phys.max_penetration_mm.toFixed(2)}} mm</strong>`;
 
       const rej = (entry.rejected_outliers || []).map((r) => `${{r.instance_id}} (${{r.reason}})`).join("; ");
-      vlmNotesEl.innerHTML = `<strong>GPT-6.2-Astra Physical Audit:</strong><br/>${{entry.vlm_notes || "Verified."}}${{rej ? `<br/><strong>Filtered Outliers:</strong> ${{rej}}` : ""}}`;
+      vlmNotesEl.innerHTML = `<strong>VLM Physical &amp; PBR Audit:</strong><br/>${{entry.vlm_notes || "Verified."}}${{rej ? `<br/><strong>Filtered Outliers:</strong> ${{rej}}` : ""}}`;
 
       updatePreview();
       renderInspector(layout);
+      setCameraView("photo");
 
-      const cam = layout.camera;
-      camera.fov = cam.fov_y_deg || 45;
-      camera.position.set(cam.eye[0], cam.eye[2], -cam.eye[1]);
-      controls.target.set(cam.target[0], cam.target[2], -cam.target[1]);
-      camera.updateProjectionMatrix();
-      controls.update();
+      const span = Math.max(layout.table.width_m || 0.85, layout.table.depth_m || 0.75) * 0.95;
+      keyLight.shadow.camera.left = -span;
+      keyLight.shadow.camera.right = span;
+      keyLight.shadow.camera.top = span;
+      keyLight.shadow.camera.bottom = -span;
+      keyLight.shadow.camera.updateProjectionMatrix();
 
       if (loadedRoot) {{ scene.remove(loadedRoot); loadedRoot = null; }}
       bboxGroup.clear();
@@ -493,19 +719,32 @@ def build_standalone_html(lab_root: Path) -> Path:
           loadedRoot = gltf.scene;
           loadedRoot.traverse((child) => {{
             if (child.isMesh) {{
+              child.castShadow = true;
+              child.receiveShadow = true;
               if (child.material) {{
                 child.material = child.material.clone();
                 child.material.wireframe = wireframeMode;
-              }}
-              if (child.name !== "table" && child.parent?.name !== "table") {{
-                const box = new THREE.Box3().setFromObject(child);
-                bboxGroup.add(new THREE.Box3Helper(box, 0x4c8bf5));
+                child.material.envMapIntensity = 1.1;
+                if (child.material.transmission && child.material.transmission > 0.05) {{
+                  child.castShadow = false;
+                  child.material.thickness = child.material.thickness || 0.045;
+                }}
               }}
             }}
           }});
+          for (const node of loadedRoot.children) {{
+            if (node.name !== "table") {{
+              const box = new THREE.Box3().setFromObject(node);
+              bboxGroup.add(new THREE.Box3Helper(box, 0x2563eb));
+            }}
+          }}
           scene.add(loadedRoot);
-          grid.position.y = -(layout.table.height_m || 0.72) - 0.005;
-          statusToast.textContent = `Loaded ${{entry.scene_id}} (${{layout.objects.length}} interactive Hunyuan3D-2 instances) - Drag to rotate, Scroll to zoom`;
+          const floorY = -(layout.table.height_m || 0.72);
+          studioFloor.position.y = floorY - 0.002;
+          contactShadowDisc.position.y = floorY - 0.0005;
+          contactShadowDisc.scale.setScalar(Math.max(layout.table.width_m || 0.8, 0.75) * 1.15);
+          grid.position.y = floorY - 0.001;
+          statusToast.textContent = `Loaded ${{entry.scene_id}} (${{layout.objects.length}} Studio PBR instances) — Drag to orbit, Scroll to zoom`;
         }},
         (err) => {{
           statusToast.textContent = "GLB parse error: " + err;
@@ -520,9 +759,9 @@ def build_standalone_html(lab_root: Path) -> Path:
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(loadedRoot.children, true);
-      const hitObj = hits.find((h) => h.object.name !== "table" && h.object.parent?.name !== "table");
+      const hitObj = hits.find((h) => getInstanceName(h.object) !== "table");
       if (hitObj) {{
-        selectedId = hitObj.object.name || hitObj.object.parent?.name;
+        selectedId = getInstanceName(hitObj.object);
         applyHighlight();
       }}
     }});
@@ -535,29 +774,29 @@ def build_standalone_html(lab_root: Path) -> Path:
         updatePreview();
       }});
     }});
+    envSelect.addEventListener("change", () => applyEnvPreset(envSelect.value));
     document.getElementById("btn-rotate").addEventListener("click", (e) => {{
       autoRotate = !autoRotate;
       controls.autoRotate = autoRotate;
-      controls.autoRotateSpeed = 2.0;
+      controls.autoRotateSpeed = 1.8;
       e.target.classList.toggle("active", autoRotate);
     }});
     document.getElementById("btn-bbox").addEventListener("click", (e) => {{
       bboxGroup.visible = !bboxGroup.visible;
       e.target.classList.toggle("active", bboxGroup.visible);
     }});
+    document.getElementById("btn-grid").addEventListener("click", (e) => {{
+      grid.visible = !grid.visible;
+      e.target.classList.toggle("active", grid.visible);
+    }});
     document.getElementById("btn-wire").addEventListener("click", (e) => {{
       wireframeMode = !wireframeMode;
       e.target.classList.toggle("active", wireframeMode);
       applyHighlight();
     }});
-    document.getElementById("btn-reset").addEventListener("click", () => {{
-      if (currentScene) {{
-        const cam = currentScene.layout.camera;
-        camera.position.set(cam.eye[0], cam.eye[2], -cam.eye[1]);
-        controls.target.set(cam.target[0], cam.target[2], -cam.target[1]);
-        controls.update();
-      }}
-    }});
+    document.getElementById("cam-photo").addEventListener("click", () => setCameraView("photo"));
+    document.getElementById("cam-hero").addEventListener("click", () => setCameraView("hero"));
+    document.getElementById("cam-top").addEventListener("click", () => setCameraView("top"));
     sceneSelect.addEventListener("change", () => loadScene(Number(sceneSelect.value)));
     window.addEventListener("resize", () => {{
       camera.aspect = viewport.clientWidth / viewport.clientHeight;
@@ -590,4 +829,4 @@ def build_standalone_html(lab_root: Path) -> Path:
 
 if __name__ == "__main__":
     p = build_standalone_html(LAB_ROOT)
-    print(f"Built zero-server standalone demo -> {p} ({p.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Built zero-server Studio PBR standalone demo -> {p} ({p.stat().st_size / (1024*1024):.2f} MB)")

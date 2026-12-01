@@ -12,25 +12,114 @@ Supports:
 
 from __future__ import annotations
 
+import io
 import json
 import math
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
+from PIL import Image
+
+try:
+    from numba import njit as _numba_njit
+
+    _HAS_NUMBA = True
+except Exception:  # pragma: no cover
+    _HAS_NUMBA = False
+
+    def _numba_njit(*args: Any, **kwargs: Any):  # type: ignore
+        def _wrap(fn):
+            return fn
+
+        return _wrap
+
+
+def srgb_to_linear(rgb: np.ndarray) -> np.ndarray:
+    """Exact IEC 61966-2-1 sRGB -> linear RGB conversion."""
+    c = np.clip(np.asarray(rgb, dtype=np.float32), 0.0, 1.0)
+    return np.where(c <= 0.04045, c / 12.92, np.power((c + 0.055) / 1.055, 2.4)).astype(np.float32)
+
+
+def linear_to_srgb(rgb: np.ndarray) -> np.ndarray:
+    """Exact IEC 61966-2-1 linear RGB -> sRGB conversion."""
+    c = np.clip(np.asarray(rgb, dtype=np.float32), 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 1e-8), 1.0 / 2.4) - 0.055).astype(np.float32)
+
+
+@dataclass
+class PBRMaterial:
+    """Standards-compliant glTF 2.0 Metallic-Roughness + Physical PBR material."""
+
+    name: str = "StandardPBR"
+    # sRGB base color factor [0..1]; converted to linear on glTF export
+    base_color_factor: Tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0)
+    metallic_factor: float = 0.04
+    roughness_factor: float = 0.50
+    clearcoat_factor: float = 0.0
+    clearcoat_roughness: float = 0.14
+    transmission_factor: float = 0.0
+    ior: float = 1.50
+    thickness_factor: float = 0.0
+    attenuation_color: Optional[Tuple[float, float, float]] = None  # sRGB
+    attenuation_distance: float = 0.18
+    sheen_color: Optional[Tuple[float, float, float]] = None  # sRGB
+    sheen_roughness: float = 0.5
+    emissive_factor: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    alpha_mode: str = "OPAQUE"  # "OPAQUE" or "BLEND"
+    double_sided: bool = True
+    use_vertex_colors: bool = True
+    # Optional uint8 textures (H, W, 3) or (H, W, 4)
+    base_color_texture: Optional[np.ndarray] = None
+    # glTF metallicRoughnessTexture: G = roughness, B = metallic (R unused / optional AO)
+    metallic_roughness_texture: Optional[np.ndarray] = None
+    normal_texture: Optional[np.ndarray] = None
+    normal_scale: float = 0.85
+
+    def copy(self) -> "PBRMaterial":
+        return PBRMaterial(
+            name=self.name,
+            base_color_factor=self.base_color_factor,
+            metallic_factor=self.metallic_factor,
+            roughness_factor=self.roughness_factor,
+            clearcoat_factor=self.clearcoat_factor,
+            clearcoat_roughness=self.clearcoat_roughness,
+            transmission_factor=self.transmission_factor,
+            ior=self.ior,
+            thickness_factor=self.thickness_factor,
+            attenuation_color=self.attenuation_color,
+            attenuation_distance=self.attenuation_distance,
+            sheen_color=self.sheen_color,
+            sheen_roughness=self.sheen_roughness,
+            emissive_factor=self.emissive_factor,
+            alpha_mode=self.alpha_mode,
+            double_sided=self.double_sided,
+            use_vertex_colors=self.use_vertex_colors,
+            base_color_texture=self.base_color_texture,
+            metallic_roughness_texture=self.metallic_roughness_texture,
+            normal_texture=self.normal_texture,
+            normal_scale=self.normal_scale,
+        )
 
 
 @dataclass
 class TriangleMesh:
-    """In-memory indexed triangle mesh with per-vertex normals and RGB colors."""
+    """In-memory indexed triangle mesh with normals, vertex colors, UVs, and PBR materials.
+
+    Optionally holds `submeshes` for multi-material single-node glTF export (e.g. a mug,
+    scissors, water jug, potted plant, or wooden table with distinct material parts).
+    """
 
     vertices: np.ndarray  # (N, 3) float32
     faces: np.ndarray  # (M, 3) int32
     normals: Optional[np.ndarray] = None  # (N, 3) float32
-    vertex_colors: Optional[np.ndarray] = None  # (N, 3) float32 in [0, 1]
+    vertex_colors: Optional[np.ndarray] = None  # (N, 3) float32 in [0, 1] sRGB
     name: str = "mesh"
+    uvs: Optional[np.ndarray] = None  # (N, 2) float32
+    material: Optional[PBRMaterial] = None
+    submeshes: Optional[List["TriangleMesh"]] = None
 
     def __post_init__(self) -> None:
         self.vertices = np.asarray(self.vertices, dtype=np.float32)
@@ -46,10 +135,25 @@ class TriangleMesh:
             if c.ndim == 1 and c.shape[0] == 3:
                 c = np.tile(c[None, :], (len(self.vertices), 1))
             self.vertex_colors = np.clip(c[:, :3], 0.0, 1.0)
+        if self.uvs is not None:
+            self.uvs = np.asarray(self.uvs, dtype=np.float32)
+
+    def iter_primitives(self) -> List["TriangleMesh"]:
+        """Return list of material-homogeneous sub-primitives for rendering and glTF export."""
+        if self.submeshes:
+            out: List[TriangleMesh] = []
+            for sm in self.submeshes:
+                out.extend(sm.iter_primitives())
+            return out
+        return [self]
 
     @property
     def bounds(self) -> np.ndarray:
         if len(self.vertices) == 0:
+            if self.submeshes:
+                bs = [sm.bounds for sm in self.submeshes if len(sm.vertices) > 0]
+                if bs:
+                    return np.stack([np.min([b[0] for b in bs], axis=0), np.max([b[1] for b in bs], axis=0)], axis=0)
             return np.zeros((2, 3), dtype=np.float64)
         return np.stack([self.vertices.min(axis=0), self.vertices.max(axis=0)], axis=0).astype(
             np.float64
@@ -72,50 +176,66 @@ class TriangleMesh:
             normals=self.normals.copy() if self.normals is not None else None,
             vertex_colors=self.vertex_colors.copy() if self.vertex_colors is not None else None,
             name=self.name,
+            uvs=self.uvs.copy() if self.uvs is not None else None,
+            material=self.material.copy() if self.material is not None else None,
+            submeshes=[sm.copy() for sm in self.submeshes] if self.submeshes else None,
         )
 
     def transformed(self, mat4: np.ndarray) -> "TriangleMesh":
         M = np.asarray(mat4, dtype=np.float64)
         R = M[:3, :3]
         t = M[:3, 3]
-        verts = (self.vertices.astype(np.float64) @ R.T + t[None, :]).astype(np.float32)
+        verts = (self.vertices.astype(np.float64) @ R.T + t[None, :]).astype(np.float32) if len(self.vertices) else self.vertices.copy()
         faces = self.faces.copy()
-        if np.linalg.det(R) < 0:
+        flip = np.linalg.det(R) < 0
+        if flip and len(faces):
             faces = faces[:, [0, 2, 1]]
+        # Transform explicit normals via inverse-transpose so hard/beveled normals survive
+        norms = None
+        if self.normals is not None and len(self.normals) == len(self.vertices) and len(self.vertices) > 0:
+            try:
+                R_inv_t = np.linalg.inv(R).T
+                n = self.normals.astype(np.float64) @ R_inv_t.T
+                if flip:
+                    n = -n
+                nlen = np.linalg.norm(n, axis=1, keepdims=True)
+                norms = np.where(nlen > 1e-12, n / np.maximum(nlen, 1e-12), np.array([0.0, 0.0, 1.0])).astype(np.float32)
+            except np.linalg.LinAlgError:
+                norms = None
+        new_subs = [sm.transformed(M) for sm in self.submeshes] if self.submeshes else None
         return TriangleMesh(
             vertices=verts,
             faces=faces,
-            normals=None,
+            normals=norms,
             vertex_colors=self.vertex_colors.copy(),
             name=self.name,
+            uvs=self.uvs.copy() if self.uvs is not None else None,
+            material=self.material.copy() if self.material is not None else None,
+            submeshes=new_subs,
         )
 
     def canonicalize(self, target_extents: Optional[Sequence[float]] = None) -> "TriangleMesh":
-        """Center XY at origin and rest minimum Z flush on z=0."""
-        v = self.vertices.astype(np.float64).copy()
-        if len(v) == 0:
+        """Center XY at origin and rest minimum Z flush on z=0 (preserving submeshes & UVs)."""
+        b = self.bounds
+        vmin, vmax = b[0], b[1]
+        if len(self.vertices) == 0 and not self.submeshes:
             return self.copy()
-        vmin = v.min(axis=0)
-        vmax = v.max(axis=0)
         cx = 0.5 * (vmin[0] + vmax[0])
         cy = 0.5 * (vmin[1] + vmax[1])
-        v[:, 0] -= cx
-        v[:, 1] -= cy
-        v[:, 2] -= vmin[2]
-
+        M = np.eye(4, dtype=np.float64)
         if target_extents is not None:
             ext = np.maximum(vmax - vmin, 1e-6)
             tgt = np.asarray(target_extents, dtype=np.float64)
             scale = tgt / ext
-            v *= scale[None, :]
-
-        return TriangleMesh(
-            vertices=v.astype(np.float32),
-            faces=self.faces.copy(),
-            normals=None,
-            vertex_colors=self.vertex_colors.copy(),
-            name=self.name,
-        )
+            M[0, 0], M[1, 1], M[2, 2] = scale[0], scale[1], scale[2]
+            M[0, 3] = -cx * scale[0]
+            M[1, 3] = -cy * scale[1]
+            M[2, 3] = -vmin[2] * scale[2]
+        else:
+            M[0, 3] = -cx
+            M[1, 3] = -cy
+            M[2, 3] = -vmin[2]
+        return self.transformed(M)
 
     def estimate_volume_m3(self) -> float:
         """Signed tetrahedral volume of a closed mesh (absolute value)."""
@@ -168,24 +288,510 @@ def compute_vertex_normals(vertices: np.ndarray, faces: np.ndarray) -> np.ndarra
 
 
 def merge_meshes(meshes: Sequence[TriangleMesh], name: str = "merged") -> TriangleMesh:
-    """Concatenate multiple TriangleMeshes into one mesh."""
-    valid = [m for m in meshes if len(m.vertices) > 0 and len(m.faces) > 0]
+    """Concatenate multiple TriangleMeshes into one flattened TriangleMesh."""
+    flat: List[TriangleMesh] = []
+    for m in meshes:
+        flat.extend(m.iter_primitives())
+    valid = [m for m in flat if len(m.vertices) > 0 and len(m.faces) > 0]
     if not valid:
         return TriangleMesh(np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32), name=name)
-    verts_list, faces_list, cols_list = [], [], []
+    verts_list, faces_list, cols_list, norms_list = [], [], [], []
+    all_have_uv = all(m.uvs is not None and len(m.uvs) == len(m.vertices) for m in valid)
+    uv_list = []
     offset = 0
     for m in valid:
         verts_list.append(m.vertices.astype(np.float32))
         faces_list.append(m.faces.astype(np.int32) + offset)
         cols_list.append(m.vertex_colors.astype(np.float32))
+        norms_list.append(m.normals.astype(np.float32))
+        if all_have_uv:
+            uv_list.append(m.uvs.astype(np.float32))
         offset += len(m.vertices)
     return TriangleMesh(
         vertices=np.concatenate(verts_list, axis=0),
         faces=np.concatenate(faces_list, axis=0),
-        normals=None,
+        normals=np.concatenate(norms_list, axis=0),
         vertex_colors=np.concatenate(cols_list, axis=0),
+        uvs=np.concatenate(uv_list, axis=0) if all_have_uv else None,
+        material=valid[0].material.copy() if len(valid) == 1 and valid[0].material is not None else None,
         name=name,
     )
+
+
+def assemble_multipart_mesh(parts: Sequence[TriangleMesh], name: str = "multipart") -> TriangleMesh:
+    """Combine multiple material-distinct parts into one multi-primitive TriangleMesh.
+
+    The returned mesh exposes flattened `vertices`/`faces`/`vertex_colors` for bounds,
+    inertia, OBJ export, and legacy renderers, while retaining `submeshes` for full
+    multi-material PBR rendering and glTF 2.0 multi-primitive export.
+    """
+    valid: List[TriangleMesh] = []
+    for p in parts:
+        for prim in p.iter_primitives():
+            if len(prim.vertices) > 0 and len(prim.faces) > 0:
+                valid.append(prim.copy())
+    if not valid:
+        return TriangleMesh(np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32), name=name)
+    if len(valid) == 1:
+        out = valid[0]
+        out.name = name
+        return out
+    merged = merge_meshes(valid, name=name)
+    merged.submeshes = valid
+    return merged
+
+
+def remove_floating_debris(mesh: TriangleMesh, min_ratio: float = 0.04) -> TriangleMesh:
+    """Remove small disconnected mesh fragments (< min_ratio of largest component's faces)."""
+    n_f = len(mesh.faces)
+    n_v = len(mesh.vertices)
+    if n_f < 20 or n_v == 0:
+        return mesh.copy()
+
+    # Build vertex -> faces adjacency using CSR-like arrays
+    v_to_f: List[List[int]] = [[] for _ in range(n_v)]
+    faces = mesh.faces
+    for fi in range(n_f):
+        a, b, c = int(faces[fi, 0]), int(faces[fi, 1]), int(faces[fi, 2])
+        v_to_f[a].append(fi)
+        v_to_f[b].append(fi)
+        v_to_f[c].append(fi)
+
+    visited = np.zeros(n_f, dtype=np.bool_)
+    comps: List[List[int]] = []
+    for start in range(n_f):
+        if visited[start]:
+            continue
+        stack = [start]
+        visited[start] = True
+        comp: List[int] = []
+        while stack:
+            fi = stack.pop()
+            comp.append(fi)
+            for vi in (int(faces[fi, 0]), int(faces[fi, 1]), int(faces[fi, 2])):
+                for nb in v_to_f[vi]:
+                    if not visited[nb]:
+                        visited[nb] = True
+                        stack.append(nb)
+        comps.append(comp)
+
+    if len(comps) <= 1:
+        return mesh.copy()
+
+    max_sz = max(len(c) for c in comps)
+    keep_f = np.zeros(n_f, dtype=np.bool_)
+    for c in comps:
+        if len(c) >= max(10, int(max_sz * min_ratio)):
+            keep_f[c] = True
+    if keep_f.all():
+        return mesh.copy()
+    return split_mesh_by_face_mask(mesh, keep_f)[0]
+
+
+def split_mesh_by_face_mask(
+    mesh: TriangleMesh, face_mask: np.ndarray
+) -> Tuple[TriangleMesh, TriangleMesh]:
+    """Split a TriangleMesh into (mask_true_mesh, mask_false_mesh) with compacted vertices."""
+    mask = np.asarray(face_mask, dtype=np.bool_)
+
+    def _subset(sel: np.ndarray, suffix: str) -> TriangleMesh:
+        if not np.any(sel):
+            return TriangleMesh(
+                np.zeros((0, 3), np.float32),
+                np.zeros((0, 3), np.int32),
+                name=f"{mesh.name}_{suffix}",
+            )
+        sub_f = mesh.faces[sel]
+        uniq_v, inv = np.unique(sub_f.reshape(-1), return_inverse=True)
+        new_f = inv.reshape((-1, 3)).astype(np.int32)
+        return TriangleMesh(
+            vertices=mesh.vertices[uniq_v].copy(),
+            faces=new_f,
+            normals=mesh.normals[uniq_v].copy() if mesh.normals is not None else None,
+            vertex_colors=mesh.vertex_colors[uniq_v].copy(),
+            uvs=mesh.uvs[uniq_v].copy() if mesh.uvs is not None else None,
+            material=mesh.material.copy() if mesh.material is not None else None,
+            name=f"{mesh.name}_{suffix}",
+        )
+
+    return _subset(mask, "a"), _subset(~mask, "b")
+
+
+@_numba_njit(cache=True)
+def _quadric_cluster_core(
+    verts: np.ndarray,
+    faces: np.ndarray,
+    vcols: np.ndarray,
+    cell_ids: np.ndarray,
+    n_cells: int,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Accumulate Garland-Heckbert plane quadrics per voxel cell and solve optimal positions."""
+    A = np.zeros((n_cells, 3, 3), dtype=np.float64)
+    b = np.zeros((n_cells, 3), dtype=np.float64)
+    v_sum = np.zeros((n_cells, 3), dtype=np.float64)
+    c_sum = np.zeros((n_cells, 3), dtype=np.float64)
+    v_cnt = np.zeros(n_cells, dtype=np.int64)
+    vmin = np.full((n_cells, 3), 1e30, dtype=np.float64)
+    vmax = np.full((n_cells, 3), -1e30, dtype=np.float64)
+
+    for vi in range(len(verts)):
+        cid = cell_ids[vi]
+        vx, vy, vz = verts[vi, 0], verts[vi, 1], verts[vi, 2]
+        v_sum[cid, 0] += vx
+        v_sum[cid, 1] += vy
+        v_sum[cid, 2] += vz
+        c_sum[cid, 0] += vcols[vi, 0]
+        c_sum[cid, 1] += vcols[vi, 1]
+        c_sum[cid, 2] += vcols[vi, 2]
+        v_cnt[cid] += 1
+        if vx < vmin[cid, 0]: vmin[cid, 0] = vx
+        if vy < vmin[cid, 1]: vmin[cid, 1] = vy
+        if vz < vmin[cid, 2]: vmin[cid, 2] = vz
+        if vx > vmax[cid, 0]: vmax[cid, 0] = vx
+        if vy > vmax[cid, 1]: vmax[cid, 1] = vy
+        if vz > vmax[cid, 2]: vmax[cid, 2] = vz
+
+    for fi in range(len(faces)):
+        i0, i1, i2 = faces[fi, 0], faces[fi, 1], faces[fi, 2]
+        c0, c1, c2 = cell_ids[i0], cell_ids[i1], cell_ids[i2]
+        x0, y0, z0 = verts[i0, 0], verts[i0, 1], verts[i0, 2]
+        e1x, e1y, e1z = verts[i1, 0] - x0, verts[i1, 1] - y0, verts[i1, 2] - z0
+        e2x, e2y, e2z = verts[i2, 0] - x0, verts[i2, 1] - y0, verts[i2, 2] - z0
+        nx = e1y * e2z - e1z * e2y
+        ny = e1z * e2x - e1x * e2z
+        nz = e1x * e2y - e1y * e2x
+        area2 = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if area2 < 1e-14:
+            continue
+        inv = 1.0 / area2
+        nx *= inv
+        ny *= inv
+        nz *= inv
+        d = -(nx * x0 + ny * y0 + nz * z0)
+        w = area2  # Area-weighted plane quadric
+
+        for k in range(3):
+            cid = c0 if k == 0 else (c1 if k == 1 else c2)
+            if (k == 1 and cid == c0) or (k == 2 and (cid == c0 or cid == c1)):
+                continue
+            A[cid, 0, 0] += w * nx * nx
+            A[cid, 0, 1] += w * nx * ny
+            A[cid, 0, 2] += w * nx * nz
+            A[cid, 1, 1] += w * ny * ny
+            A[cid, 1, 2] += w * ny * nz
+            A[cid, 2, 2] += w * nz * nz
+            b[cid, 0] += -w * d * nx
+            b[cid, 1] += -w * d * ny
+            b[cid, 2] += -w * d * nz
+
+    new_v = np.zeros((n_cells, 3), dtype=np.float32)
+    new_c = np.zeros((n_cells, 3), dtype=np.float32)
+    for cid in range(n_cells):
+        cnt = max(v_cnt[cid], 1)
+        mx = v_sum[cid, 0] / cnt
+        my = v_sum[cid, 1] / cnt
+        mz = v_sum[cid, 2] / cnt
+        new_c[cid, 0] = c_sum[cid, 0] / cnt
+        new_c[cid, 1] = c_sum[cid, 1] / cnt
+        new_c[cid, 2] = c_sum[cid, 2] / cnt
+
+        # Symmetrize + Tikhonov regularization toward cell mean to guarantee stability
+        tr = A[cid, 0, 0] + A[cid, 1, 1] + A[cid, 2, 2]
+        reg = max(tr * 0.025, 1e-9)
+        a00 = A[cid, 0, 0] + reg
+        a01 = A[cid, 0, 1]
+        a02 = A[cid, 0, 2]
+        a11 = A[cid, 1, 1] + reg
+        a12 = A[cid, 1, 2]
+        a22 = A[cid, 2, 2] + reg
+        r0 = b[cid, 0] + reg * mx
+        r1 = b[cid, 1] + reg * my
+        r2 = b[cid, 2] + reg * mz
+
+        # 3x3 Cramer's rule
+        det = (
+            a00 * (a11 * a22 - a12 * a12)
+            - a01 * (a01 * a22 - a12 * a02)
+            + a02 * (a01 * a12 - a11 * a02)
+        )
+        px, py, pz = mx, my, mz
+        if abs(det) > 1e-18:
+            invd = 1.0 / det
+            cx = (
+                r0 * (a11 * a22 - a12 * a12)
+                - a01 * (r1 * a22 - a12 * r2)
+                + a02 * (r1 * a12 - a11 * r2)
+            ) * invd
+            cy = (
+                a00 * (r1 * a22 - a12 * r2)
+                - r0 * (a01 * a22 - a12 * a02)
+                + a02 * (a01 * r2 - r1 * a02)
+            ) * invd
+            cz = (
+                a00 * (a11 * r2 - r1 * a12)
+                - a01 * (a01 * r2 - r1 * a02)
+                + r0 * (a01 * a12 - a11 * a02)
+            ) * invd
+            # Clamp inside slightly padded cell bounding box so vertices never shoot out
+            pad_x = (vmax[cid, 0] - vmin[cid, 0]) * 0.35 + 1e-5
+            pad_y = (vmax[cid, 1] - vmin[cid, 1]) * 0.35 + 1e-5
+            pad_z = (vmax[cid, 2] - vmin[cid, 2]) * 0.35 + 1e-5
+            if (
+                vmin[cid, 0] - pad_x <= cx <= vmax[cid, 0] + pad_x
+                and vmin[cid, 1] - pad_y <= cy <= vmax[cid, 1] + pad_y
+                and vmin[cid, 2] - pad_z <= cz <= vmax[cid, 2] + pad_z
+            ):
+                px, py, pz = cx, cy, cz
+        new_v[cid, 0] = px
+        new_v[cid, 1] = py
+        new_v[cid, 2] = pz
+
+    # Filter out collapsed triangles
+    out_f = np.empty((len(faces), 3), dtype=np.int32)
+    nf = 0
+    for fi in range(len(faces)):
+        c0 = cell_ids[faces[fi, 0]]
+        c1 = cell_ids[faces[fi, 1]]
+        c2 = cell_ids[faces[fi, 2]]
+        if c0 != c1 and c1 != c2 and c2 != c0:
+            out_f[nf, 0] = c0
+            out_f[nf, 1] = c1
+            out_f[nf, 2] = c2
+            nf += 1
+    return new_v, out_f[:nf], new_c
+
+
+def simplify_mesh_quadric_grid(mesh: TriangleMesh, target_faces: int = 12000) -> TriangleMesh:
+    """Fast Garland-Heckbert quadric-optimal spatial clustering simplification.
+
+    Simplifies ~500k-face Hunyuan3D-2 meshes down to clean 8k-16k face meshes while
+    preserving crisp sculpted features (buttons, keys, seams, handles, rims).
+    """
+    if len(mesh.faces) <= int(target_faces * 1.12):
+        return mesh.copy()
+
+    verts = mesh.vertices.astype(np.float64)
+    faces = mesh.faces.astype(np.int32)
+    vcols = mesh.vertex_colors.astype(np.float64)
+    vmin = verts.min(axis=0)
+    vmax = verts.max(axis=0)
+    ext = np.maximum(vmax - vmin, 1e-6)
+    max_e = float(ext.max())
+
+    # Estimate initial grid resolution from surface area ratio & refine with 2 binary steps
+    best_v, best_f, best_c = None, None, None
+    best_err = 1e18
+    lo_res, hi_res = 24.0, 260.0
+    # Quick heuristic starting guess
+    area_proxy = float(np.sqrt(max(target_faces, 200) / 2.2))
+    res = float(np.clip(area_proxy * 1.05, lo_res, hi_res))
+
+    for _ in range(5):
+        step = max_e / max(res, 8.0)
+        ijk = np.floor((verts - vmin[None, :]) / step).astype(np.int64)
+        # Hash 3D cell coords into dense 0..n_cells-1 ids
+        keys = ijk[:, 0] + (ijk[:, 1] << 20) + (ijk[:, 2] << 40)
+        _, cell_ids = np.unique(keys, return_inverse=True)
+        n_cells = int(cell_ids.max()) + 1
+        nv, nf, nc = _quadric_cluster_core(verts, faces, vcols, cell_ids.astype(np.int64), n_cells)
+        err = abs(len(nf) - target_faces)
+        if err < best_err and len(nf) > 0:
+            best_err = err
+            best_v, best_f, best_c = nv, nf, nc
+        if len(nf) == 0:
+            res *= 1.5
+            continue
+        ratio = math.sqrt(target_faces / max(len(nf), 1))
+        if abs(ratio - 1.0) < 0.08:
+            break
+        res = float(np.clip(res * ratio, 16.0, 320.0))
+
+    if best_v is None or best_f is None or len(best_f) == 0:
+        return mesh.copy()
+    # Deduplicate identical triangles (preserving winding)
+    f_sorted = np.sort(best_f, axis=1)
+    _, uniq_idx = np.unique(f_sorted, axis=0, return_index=True)
+    best_f = best_f[np.sort(uniq_idx)]
+    return TriangleMesh(
+        vertices=best_v,
+        faces=best_f,
+        normals=None,
+        vertex_colors=best_c,
+        material=mesh.material.copy() if mesh.material is not None else None,
+        name=mesh.name,
+    )
+
+
+def taubin_smooth(
+    mesh: TriangleMesh, iterations: int = 3, lam: float = 0.32, mu: float = -0.34
+) -> TriangleMesh:
+    """Volume-preserving Taubin surface smoothing (removes marching-cubes staircasing)."""
+    if len(mesh.vertices) == 0 or len(mesh.faces) == 0 or iterations <= 0:
+        return mesh.copy()
+    v = mesh.vertices.astype(np.float64).copy()
+    f = mesh.faces
+    n = len(v)
+    edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]], axis=0)
+    u = np.concatenate([edges[:, 0], edges[:, 1]])
+    w = np.concatenate([edges[:, 1], edges[:, 0]])
+    deg = np.bincount(u, minlength=n).astype(np.float64)
+    inv_deg = np.where(deg > 0, 1.0 / np.maximum(deg, 1.0), 0.0)
+
+    for _ in range(iterations):
+        for factor in (lam, mu):
+            nb_sum = np.zeros_like(v)
+            np.add.at(nb_sum, u, v[w])
+            lap = nb_sum * inv_deg[:, None] - v
+            v = v + factor * lap
+
+    out = mesh.copy()
+    out.vertices = v.astype(np.float32)
+    out.normals = compute_vertex_normals(out.vertices, out.faces)
+    return out
+
+
+def loop_subdivide_manifold(mesh: TriangleMesh, smooth_strength: float = 0.85) -> TriangleMesh:
+    """1-step Loop subdivision on a clean manifold triangle mesh (4x faces, silky-smooth normals).
+
+    Preserves exact manifold topology with zero inner/outer-wall fusion or normal flips,
+    turning 3,000-face QEM meshes into crisp 12,000-face smooth studio-grade geometry.
+    """
+    v = mesh.vertices.astype(np.float64)
+    f = mesh.faces.astype(np.int32)
+    c = mesh.vertex_colors.astype(np.float64)
+    n_v = len(v)
+    n_f = len(f)
+    if n_v == 0 or n_f == 0:
+        return mesh.copy()
+
+    # Collect all 3 half-edges per face along with opposite vertex index
+    e01 = np.sort(f[:, [0, 1]], axis=1)
+    e12 = np.sort(f[:, [1, 2]], axis=1)
+    e20 = np.sort(f[:, [2, 0]], axis=1)
+    all_edges = np.vstack([e01, e12, e20])  # (3*n_f, 2)
+    opp_verts = np.concatenate([f[:, 2], f[:, 0], f[:, 1]])
+
+    # Map undirected edge (a, b) -> unique edge id
+    edge_keys = all_edges[:, 0].astype(np.int64) * (n_v + 1) + all_edges[:, 1].astype(np.int64)
+    uniq_keys, first_idx, inv_e = np.unique(edge_keys, return_index=True, return_inverse=True)
+    n_e = len(uniq_keys)
+    u_a = all_edges[first_idx, 0]
+    u_b = all_edges[first_idx, 1]
+
+    # Accumulate opposite vertices per undirected edge (interior edges have 2 opposites)
+    opp_sum = np.zeros((n_e, 3), dtype=np.float64)
+    opp_cnt = np.zeros(n_e, dtype=np.int32)
+    np.add.at(opp_sum, inv_e, v[opp_verts])
+    np.add.at(opp_cnt, inv_e, 1)
+
+    # Odd (edge) vertices: Loop rule (3/8)*(va+vb) + (1/8)*(vc+vd) for interior edges
+    mid = 0.5 * (v[u_a] + v[u_b])
+    loop_odd = np.where(
+        (opp_cnt == 2)[:, None],
+        0.375 * (v[u_a] + v[u_b]) + 0.125 * opp_sum,
+        mid,
+    )
+    odd_v = mid * (1.0 - smooth_strength) + loop_odd * smooth_strength
+    odd_c = 0.5 * (c[u_a] + c[u_b])
+
+    # Even (original) vertices: Warren's Loop rule using neighbor average
+    nb_sum = np.zeros((n_v, 3), dtype=np.float64)
+    nb_cnt = np.zeros(n_v, dtype=np.int32)
+    np.add.at(nb_sum, u_a, v[u_b])
+    np.add.at(nb_cnt, u_a, 1)
+    np.add.at(nb_sum, u_b, v[u_a])
+    np.add.at(nb_cnt, u_b, 1)
+
+    k = np.maximum(nb_cnt, 1).astype(np.float64)
+    beta = np.where(nb_cnt == 3, 3.0 / 16.0, 3.0 / (8.0 * k))
+    # Do not shrink boundary vertices (edges with opp_cnt == 1)
+    is_boundary = np.zeros(n_v, dtype=np.bool_)
+    bnd_e = opp_cnt == 1
+    is_boundary[u_a[bnd_e]] = True
+    is_boundary[u_b[bnd_e]] = True
+    loop_even = np.where(
+        is_boundary[:, None],
+        v,
+        (1.0 - k[:, None] * beta[:, None]) * v + beta[:, None] * nb_sum,
+    )
+    even_v = v * (1.0 - smooth_strength * 0.75) + loop_even * (smooth_strength * 0.75)
+
+    new_v = np.vstack([even_v, odd_v]).astype(np.float32)
+    new_c = np.vstack([c, odd_c]).astype(np.float32)
+
+    # Subdivide each triangle (i0, i1, i2) into 4 child triangles using edge midpoints (m01, m12, m20)
+    m01 = inv_e[:n_f] + n_v
+    m12 = inv_e[n_f : 2 * n_f] + n_v
+    m20 = inv_e[2 * n_f :] + n_v
+    i0, i1, i2 = f[:, 0], f[:, 1], f[:, 2]
+    new_f = np.vstack(
+        [
+            np.stack([i0, m01, m20], axis=1),
+            np.stack([m01, i1, m12], axis=1),
+            np.stack([m20, m12, i2], axis=1),
+            np.stack([m01, m12, m20], axis=1),
+        ]
+    ).astype(np.int32)
+
+    new_uv = None
+    if mesh.uvs is not None and len(mesh.uvs) == n_v:
+        uv0 = mesh.uvs.astype(np.float32)
+        odd_uv = 0.5 * (uv0[u_a] + uv0[u_b])
+        new_uv = np.vstack([uv0, odd_uv]).astype(np.float32)
+
+    return TriangleMesh(
+        vertices=new_v,
+        faces=new_f,
+        normals=None,
+        vertex_colors=new_c,
+        uvs=new_uv,
+        material=mesh.material.copy() if mesh.material is not None else None,
+        name=mesh.name,
+    )
+
+
+def compute_box_uvs(vertices: np.ndarray, normals: np.ndarray, scale: float = 1.0) -> np.ndarray:
+    """Tri-planar box-projected UV coordinates for any 3D mesh (meters -> UV)."""
+    v = np.asarray(vertices, dtype=np.float32)
+    n = np.abs(np.asarray(normals, dtype=np.float32))
+    uv = np.empty((len(v), 2), dtype=np.float32)
+    dom_z = (n[:, 2] >= n[:, 0]) & (n[:, 2] >= n[:, 1])
+    dom_x = (~dom_z) & (n[:, 0] >= n[:, 1])
+    dom_y = (~dom_z) & (~dom_x)
+    uv[dom_z, 0] = v[dom_z, 0] * scale
+    uv[dom_z, 1] = v[dom_z, 1] * scale
+    uv[dom_x, 0] = v[dom_x, 1] * scale
+    uv[dom_x, 1] = v[dom_x, 2] * scale
+    uv[dom_y, 0] = v[dom_y, 0] * scale
+    uv[dom_y, 1] = v[dom_y, 2] * scale
+    return uv
+
+
+def compute_cylindrical_uvs(vertices: np.ndarray, repeat_u: float = 1.0, repeat_v: float = 1.0) -> np.ndarray:
+    """Cylindrical UV unwrap around Z axis normalized to [0, repeat]."""
+    v = np.asarray(vertices, dtype=np.float32)
+    if len(v) == 0:
+        return np.zeros((0, 2), dtype=np.float32)
+    cx = 0.5 * (v[:, 0].min() + v[:, 0].max())
+    cy = 0.5 * (v[:, 1].min() + v[:, 1].max())
+    zmin, zmax = float(v[:, 2].min()), float(v[:, 2].max())
+    ang = np.arctan2(v[:, 1] - cy, v[:, 0] - cx)  # [-pi, pi]
+    u = ((ang / (2.0 * math.pi)) + 0.5) * repeat_u
+    vv = ((v[:, 2] - zmin) / max(zmax - zmin, 1e-6)) * repeat_v
+    return np.stack([u, vv], axis=-1).astype(np.float32)
+
+
+def compute_spherical_uvs(vertices: np.ndarray) -> np.ndarray:
+    """Spherical UV unwrap around mesh center."""
+    v = np.asarray(vertices, dtype=np.float32)
+    if len(v) == 0:
+        return np.zeros((0, 2), dtype=np.float32)
+    c = 0.5 * (v.min(axis=0) + v.max(axis=0))
+    d = v - c[None, :]
+    r = np.maximum(np.linalg.norm(d, axis=1), 1e-6)
+    u = (np.arctan2(d[:, 1], d[:, 0]) / (2.0 * math.pi)) + 0.5
+    vv = np.arccos(np.clip(d[:, 2] / r, -1.0, 1.0)) / math.pi
+    return np.stack([u, vv], axis=-1).astype(np.float32)
 
 
 def save_obj(mesh: TriangleMesh, path: Path) -> None:
@@ -258,15 +864,28 @@ def _gltf_yup_to_zup(arr: np.ndarray) -> np.ndarray:
     return out
 
 
+def _encode_png_bytes(arr: np.ndarray) -> bytes:
+    """Encode an HxWx3 or HxWx4 uint8 numpy array as compact PNG bytes."""
+    a = np.asarray(arr, dtype=np.uint8)
+    mode = "RGBA" if a.ndim == 3 and a.shape[2] == 4 else "RGB"
+    buf = io.BytesIO()
+    Image.fromarray(a, mode=mode).save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def save_scene_glb(
     named_meshes: Sequence[Tuple[str, TriangleMesh]],
     path: Path,
     convert_zup_to_yup: bool = True,
 ) -> None:
-    """Export one or more named meshes as a valid multi-node binary glTF 2.0 (.glb).
+    """Export one or more named meshes as a valid multi-node PBR binary glTF 2.0 (.glb).
 
-    Each tuple `(node_name, mesh)` becomes a separate named glTF node and mesh,
-    preserving instance-level interactivity in Three.js, Blender, and simulators.
+    Supports:
+    - Multi-primitive nodes (`mesh.submeshes`) with distinct PBR materials per part
+    - Embedded PNG textures (`baseColorTexture`, `metallicRoughnessTexture`, `normalTexture`)
+    - Standard Khronos extensions (`KHR_materials_clearcoat`, `KHR_materials_transmission`,
+      `KHR_materials_ior`, `KHR_materials_volume`, `KHR_materials_sheen`)
+    - Proper sRGB -> linear color conversion for `COLOR_0` and `baseColorFactor` per glTF 2.0 spec
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     bin_chunks: List[bytes] = []
@@ -275,6 +894,17 @@ def save_scene_glb(
     accessors: List[Dict[str, Any]] = []
     gltf_meshes: List[Dict[str, Any]] = []
     gltf_nodes: List[Dict[str, Any]] = []
+    gltf_materials: List[Dict[str, Any]] = []
+    gltf_images: List[Dict[str, Any]] = []
+    gltf_textures: List[Dict[str, Any]] = []
+    extensions_used: List[str] = []
+
+    tex_cache: Dict[int, int] = {}  # id(np_array) -> texture_idx
+    mat_cache: Dict[Tuple[Any, ...], int] = {}
+
+    def register_ext(ext_name: str) -> None:
+        if ext_name not in extensions_used:
+            extensions_used.append(ext_name)
 
     def append_buffer(raw: bytes, target: Optional[int] = None) -> int:
         nonlocal byte_offset
@@ -292,107 +922,241 @@ def save_scene_glb(
         byte_offset += len(padded)
         return bv_idx
 
-    for idx, (node_name, mesh) in enumerate(named_meshes):
-        if len(mesh.vertices) == 0 or len(mesh.faces) == 0:
-            continue
-        verts = mesh.vertices.astype(np.float32)
-        norms = mesh.normals.astype(np.float32)
-        if convert_zup_to_yup:
-            verts = _zup_to_gltf_yup(verts)
-            norms = _zup_to_gltf_yup(norms)
-        cols = np.clip(mesh.vertex_colors.astype(np.float32), 0.0, 1.0)
-        indices = mesh.faces.astype(np.uint32).reshape(-1)
+    def add_texture(tex_arr: Optional[np.ndarray]) -> Optional[int]:
+        if tex_arr is None:
+            return None
+        key = id(tex_arr)
+        if key in tex_cache:
+            return tex_cache[key]
+        png_bytes = _encode_png_bytes(tex_arr)
+        bv_img = append_buffer(png_bytes, target=None)
+        img_idx = len(gltf_images)
+        gltf_images.append({"bufferView": bv_img, "mimeType": "image/png"})
+        tex_idx = len(gltf_textures)
+        gltf_textures.append({"sampler": 0, "source": img_idx})
+        tex_cache[key] = tex_idx
+        return tex_idx
 
-        bv_pos = append_buffer(verts.tobytes(), target=34962)
-        acc_pos = len(accessors)
-        accessors.append(
-            {
-                "bufferView": bv_pos,
-                "componentType": 5126,
-                "count": len(verts),
-                "type": "VEC3",
-                "min": [float(x) for x in verts.min(axis=0)],
-                "max": [float(x) for x in verts.max(axis=0)],
-            }
+    def add_material(mat: Optional[PBRMaterial]) -> int:
+        if mat is None:
+            mat = PBRMaterial(name="VertexColorPBR", metallic_factor=0.04, roughness_factor=0.52)
+        bc_tex_idx = add_texture(mat.base_color_texture)
+        mr_tex_idx = add_texture(mat.metallic_roughness_texture)
+        nm_tex_idx = add_texture(mat.normal_texture)
+
+        mat_key = (
+            mat.name,
+            mat.base_color_factor,
+            round(mat.metallic_factor, 4),
+            round(mat.roughness_factor, 4),
+            round(mat.clearcoat_factor, 4),
+            round(mat.clearcoat_roughness, 4),
+            round(mat.transmission_factor, 4),
+            round(mat.ior, 4),
+            round(mat.thickness_factor, 4),
+            mat.attenuation_color,
+            round(mat.attenuation_distance, 4),
+            mat.sheen_color,
+            round(mat.sheen_roughness, 4),
+            mat.emissive_factor,
+            mat.alpha_mode,
+            mat.double_sided,
+            bc_tex_idx,
+            mr_tex_idx,
+            nm_tex_idx,
+            round(mat.normal_scale, 4),
         )
+        if mat_key in mat_cache:
+            return mat_cache[mat_key]
 
-        bv_norm = append_buffer(norms.tobytes(), target=34962)
-        acc_norm = len(accessors)
-        accessors.append(
-            {
-                "bufferView": bv_norm,
-                "componentType": 5126,
-                "count": len(norms),
-                "type": "VEC3",
+        bcf_lin = srgb_to_linear(np.asarray(mat.base_color_factor[:3], dtype=np.float32)).tolist()
+        pbr_dict: Dict[str, Any] = {
+            "baseColorFactor": [
+                round(float(bcf_lin[0]), 5),
+                round(float(bcf_lin[1]), 5),
+                round(float(bcf_lin[2]), 5),
+                round(float(mat.base_color_factor[3]), 5),
+            ],
+            "metallicFactor": round(float(mat.metallic_factor), 4),
+            "roughnessFactor": round(float(mat.roughness_factor), 4),
+        }
+        if bc_tex_idx is not None:
+            pbr_dict["baseColorTexture"] = {"index": bc_tex_idx}
+        if mr_tex_idx is not None:
+            pbr_dict["metallicRoughnessTexture"] = {"index": mr_tex_idx}
+
+        m_entry: Dict[str, Any] = {
+            "name": mat.name,
+            "pbrMetallicRoughness": pbr_dict,
+            "doubleSided": bool(mat.double_sided),
+        }
+        if nm_tex_idx is not None:
+            m_entry["normalTexture"] = {"index": nm_tex_idx, "scale": round(float(mat.normal_scale), 3)}
+        if mat.alpha_mode != "OPAQUE":
+            m_entry["alphaMode"] = mat.alpha_mode
+        if any(v > 1e-4 for v in mat.emissive_factor):
+            em_lin = srgb_to_linear(np.asarray(mat.emissive_factor, dtype=np.float32)).tolist()
+            m_entry["emissiveFactor"] = [round(float(x), 5) for x in em_lin]
+
+        mat_exts: Dict[str, Any] = {}
+        if mat.clearcoat_factor > 1e-3:
+            register_ext("KHR_materials_clearcoat")
+            mat_exts["KHR_materials_clearcoat"] = {
+                "clearcoatFactor": round(float(mat.clearcoat_factor), 4),
+                "clearcoatRoughnessFactor": round(float(mat.clearcoat_roughness), 4),
             }
-        )
-
-        bv_col = append_buffer(cols.tobytes(), target=34962)
-        acc_col = len(accessors)
-        accessors.append(
-            {
-                "bufferView": bv_col,
-                "componentType": 5126,
-                "count": len(cols),
-                "type": "VEC3",
+        if mat.transmission_factor > 1e-3:
+            register_ext("KHR_materials_transmission")
+            mat_exts["KHR_materials_transmission"] = {
+                "transmissionFactor": round(float(mat.transmission_factor), 4),
             }
-        )
-
-        bv_idx = append_buffer(indices.tobytes(), target=34963)
-        acc_idx = len(accessors)
-        accessors.append(
-            {
-                "bufferView": bv_idx,
-                "componentType": 5125,
-                "count": len(indices),
-                "type": "SCALAR",
-                "min": [int(indices.min())],
-                "max": [int(indices.max())],
+            register_ext("KHR_materials_ior")
+            mat_exts["KHR_materials_ior"] = {"ior": round(float(mat.ior), 4)}
+            if mat.thickness_factor > 1e-4:
+                register_ext("KHR_materials_volume")
+                vol_ext: Dict[str, Any] = {
+                    "thicknessFactor": round(float(mat.thickness_factor), 4),
+                    "attenuationDistance": round(float(mat.attenuation_distance), 4),
+                }
+                if mat.attenuation_color is not None:
+                    ac_lin = srgb_to_linear(np.asarray(mat.attenuation_color, dtype=np.float32)).tolist()
+                    vol_ext["attenuationColor"] = [round(float(x), 5) for x in ac_lin]
+                mat_exts["KHR_materials_volume"] = vol_ext
+        elif abs(mat.ior - 1.5) > 0.02:
+            register_ext("KHR_materials_ior")
+            mat_exts["KHR_materials_ior"] = {"ior": round(float(mat.ior), 4)}
+        if mat.sheen_color is not None:
+            register_ext("KHR_materials_sheen")
+            sc_lin = srgb_to_linear(np.asarray(mat.sheen_color, dtype=np.float32)).tolist()
+            mat_exts["KHR_materials_sheen"] = {
+                "sheenColorFactor": [round(float(x), 5) for x in sc_lin],
+                "sheenRoughnessFactor": round(float(mat.sheen_roughness), 4),
             }
-        )
+        if mat_exts:
+            m_entry["extensions"] = mat_exts
 
-        mesh_idx = len(gltf_meshes)
-        gltf_meshes.append(
-            {
-                "name": node_name,
-                "primitives": [
+        mat_idx = len(gltf_materials)
+        gltf_materials.append(m_entry)
+        mat_cache[mat_key] = mat_idx
+        return mat_idx
+
+    for node_name, mesh in named_meshes:
+        prims_out: List[Dict[str, Any]] = []
+        for prim_mesh in mesh.iter_primitives():
+            if len(prim_mesh.vertices) == 0 or len(prim_mesh.faces) == 0:
+                continue
+            verts = prim_mesh.vertices.astype(np.float32)
+            norms = prim_mesh.normals.astype(np.float32)
+            if convert_zup_to_yup:
+                verts = _zup_to_gltf_yup(verts)
+                norms = _zup_to_gltf_yup(norms)
+            indices = prim_mesh.faces.astype(np.uint32).reshape(-1)
+            mat_idx = add_material(prim_mesh.material)
+
+            bv_pos = append_buffer(verts.tobytes(), target=34962)
+            acc_pos = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_pos,
+                    "componentType": 5126,
+                    "count": len(verts),
+                    "type": "VEC3",
+                    "min": [float(x) for x in verts.min(axis=0)],
+                    "max": [float(x) for x in verts.max(axis=0)],
+                }
+            )
+
+            bv_norm = append_buffer(norms.tobytes(), target=34962)
+            acc_norm = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_norm,
+                    "componentType": 5126,
+                    "count": len(norms),
+                    "type": "VEC3",
+                }
+            )
+
+            attrs: Dict[str, int] = {"POSITION": acc_pos, "NORMAL": acc_norm}
+
+            use_vc = True if prim_mesh.material is None else bool(prim_mesh.material.use_vertex_colors)
+            if use_vc:
+                # Convert sRGB vertex colors -> linear RGB per glTF 2.0 specification
+                cols_lin = srgb_to_linear(prim_mesh.vertex_colors)
+                bv_col = append_buffer(cols_lin.tobytes(), target=34962)
+                acc_col = len(accessors)
+                accessors.append(
                     {
-                        "attributes": {
-                            "POSITION": acc_pos,
-                            "NORMAL": acc_norm,
-                            "COLOR_0": acc_col,
-                        },
-                        "indices": acc_idx,
-                        "material": 0,
-                        "mode": 4,
+                        "bufferView": bv_col,
+                        "componentType": 5126,
+                        "count": len(cols_lin),
+                        "type": "VEC3",
                     }
-                ],
-            }
-        )
+                )
+                attrs["COLOR_0"] = acc_col
+
+            if prim_mesh.uvs is not None and len(prim_mesh.uvs) == len(verts):
+                uvs = np.asarray(prim_mesh.uvs, dtype=np.float32)
+                bv_uv = append_buffer(uvs.tobytes(), target=34962)
+                acc_uv = len(accessors)
+                accessors.append(
+                    {
+                        "bufferView": bv_uv,
+                        "componentType": 5126,
+                        "count": len(uvs),
+                        "type": "VEC2",
+                    }
+                )
+                attrs["TEXCOORD_0"] = acc_uv
+
+            bv_idx = append_buffer(indices.tobytes(), target=34963)
+            acc_idx = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_idx,
+                    "componentType": 5125,
+                    "count": len(indices),
+                    "type": "SCALAR",
+                    "min": [int(indices.min())],
+                    "max": [int(indices.max())],
+                }
+            )
+
+            prims_out.append(
+                {
+                    "attributes": attrs,
+                    "indices": acc_idx,
+                    "material": mat_idx,
+                    "mode": 4,
+                }
+            )
+
+        if not prims_out:
+            continue
+        mesh_idx = len(gltf_meshes)
+        gltf_meshes.append({"name": node_name, "primitives": prims_out})
         gltf_nodes.append({"name": node_name, "mesh": mesh_idx})
 
     bin_body = b"".join(bin_chunks)
-    gltf_json = {
-        "asset": {"version": "2.0", "generator": "TabletopSceneGen Pure-Python Exporter"},
+    gltf_json: Dict[str, Any] = {
+        "asset": {"version": "2.0", "generator": "TabletopSceneGen PBR Exporter 2.0"},
         "scene": 0,
         "scenes": [{"name": "TabletopScene", "nodes": list(range(len(gltf_nodes)))}],
         "nodes": gltf_nodes,
         "meshes": gltf_meshes,
-        "materials": [
-            {
-                "name": "VertexColorPBR",
-                "pbrMetallicRoughness": {
-                    "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                    "metallicFactor": 0.08,
-                    "roughnessFactor": 0.58,
-                },
-                "doubleSided": True,
-            }
-        ],
+        "materials": gltf_materials,
         "accessors": accessors,
         "bufferViews": buffer_views,
         "buffers": [{"byteLength": len(bin_body)}],
     }
+    if gltf_textures:
+        gltf_json["samplers"] = [
+            {"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}
+        ]
+        gltf_json["images"] = gltf_images
+        gltf_json["textures"] = gltf_textures
+    if extensions_used:
+        gltf_json["extensionsUsed"] = extensions_used
 
     json_bytes = _pad4(json.dumps(gltf_json, separators=(",", ":")).encode("utf-8"), b" ")
     bin_bytes = _pad4(bin_body, b"\x00")
@@ -483,6 +1247,9 @@ def load_glb(path: Path, convert_yup_to_zup: bool = True) -> TriangleMesh:
         elif chunk_type == 0x004E4942:
             bin_data = chunk
 
+    generator = str(gltf.get("asset", {}).get("generator", ""))
+    colors_are_linear = "PBR Exporter 2.0" in generator
+
     meshes_out: List[TriangleMesh] = []
     nodes = gltf.get("nodes", [])
     scenes = gltf.get("scenes", [])
@@ -506,20 +1273,25 @@ def load_glb(path: Path, convert_yup_to_zup: bool = True) -> TriangleMesh:
                     faces = idx.reshape((-1, 3))
                 else:
                     faces = np.arange(len(pos), dtype=np.int32).reshape((-1, 3))
+                uvs = None
+                if "TEXCOORD_0" in attrs:
+                    uvs = _accessor_to_numpy(gltf, bin_data, attrs["TEXCOORD_0"]).astype(np.float32)
                 if "COLOR_0" in attrs:
                     col = _accessor_to_numpy(gltf, bin_data, attrs["COLOR_0"]).astype(np.float32)
                     if col.max() > 1.5:
                         col = col / 255.0
                     col = col[:, :3]
+                    if colors_are_linear:
+                        col = linear_to_srgb(col)
                 else:
                     mat_idx = prim.get("material", None)
                     base_c = [0.76, 0.76, 0.76]
                     if mat_idx is not None and mat_idx < len(gltf.get("materials", [])):
                         pbr = gltf["materials"][mat_idx].get("pbrMetallicRoughness", {})
                         bcf = pbr.get("baseColorFactor", [0.76, 0.76, 0.76, 1.0])
-                        base_c = bcf[:3]
+                        base_c = linear_to_srgb(np.asarray(bcf[:3], np.float32)).tolist() if colors_are_linear else bcf[:3]
                     col = np.tile(np.asarray(base_c, dtype=np.float32)[None, :], (len(pos), 1))
-                meshes_out.append(TriangleMesh(pos, faces, vertex_colors=col, name=node.get("name", path.stem)))
+                meshes_out.append(TriangleMesh(pos, faces, vertex_colors=col, uvs=uvs, name=node.get("name", path.stem)))
         for child in node.get("children", []):
             visit(child, cur_mat)
 
@@ -934,8 +1706,134 @@ def make_massage_gun_mesh(name: str = "massage_gun") -> TriangleMesh:
     return merge_meshes([grip, head, ball], name=name).canonicalize()
 
 
-def make_table_mesh(table_cfg: Any) -> TriangleMesh:
-    """Build tabletop surface + legs/pedestal with top surface flush at z = surface_z."""
+def make_beveled_box(
+    size_xyz: Tuple[float, float, float],
+    bevel: float = 0.0025,
+    subdiv: int = 3,
+    color: Tuple[float, float, float] = (0.8, 0.8, 0.8),
+    name: str = "beveled_box",
+) -> TriangleMesh:
+    """Create a smooth-beveled box with rounded edges/corners that catch realistic specular highlights."""
+    sx, sy, sz = [float(x) for x in size_xyz]
+    b = min(float(bevel), min(sx, sy, sz) * 0.22)
+    hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
+    ix, iy, iz = max(hx - b, 1e-5), max(hy - b, 1e-5), max(hz - b, 1e-5)
+
+    # Subdivided unit cube projected onto rounded-box signed distance surface
+    n = max(int(subdiv) * 2 + 2, 6)
+    lin = np.linspace(-1.0, 1.0, n)
+    # Concentrate sample density near edges/corners for crisp bevels
+    t = np.sign(lin) * (1.0 - np.power(1.0 - np.abs(lin), 1.65))
+
+    verts: List[np.ndarray] = []
+    faces: List[List[int]] = []
+    uvs: List[np.ndarray] = []
+
+    def add_face(axis_u: np.ndarray, axis_v: np.ndarray, axis_n: np.ndarray) -> None:
+        base = len(verts)
+        for j in range(n):
+            for i in range(n):
+                p = axis_n + t[i] * axis_u + t[j] * axis_v
+                # Map cube point p in [-1,1]^3 to rounded box with inner half-extents (ix, iy, iz) and corner radius b
+                raw = np.array([p[0] * hx, p[1] * hy, p[2] * hz], dtype=np.float64)
+                clamped = np.array(
+                    [np.clip(raw[0], -ix, ix), np.clip(raw[1], -iy, iy), np.clip(raw[2], -iz, iz)],
+                    dtype=np.float64,
+                )
+                delta = raw - clamped
+                dlen = float(np.linalg.norm(delta))
+                if dlen > 1e-9:
+                    pos = clamped + (delta / dlen) * b
+                else:
+                    pos = raw
+                pos[2] += hz  # Rest bottom at z = 0
+                verts.append(pos)
+                uvs.append(np.array([0.5 * (t[i] + 1.0), 0.5 * (t[j] + 1.0)], dtype=np.float32))
+        for j in range(n - 1):
+            for i in range(n - 1):
+                a = base + j * n + i
+                b_i = a + 1
+                c = a + n + 1
+                d = a + n
+                faces.append([a, b_i, c])
+                faces.append([a, c, d])
+
+    # 6 outward-oriented faces
+    add_face(np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]))   # +Z top
+    add_face(np.array([1.0, 0.0, 0.0]), np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, -1.0])) # -Z bottom
+    add_face(np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([0.0, -1.0, 0.0]))  # -Y front
+    add_face(np.array([-1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0]))  # +Y back
+    add_face(np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0]))   # +X right
+    add_face(np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, 1.0]), np.array([-1.0, 0.0, 0.0])) # -X left
+
+    v_arr = np.asarray(verts, dtype=np.float32)
+    f_arr = np.asarray(faces, dtype=np.int32)
+    uv_arr = np.asarray(uvs, dtype=np.float32)
+    return TriangleMesh(
+        vertices=v_arr,
+        faces=f_arr,
+        vertex_colors=np.asarray(color, dtype=np.float32),
+        uvs=uv_arr,
+        name=name,
+    )
+
+
+def make_ridged_plate_mesh(
+    radius: float = 0.116,
+    height: float = 0.028,
+    color: Tuple[float, float, float] = (0.94, 0.67, 0.69),
+    segments: int = 72,
+    name: str = "plate",
+) -> TriangleMesh:
+    """High-craft smooth porcelain/melamine shallow dish with rolled rim & subtle inner ridges."""
+    r = float(radius)
+    h = float(height)
+    # Detailed radial cross-section profile (radius, z) from outer base -> rolled lip -> inner well
+    profile: List[Tuple[float, float]] = [
+        (0.0005, 0.0),
+        (r * 0.62, 0.0),
+        (r * 0.68, h * 0.02),
+        (r * 0.78, h * 0.14),
+        (r * 0.87, h * 0.36),
+        (r * 0.94, h * 0.65),
+        (r * 0.985, h * 0.88),
+        (r * 1.000, h * 0.97),
+        (r * 0.992, h * 1.00),
+        (r * 0.968, h * 1.00),
+        (r * 0.952, h * 0.94),
+        (r * 0.915, h * 0.72),
+        (r * 0.865, h * 0.50),
+        (r * 0.815, h * 0.34),
+        (r * 0.760, h * 0.23),
+        # Subtle concentric decorative ridges inside the well (matching real_image_2 pink plate)
+        (r * 0.710, h * 0.215),
+        (r * 0.660, h * 0.190),
+        (r * 0.580, h * 0.185),
+        (r * 0.500, h * 0.178),
+        (r * 0.380, h * 0.175),
+        (r * 0.220, h * 0.173),
+        (0.0005, h * 0.172),
+    ]
+    mesh = make_revolve_mesh(profile, segments=segments, color=color, name=name)
+    # Planar top-down UVs centered on plate
+    uv = np.stack(
+        [0.5 + mesh.vertices[:, 0] / max(2.0 * r, 1e-4), 0.5 + mesh.vertices[:, 1] / max(2.0 * r, 1e-4)],
+        axis=-1,
+    ).astype(np.float32)
+    mesh.uvs = uv
+    return mesh
+
+
+def make_table_mesh(table_cfg: Any, high_craft_pbr: bool = True) -> TriangleMesh:
+    """Build high-craft PBR tabletop + edge banding + legs/pedestal with top flush at z = surface_z."""
+    if high_craft_pbr:
+        try:
+            from .pbr_materials import build_pbr_table_mesh
+
+            return build_pbr_table_mesh(table_cfg)
+        except Exception:
+            pass
+
     w = float(table_cfg.width_m)
     d = float(table_cfg.depth_m)
     t = float(table_cfg.thickness_m)
@@ -950,7 +1848,6 @@ def make_table_mesh(table_cfg: Any) -> TriangleMesh:
         top = translate_mesh(make_cylinder(r, r, t, segments=56, color=top_col, name="table_top"), 0.0, 0.0, z0 - t)
         parts.append(top)
     elif table_cfg.shape == "oval":
-        # Seamless extruded stadium/capsule polygon (no coplanar z-fighting)
         r = 0.5 * d
         half_straight = 0.5 * max(w - d, 0.0)
         n_arc = 24

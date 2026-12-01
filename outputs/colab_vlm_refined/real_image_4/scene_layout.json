@@ -35,9 +35,9 @@
       0.77
     ],
     "leg_color_rgb": [
-      0.68,
-      0.69,
-      0.71
+      0.86,
+      0.85,
+      0.82
     ]
   },
   "objects": [
@@ -48,8 +48,8 @@
       "mesh_path": "assets/00_computer_mouse.glb",
       "pose": {
         "position_m": [
-          0.406028954770522,
-          -0.14928005366787306,
+          0.4060390999336471,
+          -0.14928147399071162,
           0.0
         ],
         "yaw_deg": 24.0,
@@ -63,7 +63,7 @@
       },
       "canonical_extents_m": [
         0.0634,
-        0.1007,
+        0.1008,
         0.0497
       ],
       "bbox_2d_norm": [
@@ -76,9 +76,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.152,
-        0.141,
-        0.127
+        0.122,
+        0.126,
+        0.134
       ],
       "mass_kg": 0.09,
       "friction": 0.6,
@@ -86,7 +86,8 @@
       "optimization_stats": {
         "initial_iou": 0.7244,
         "final_iou": 0.8906,
-        "optimized_yaw_deg": 24.0
+        "optimized_yaw_deg": 24.0,
+        "material_pbr": "Satin-Gloss Black ABS + Metal Wheel"
       }
     },
     {
@@ -96,8 +97,8 @@
       "mesh_path": "assets/01_keyboard.glb",
       "pose": {
         "position_m": [
-          0.19177104522947802,
-          -0.14211994633212693,
+          0.19176090006635305,
+          -0.14211852600928837,
           0.0
         ],
         "yaw_deg": 176.0625,
@@ -112,7 +113,7 @@
       "canonical_extents_m": [
         0.3128,
         0.1108,
-        0.0171
+        0.017
       ],
       "bbox_2d_norm": [
         0.5079529285430908,
@@ -124,9 +125,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.587,
-        0.584,
-        0.574
+        0.538,
+        0.558,
+        0.579
       ],
       "mass_kg": 0.46,
       "friction": 0.6,
@@ -134,7 +135,8 @@
       "optimization_stats": {
         "initial_iou": 0.7726,
         "final_iou": 0.8391,
-        "optimized_yaw_deg": 176.06
+        "optimized_yaw_deg": 176.06,
+        "material_pbr": "Anodized Aluminum + Chiclet Keycaps"
       }
     },
     {
@@ -144,8 +146,8 @@
       "mesh_path": "assets/02_dark_water_bottle.glb",
       "pose": {
         "position_m": [
-          -0.35502939840962666,
-          -0.12038141721161884,
+          -0.3550436833056203,
+          -0.12048345218300394,
           0.0
         ],
         "yaw_deg": 315.4921875,
@@ -158,9 +160,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.1533,
-        0.1493,
-        0.2238
+        0.1527,
+        0.1494,
+        0.224
       ],
       "bbox_2d_norm": [
         0.18328641653060912,
@@ -172,9 +174,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.306,
-        0.264,
-        0.226
+        0.232,
+        0.218,
+        0.208
       ],
       "mass_kg": 0.32,
       "friction": 0.6,
@@ -182,7 +184,8 @@
       "optimization_stats": {
         "initial_iou": 0.7243,
         "final_iou": 0.7449,
-        "optimized_yaw_deg": 315.49
+        "optimized_yaw_deg": 315.49,
+        "material_pbr": "Smoked Translucent Glass/Tritan + Glossy Black Lid"
       }
     },
     {
@@ -192,8 +195,8 @@
       "mesh_path": "assets/03_computer_monitor.glb",
       "pose": {
         "position_m": [
-          0.17850322578784747,
-          0.21467794378742958,
+          0.18993761258487832,
+          0.24206951531783874,
           0.0
         ],
         "yaw_deg": 0.0,
@@ -206,9 +209,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.535,
-        0.2747,
-        0.3934
+        0.5358,
+        0.1711,
+        0.3939
       ],
       "bbox_2d_norm": [
         0.4604167938232422,
@@ -220,9 +223,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.045,
-        0.046,
-        0.036
+        0.078,
+        0.081,
+        0.089
       ],
       "mass_kg": 3.6,
       "friction": 0.6,
@@ -230,7 +233,8 @@
       "optimization_stats": {
         "initial_iou": 0.8801,
         "final_iou": 0.8801,
-        "optimized_yaw_deg": 0.0
+        "optimized_yaw_deg": 0.0,
+        "material_pbr": "Glossy Glass Display + Satin Charcoal Stand"
       }
     },
     {
@@ -240,8 +244,8 @@
       "mesh_path": "assets/04_white_tissue_box.glb",
       "pose": {
         "position_m": [
-          -0.2613348167979647,
-          0.2346444622341893,
+          -0.3046245216677988,
+          0.2342473408967511,
           0.0
         ],
         "yaw_deg": 85.21875,
@@ -268,9 +272,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.854,
-        0.807,
-        0.769
+        0.965,
+        0.961,
+        0.954
       ],
       "mass_kg": 0.22,
       "friction": 0.6,
@@ -278,7 +282,8 @@
       "optimization_stats": {
         "initial_iou": 0.8513,
         "final_iou": 0.8789,
-        "optimized_yaw_deg": 85.22
+        "optimized_yaw_deg": 85.22,
+        "material_pbr": "Satin White ABS + Matte Tissue Paper"
       }
     },
     {
@@ -288,8 +293,8 @@
       "mesh_path": "assets/05_drawer_organizer.glb",
       "pose": {
         "position_m": [
-          -0.19288810858229952,
-          0.08315333360579723,
+          -0.18153100645732617,
+          0.08291309082324527,
           0.0
         ],
         "yaw_deg": 267.046875,
@@ -302,9 +307,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.1738,
-        0.1891,
-        0.1977
+        0.1736,
+        0.1889,
+        0.1981
       ],
       "bbox_2d_norm": [
         0.3688488245010376,
@@ -316,9 +321,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.755,
-        0.553,
-        0.405
+        0.895,
+        0.57,
+        0.313
       ],
       "mass_kg": 0.72,
       "friction": 0.6,
@@ -326,7 +331,8 @@
       "optimization_stats": {
         "initial_iou": 0.9373,
         "final_iou": 0.9397,
-        "optimized_yaw_deg": 267.05
+        "optimized_yaw_deg": 267.05,
+        "material_pbr": "Two-Tone Satin ABS Drawers + Pull Knobs"
       }
     },
     {
@@ -336,8 +342,8 @@
       "mesh_path": "assets/06_potted_plant.glb",
       "pose": {
         "position_m": [
-          -0.49595736908771254,
-          0.14497235134437253,
+          -0.5127350112627547,
+          0.1419079978399326,
           0.0
         ],
         "yaw_deg": 27.0,
@@ -350,9 +356,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.2428,
-        0.2424,
-        0.1618
+        0.2034,
+        0.2041,
+        0.202
       ],
       "bbox_2d_norm": [
         0.18547341823577881,
@@ -364,9 +370,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.195,
-        0.221,
-        0.169
+        0.103,
+        0.259,
+        0.102
       ],
       "mass_kg": 0.68,
       "friction": 0.6,
@@ -374,7 +380,8 @@
       "optimization_stats": {
         "initial_iou": 0.7303,
         "final_iou": 0.8543,
-        "optimized_yaw_deg": 27.0
+        "optimized_yaw_deg": 27.0,
+        "material_pbr": "White Ceramic Pot + Glossy Broadleaf Foliage"
       }
     },
     {
@@ -384,8 +391,8 @@
       "mesh_path": "assets/07_banana.glb",
       "pose": {
         "position_m": [
-          -0.09391163608250748,
-          -0.1007454565535176,
+          -0.09391777131707883,
+          -0.10070163344943749,
           0.0
         ],
         "yaw_deg": 9.5625,
@@ -398,9 +405,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.1773,
-        0.1471,
-        0.0318
+        0.1775,
+        0.1469,
+        0.0317
       ],
       "bbox_2d_norm": [
         0.3664057493209839,
@@ -412,9 +419,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.882,
-        0.804,
-        0.455
+        0.886,
+        0.788,
+        0.189
       ],
       "mass_kg": 0.29,
       "friction": 0.6,
@@ -422,7 +429,8 @@
       "optimization_stats": {
         "initial_iou": 0.6385,
         "final_iou": 0.8242,
-        "optimized_yaw_deg": 9.56
+        "optimized_yaw_deg": 9.56,
+        "material_pbr": "Waxy Ripe Banana Peel + Dark Stem Tips"
       }
     },
     {
@@ -432,8 +440,8 @@
       "mesh_path": "assets/08_potted_plant.glb",
       "pose": {
         "position_m": [
-          0.5446127879051887,
-          0.13280556196527443,
+          0.5495558119979023,
+          0.12761244444959416,
           0.0
         ],
         "yaw_deg": 47.25,
@@ -446,9 +454,9 @@
         ]
       },
       "canonical_extents_m": [
-        0.1245,
-        0.1399,
-        0.239
+        0.1146,
+        0.1309,
+        0.2273
       ],
       "bbox_2d_norm": [
         0.6933618545532226,
@@ -460,9 +468,9 @@
       "is_container": false,
       "interior_z_offset_m": 0.012,
       "color_rgb": [
-        0.473,
-        0.461,
-        0.391
+        0.128,
+        0.291,
+        0.117
       ],
       "mass_kg": 0.48,
       "friction": 0.6,
@@ -470,13 +478,14 @@
       "optimization_stats": {
         "initial_iou": 0.5501,
         "final_iou": 0.568,
-        "optimized_yaw_deg": 47.25
+        "optimized_yaw_deg": 47.25,
+        "material_pbr": "White Ceramic Pot + Glossy Green Foliage"
       }
     }
   ],
   "pipeline_mode": "colab_vlm_refined",
   "metadata": {
-    "display_title": "real_image_4 (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)",
+    "display_title": "real_image_4 (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)",
     "plane_fit_rmse_mm": 5.104,
     "vlm_audit_notes": "The jug's meter-scale reconstruction was corrected to handheld size; its mass estimate assumes it is mostly empty. The banana bunch is represented once, and all retained objects are supported directly by the tabletop.",
     "rejected_outliers": [

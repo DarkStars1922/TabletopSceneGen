@@ -25,7 +25,14 @@ if str(LAB_ROOT) not in sys.path:
 from src.colab_bridge import refresh_viewer_manifest
 from src.evaluation import save_metrics_json
 from src.layout_solver import solve_collision_free_layout
-from src.mesh_io import TriangleMesh, load_mesh, make_table_mesh
+from src.mesh_io import (
+    TriangleMesh,
+    load_mesh,
+    loop_subdivide_manifold,
+    make_table_mesh,
+    remove_floating_debris,
+)
+from src.pbr_materials import enhance_object_pbr
 from src.physics_sim import validate_scene_physics
 from src.renderer import make_comparison_panel, render_scene_views, render_turntable_frames
 from src.scene_assembler import assemble_and_export_scene
@@ -133,6 +140,13 @@ def refine_single_colab_scene(
         new_layout.table.width_m = float(t_spec["width_m"])
     if "depth_m" in t_spec and 0.35 <= float(t_spec["depth_m"]) <= 1.4:
         new_layout.table.depth_m = float(t_spec["depth_m"])
+    # Match physical leg material colors accurately for URDF/MuJoCo/PBR consistency
+    if new_layout.table.pedestal_style == "shelf_oval":
+        new_layout.table.leg_color_rgb = [0.85, 0.74, 0.56]
+    elif new_layout.table.pedestal_style == "four_legs":
+        new_layout.table.leg_color_rgb = [0.86, 0.85, 0.82]
+    else:
+        new_layout.table.leg_color_rgb = [0.82, 0.83, 0.85]
 
     kept_objects: List[ObjectInstance] = []
     canonical_meshes: Dict[str, TriangleMesh] = {}
@@ -146,11 +160,14 @@ def refine_single_colab_scene(
             )
             continue
 
-        # Load the real Hunyuan3D-2 mesh from Colab outputs
+        # Load topology-preserving manifold QEM Hunyuan3D-2 mesh -> debris removal -> Loop subdivision (~12k smooth faces)
         mesh_file = raw_scene_dir / "assets" / f"{obj.instance_id}.glb"
         if not mesh_file.exists():
             mesh_file = raw_scene_dir / "assets" / f"{obj.instance_id}.obj"
-        mesh = load_mesh(mesh_file).canonicalize()
+        mesh = remove_floating_debris(load_mesh(mesh_file), min_ratio=0.04).canonicalize()
+        if len(mesh.faces) <= 4500:
+            sharp_obj = any(k in obj.instance_id.lower() for k in ("keyboard", "monitor", "remote", "scissor"))
+            mesh = loop_subdivide_manifold(mesh, smooth_strength=0.18 if sharp_obj else 0.72).canonicalize()
 
         # Apply VLM metric physical extents (preserving Hunyuan3D-2 organic proportions,
         # fixing transparent-object depth explosion & severe single-view elongation)
@@ -168,19 +185,35 @@ def refine_single_colab_scene(
                 mesh.vertices = (mesh.vertices * s_uni).astype(np.float32)
                 mesh = mesh.canonicalize()
 
-        canonical_meshes[obj.instance_id] = mesh
-
         updated = copy.deepcopy(obj)
-        updated.canonical_extents_m = [round(float(x), 4) for x in mesh.extents]
-        updated.pose.scale_xyz = [1.0, 1.0, 1.0]
-
         if info is not None:
             updated.name = str(info.get("refined_name", obj.name))
+
+        # Synthesize realistic multi-part PBR materials, UV maps, textures & occlusion repairs
+        mesh, mat_desc = enhance_object_pbr(
+            mesh,
+            instance_id=obj.instance_id,
+            name=updated.name,
+            category=obj.category,
+            scene_id=scene_id,
+        )
+        mesh = mesh.canonicalize()
+        canonical_meshes[obj.instance_id] = mesh
+
+        updated.canonical_extents_m = [round(float(x), 4) for x in mesh.extents]
+        updated.pose.scale_xyz = [1.0, 1.0, 1.0]
+        if len(mesh.vertex_colors) > 0:
+            mean_c = np.clip(mesh.vertex_colors.mean(axis=0), 0.0, 1.0)
+            updated.color_rgb = [round(float(v), 3) for v in mean_c]
+        updated.optimization_stats = dict(updated.optimization_stats or {})
+        updated.optimization_stats["material_pbr"] = mat_desc
+
+        if info is not None:
             # Only treat open flat vessels (plate/bowl/tray/dish) as supporting containers
             is_open_vessel = any(k in (obj.category + " " + updated.name).lower() for k in ("plate", "bowl", "tray", "dish"))
             updated.is_container = bool(info.get("is_container", False)) and is_open_vessel
             if updated.is_container:
-                updated.interior_z_offset_m = round(float(mesh.extents[2] * 0.42), 4)
+                updated.interior_z_offset_m = round(float(mesh.extents[2] * 0.22), 4)
             updated.support_parent = str(info.get("support_parent", "table"))
             updated.mass_kg = float(np.clip(info.get("mass_kg", obj.mass_kg), 0.03, 8.0))
             if "table_xy_norm" in info and len(info["table_xy_norm"]) == 2:
@@ -199,7 +232,7 @@ def refine_single_colab_scene(
             o.support_parent = "table"
 
     new_layout.objects = kept_objects
-    new_layout.metadata["display_title"] = f"{scene_id} (Hunyuan3D-2 + GPT VLM Physical Prior + Collision-Free)"
+    new_layout.metadata["display_title"] = f"{scene_id} (Hunyuan3D-2 + Multi-Material PBR + VLM Prior)"
     new_layout.metadata["vlm_audit_notes"] = vlm_audit.get("audit_notes", "")
     new_layout.metadata["rejected_outliers"] = rejected_log
 
@@ -220,7 +253,7 @@ def refine_single_colab_scene(
     ).save(refined_out_dir / "comparison_panel.png")
 
     if render_turntable:
-        frames = render_turntable_frames(table_mesh, world_meshes, solved_layout.camera, n_frames=18, width=360, height=270)
+        frames = render_turntable_frames(table_mesh, world_meshes, solved_layout.camera, n_frames=18, width=420, height=315)
         frames[0].save(
             refined_out_dir / "turntable.gif", save_all=True, append_images=frames[1:], duration=110, loop=0
         )

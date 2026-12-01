@@ -18,7 +18,8 @@ LAB_ROOT = Path(__file__).resolve().parent.parent
 if str(LAB_ROOT) not in sys.path:
     sys.path.insert(0, str(LAB_ROOT))
 
-from src.mesh_io import TriangleMesh, load_mesh, make_table_mesh, save_scene_glb
+from src.mesh_io import TriangleMesh, load_mesh, make_table_mesh, remove_floating_debris, save_scene_glb
+from src.pbr_materials import enhance_object_pbr
 from src.scene_schema import SceneLayout
 
 
@@ -33,6 +34,8 @@ def build_highres_scene_glb(scene_id: str, lab_root: Path) -> Path:
         low_mesh_path = ref_dir / "assets" / f"{obj.instance_id}.glb"
         src_path = hi_mesh_path if hi_mesh_path.exists() else low_mesh_path
         m = load_mesh(src_path).canonicalize(target_extents=obj.canonical_extents_m)
+        m, _ = enhance_object_pbr(m, obj.instance_id, obj.name, obj.category, scene_id=scene_id)
+        m = m.canonicalize(target_extents=obj.canonical_extents_m)
         wm = m.transformed(obj.pose.matrix())
         wm.name = obj.instance_id
         named.append((obj.instance_id, wm))
