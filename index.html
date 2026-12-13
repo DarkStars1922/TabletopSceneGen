@@ -1,255 +1,311 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TabletopSceneGen — Real-World Photos to Simulation-Ready 3D Digital Twins</title>
-  <style>
-    :root {
-      --bg: #0c1017;
-      --card: #141a24;
-      --border: #263042;
-      --text: #e8eef7;
-      --muted: #93a4bd;
-      --accent: #4c8bf5;
-      --ok: #2ebd85;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    .container { max-width: 1120px; margin: 0 auto; padding: 36px 20px 72px; }
-    header { text-align: center; padding: 28px 0 34px; }
-    h1 {
-      font-size: clamp(28px, 4.2vw, 44px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #93c5fd, #5eead4);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
-    }
-    .subtitle {
-      font-size: 16.5px;
-      color: var(--muted);
-      max-width: 820px;
-      margin: 0 auto 24px;
-    }
-    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 9px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.green { background: #1c7c57; border-color: #2ebd85; color: #fff; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 26px 0 36px;
-    }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      text-align: center;
-    }
-    .stat-val { font-size: 28px; font-weight: 800; color: var(--ok); }
-    .stat-label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-    section { margin-top: 42px; }
-    h2 {
-      font-size: 22px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    p.desc { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
-    .demo-frame-wrap {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0f131a;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-    }
-    iframe.demo-frame { width: 100%; height: 640px; border: none; display: block; }
-    .fig-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
-    }
-    .fig-card img {
-      width: 100%;
-      border-radius: 8px;
-      display: block;
-      background: #fff;
-    }
-    .fig-cap { font-size: 13px; color: var(--muted); margin-top: 10px; }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      font-size: 14px;
-    }
-    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: center; }
-    th { background: #1a2230; color: #cbd5e1; font-weight: 600; }
-    td:first-child, th:first-child { text-align: left; }
-    footer {
-      margin-top: 56px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    footer a { color: #82b1ff; text-decoration: none; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabletopSceneGen · 从一张照片重建三维场景</title>
+  <meta name="description" content="在线探索四组真实桌面照片重建的 3D 场景，检查 27 个物体的位姿、质量与支撑关系，下载 GLB、URDF 和 MuJoCo 仿真资产。">
+  <meta property="og:title" content="TabletopSceneGen · 从一张照片重建三维场景">
+  <meta property="og:image" content="https://darkstars1922.github.io/TabletopSceneGen/outputs/colab_vlm_refined/real_image_4/render_perspective.png">
+  <link rel="icon" href="site/mark.svg">
+  <link rel="preload" as="font" href="site/noto-sc.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="site/manrope.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site/style.css">
+  <link rel="preload" as="image" href="site/preview/scene-4.webp">
+  <script type="module" src="site/main.js"></script>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>TabletopSceneGen</h1>
-      <p class="subtitle">
-        从真实桌面照片到可仿真实例级 3D 场景：基于开源 <strong>Hunyuan3D-2</strong>、<strong>VLM 物理先验</strong>、
-        <strong>DRO 旋转对齐</strong>、<strong>无碰撞布局求解</strong>、<strong>URDF / MuJoCo 导出</strong>与 <strong>Meta ShapeR</strong> 多视角对照
-      </p>
-      <div class="btn-row">
-        <a class="btn primary" href="demo_standalone.html" target="_blank">打开交互式 3D 查看器</a>
-        <a class="btn green" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank">GitHub Repository</a>
-        <a class="btn" href="colab/01_TabletopGen_OpenSource_Colab.ipynb" target="_blank">TabletopGen Notebook</a>
-        <a class="btn" href="colab/02_ShapeR_MultiView_Colab.ipynb" target="_blank">ShapeR Notebook</a>
-      </div>
-    </header>
-
-    <div class="stats">
-      <div class="stat-card">
-        <div class="stat-val">100.0%</div>
-        <div class="stat-label">精修后解析静态稳定率（4 场景均值）</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val">0.32 mm</div>
-        <div class="stat-label">平均最大穿透深度（原始 241.5 mm）</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val">5.37 mm</div>
-        <div class="stat-label">RANSAC 桌面平面拟合平均 RMSE</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val">Hybrid PBR</div>
-        <div class="stat-label">Hunyuan3D-2 Paint + 多通道物理 PBR 融合</div>
-      </div>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header>
+    <div class="wrap nav-row">
+      <a href="#top" class="brand"><img src="site/mark.svg" width="34" height="34" alt="">TabletopSceneGen</a>
+      <nav id="nav" aria-label="项目导航">
+        <a href="#live-3d" aria-current="location">项目概览</a>
+        <a href="#showcase">场景对照</a>
+        <a href="#method">生成流程</a>
+        <a href="#ablation">实验结果</a>
+        <a href="#shaper">多视角对比</a>
+        <a href="#resources">项目资源</a>
+      </nav>
+      <a class="github" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#git"/></svg> GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
+      <button class="square" id="menu" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#menu"/></svg></button>
     </div>
-
-    <section id="live-3d">
-      <h2>1. 交互式 3D 场景预览（Hunyuan3D-2 + VLM 先验）</h2>
-      <p class="desc">
-        在下方 WebGL 视口中可旋转缩放、切换 4 组真实桌面重建结果，点击任意实例查看 6DoF 位姿、尺寸、质量与支撑关系，或开启 AABB 包围盒检查碰撞状态。
-      </p>
-      <div class="demo-frame-wrap">
-        <iframe class="demo-frame" src="demo_standalone.html" title="TabletopSceneGen Live 3D Viewer"></iframe>
-      </div>
-    </section>
-
-    <section id="showcase">
-      <h2>2. 四组真实桌面场景重建结果</h2>
-      <p class="desc">
-        基于 Grounding DINO + SAM-Huge + Depth Anything V2 Large + Hunyuan3D-2 生成单物体 3D 网格，结合 VLM 物理先验、DRO 与无碰撞布局求解，并导出 GLB / URDF / MuJoCo MJCF 文件。
-      </p>
-      <div class="fig-card">
-        <img src="outputs/final_hero_showcase.png" alt="All 4 Real-World Tabletop Scenes Showcase" />
-        <div class="fig-cap">图 1：4 组真实桌面场景的「输入照片 | 3D 重建结果 | 俯视布局」对比。</div>
-      </div>
-    </section>
-
-    <section id="ablation">
-      <h2>3. 消融实验与典型异常修复</h2>
-      <p class="desc">
-        评估 VLM 物理先验与无碰撞布局优化对背景离群误检（如背景冰箱）及透明材质单目深度尺度失真（如半透明深色水壶）的改善效果。
-      </p>
-      <div class="fig-card">
-        <img src="outputs/vlm_failure_case_rescue.png" alt="Before vs After VLM Failure Case Rescue" />
-        <div class="fig-cap">图 2：异常案例修复前后对比（real_image_3 剔除背景误检与重复部件；real_image_4 校正透明水壶深度尺度并去除重叠香蕉检测）。</div>
-      </div>
-      <div class="two-col">
-        <div class="fig-card">
-          <img src="outputs/colab_vlm_ablation.png" alt="Neural Colab Raw vs +VLM Ablation" />
-          <div class="fig-cap">图 3：神经 3D 重建消融：无 VLM 原始输出 vs 引入 VLM 物理先验与无碰撞布局。</div>
-        </div>
-        <div class="fig-card">
-          <img src="outputs/ablation_summary.png" alt="3-Stage Geometric Ablation" />
-          <div class="fig-cap">图 4：本地基准三阶段几何消融（Raw Init → +DRO → +TSA：轮廓 IoU 53.2% → 83.0%，最大穿透 61.8 mm → 0.00 mm）。</div>
+  </header>
+  <main id="main">
+    <section id="live-3d" aria-labelledby="headline">
+      <div class="hero">
+        <div class="wrap spread">
+          <div class="intro">
+            <div class="eyebrow">3D Scene Reconstruction</div>
+            <h1 id="headline">从一张照片<br>重建<em>三维场景</em></h1>
+            <p>还原桌上每件物体的形状、材质和位姿，识别支撑关系，导出可用于物理仿真的三维场景。</p>
+            <div class="actions">
+              <button type="button" class="btn main" data-explore><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg> 探索 3D 场景</button>
+              <a class="btn" href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a>
+            </div>
+          </div>
+          <div id="stage-home">
+            <div id="stage" data-state="loading">
+              <div class="ground"></div>
+              <img id="poster" alt="办公桌面三维重建预览" src="site/preview/scene-4.webp">
+              <canvas tabindex="0" aria-label="3D 预览，拖动或用方向键旋转，加减键缩放。打开探索模式查看各个物体。"></canvas>
+              <div id="pins"></div>
+              <div class="stage-status" role="status">正在载入 3D 场景…</div>
+              <div class="tools" aria-label="视图工具">
+                <button class="square" data-action="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#orbit"/></svg></button>
+                <button class="square" data-action="reset" aria-label="重置视角" title="重置视角"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#reset"/></svg></button>
+                <button class="square" data-explore aria-label="展开 3D 场景" title="展开 3D 场景"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></button>
+              </div>
+              <div class="hint"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pick"/></svg> 拖动旋转 · 点选物体</div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="fig-card">
-        <img src="outputs/local_baseline/real_image_2/dro_convergence.png" alt="DRO Convergence Diagnostics" />
-        <div class="fig-cap">图 5：DRO 旋转优化器 360° 全局能量分布与连续精修收敛曲线。</div>
+      <div class="wrap switcher" aria-label="切换重建场景" role="group">
+        <button data-scene="1" aria-pressed="false">
+          <img src="site/preview/scene-1.webp" alt="">
+          <span><small>SCENE 01</small><b>几何方桌</b></span>
+          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+        </button>
+        <button data-scene="2" aria-pressed="false">
+          <img src="site/preview/scene-2.webp" alt="">
+          <span><small>SCENE 02</small><b>水果圆桌</b></span>
+          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+        </button>
+        <button data-scene="3" aria-pressed="false">
+          <img src="site/preview/scene-3.webp" alt="">
+          <span><small>SCENE 03</small><b>木质茶几</b></span>
+          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+        </button>
+        <button data-scene="4" aria-pressed="true">
+          <img src="site/preview/scene-4.webp" alt="">
+          <span><small>SCENE 04</small><b>办公桌面</b></span>
+          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+        </button>
       </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>神经 3D 重建配置</th>
-            <th>平均穿透物体对数 ↓</th>
-            <th>平均最大穿透深度 ↓</th>
-            <th>物理稳定率 ↑</th>
-            <th>剔除异常检测数</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Colab Raw（Hunyuan3D-2 Paint 无 VLM 先验）</td>
-            <td>5.00</td>
-            <td>114.31 mm</td>
-            <td>68.8%</td>
-            <td>0</td>
-          </tr>
-          <tr>
-            <td><strong>+ GPT-6.2 Astra VLM + 2D OBB SAT 无碰撞 TSA + 混合 PBR</strong></td>
-            <td><strong>0.00</strong></td>
-            <td><strong>0.00 mm</strong></td>
-            <td><strong>100.0%</strong></td>
-            <td><strong>3</strong></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="shaper">
-      <h2>4. 多视角方法对照：Meta ShapeR</h2>
-      <p class="desc">
-        在 Colab G4 上以 <code>quality</code> 配置（16 视角、50 步流匹配）复现 <code>facebookresearch/ShapeR</code>，对比单图场景生成与多视角稀疏点云重建的适用条件与特点。
-      </p>
-      <div class="fig-card">
-        <img src="outputs/shaper_eval/shaper_4way_showcase.png" alt="Meta ShapeR 4-way showcase" />
-        <div class="fig-cap">图 6：Meta ShapeR 在 4 组官方评测样例（bowl, box, coffeecup, coffeetable）上的预测网格与 Ground Truth 对比。</div>
+      <div class="wrap metrics">
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg><span><b>27</b> 个物体实例<small>4 组真实桌面场景</small></span></div>
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg><span><b>100.0</b> %<small>解析静态稳定率</small></span></div>
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#box"/></svg><span><b>0.00</b> mm<small>平均最大穿透深度</small></span></div>
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#plane"/></svg><span><b>5.39</b> mm<small>桌面拟合平均 RMSE</small></span></div>
       </div>
     </section>
+    <noscript>启用 JavaScript 可交互查看模型。<a href="outputs/final_hero_showcase.png">查看四组重建结果原图</a></noscript>
 
-    <footer>
-      TabletopSceneGen · Computer Graphics Final Project ·
-      <a href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank">GitHub Repository</a> ·
-      <a href="demo_standalone.html" target="_blank">Standalone 3D Viewer</a>
-    </footer>
-  </div>
+    <section id="showcase" class="wrap block">
+      <div class="eyebrow">01 / Scene comparison</div>
+      <div class="heading">
+        <h2>从实拍到重建</h2>
+        <div class="tabs" role="group" aria-label="选择对照场景">
+          <button data-scene="1" aria-pressed="false">几何方桌</button>
+          <button data-scene="2" aria-pressed="false">水果圆桌</button>
+          <button data-scene="3" aria-pressed="false">木质茶几</button>
+          <button data-scene="4" aria-pressed="true">办公桌面</button>
+        </div>
+      </div>
+      <div class="gallery">
+        <figure>
+          <a class="zoom" href="data/raw_images/real_world/real_image_4.png">
+            <img loading="lazy" src="data/raw_images/real_world/real_image_4.png" alt="办公桌面 · 输入照片"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg>
+          </a>
+          <figcaption>输入照片<span>RGB</span></figcaption>
+        </figure>
+        <figure>
+          <a class="zoom" href="outputs/colab_vlm_refined/real_image_4/render_perspective.png">
+            <img loading="lazy" src="outputs/colab_vlm_refined/real_image_4/render_perspective.png" alt="办公桌面 · 三维重建"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg>
+          </a>
+          <figcaption>三维重建<span>PERSPECTIVE</span></figcaption>
+        </figure>
+        <figure>
+          <a class="zoom" href="outputs/colab_vlm_refined/real_image_4/render_top_view.png">
+            <img loading="lazy" src="outputs/colab_vlm_refined/real_image_4/render_top_view.png" alt="办公桌面 · 俯视布局"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg>
+          </a>
+          <figcaption>俯视布局<span>TOP VIEW</span></figcaption>
+        </figure>
+      </div>
+      <div class="case-row">
+        <div aria-live="polite"><h3 id="case-title">办公桌面 · 9 个实例</h3><p id="case-note">半透明水壶的估计尺寸过大。校正整体尺度后，将两根香蕉作为一组，剔除两个重复检测框。</p></div>
+        <div class="actions">
+          <button class="btn" data-explore><svg class="icon" aria-hidden="true"><use href="site/icons.svg#orbit"/></svg> 交互查看</button>
+          <a id="glb" download="real_image_4.glb" class="btn" href="outputs/colab_vlm_refined/real_image_4/scene_assembled.glb"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> GLB</a>
+          <button id="pack" class="btn ink" disabled title="含单件 GLB、OBJ、URDF、MuJoCo MJCF、布局与审计数据"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> 仿真包</button>
+        </div>
+      </div>
+      <div id="pack-status" role="status"></div>
+      <div class="links"><a class="text-link figure" data-figure="1" href="outputs/final_hero_showcase.png">四场景对照总图 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a> <a class="text-link" href="demo_standalone.html" target="_blank" rel="noopener">独立 3D 查看器 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+    </section>
+
+    <section id="method" class="band">
+      <div class="wrap block">
+        <div class="eyebrow">02 / Pipeline</div>
+        <div class="heading"><h2>场景是怎样生成的？</h2><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen/tree/main/src" target="_blank" rel="noopener">查看算法源码 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+        <div class="steps">
+          <article>
+            <img src="site/detect.svg" alt="通过检测框和掩码分离桌上的各个物体" loading="lazy">
+            <h3><small>01</small>分离桌面与物体</h3>
+            <p>Grounding DINO 定位物体，SAM-Huge 分割实例。Depth Anything V2 Large 估计深度，再用 RANSAC 与 SVD 拟合桌面。</p>
+          </article>
+          <article>
+            <img src="site/mesh.svg" alt="从二维轮廓到有纹理的三维网格" loading="lazy">
+            <h3><small>02</small>重建几何与材质</h3>
+            <p>开源 Hunyuan3D-2 为每件物体生成独立网格。Hybrid PBR 将 Paint 神经纹理与法线、粗糙度等材质通道结合。</p>
+          </article>
+          <article>
+            <img src="site/align.svg" alt="旋转物体，使投影与照片轮廓对齐" loading="lazy">
+            <h3><small>03</small>对齐位姿与布局</h3>
+            <p>DRO 搜索 360° 旋转角并连续精修。VLM 提供尺度与支撑先验，TSA 通过二维有向包围盒分离轴检测消解穿透。</p>
+          </article>
+          <article>
+            <img src="site/export.svg" alt="将独立物体组装成可导出的桌面场景" loading="lazy">
+            <h3><small>04</small>验证与导出</h3>
+            <p>估算质量与惯性，检查支撑和碰撞。GLB 保留场景层级与材质，OBJ 网格搭配 URDF 或 MuJoCo MJCF 用于仿真。</p>
+          </article>
+        </div>
+        <a class="text-link figure" data-figure="5" href="outputs/local_baseline/real_image_2/dro_convergence.png">DRO 全局能量分布与精修收敛曲线 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a>
+      </div>
+    </section>
+    <section id="ablation" class="wrap block">
+      <div class="eyebrow">03 / Ablation study</div>
+      <div class="heading">
+        <h2>消融实验</h2>
+        <div class="tabs" role="group" aria-label="切换实验">
+          <button data-study="neural" aria-pressed="true">神经重建</button>
+          <button data-study="geometry" aria-pressed="false">几何基准</button>
+        </div>
+      </div>
+      <div class="study" id="neural">
+        <p>同一组 4 张照片，比较 Colab 原始输出与加入物理先验、布局优化后的结果。两组均使用解析刚体审计，稳定率按场景取平均。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">重建配置</th><th scope="col">平均穿透物体对数 ↓</th><th scope="col">平均最大穿透 ↓</th><th scope="col">静态稳定率 ↑</th><th scope="col">剔除异常数</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Colab Raw<small>Hunyuan3D-2 Paint · 无 VLM</small></th><td>5.00</td><td>114.31 mm</td><td>68.8%</td><td>0</td></tr>
+              <tr><th scope="row">VLM + TSA + Hybrid PBR<small>GPT-6.2 Astra · 2D OBB SAT</small></th><td>0.00</td><td>0.00 mm</td><td>100.0%</td><td>3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="links"><a class="text-link figure" data-figure="3" href="outputs/colab_vlm_ablation.png">神经重建消融图 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a> <a class="text-link" href="outputs/final_project_summary.json" target="_blank" rel="noopener">逐场景数据 · JSON <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+        <details>
+          <summary>如何解读这些指标？</summary>
+          <p>解析审计依据支撑、穿透和边界条件判断静态稳定性。0.00 mm 指当前碰撞代理测得的平均最大穿透深度，不能据此推断任意动力学仿真都不会发生碰撞。桌面拟合误差按四场景取平均，原始值为 5.393 mm。</p>
+          <p>早期实验的平均最大穿透为 241.47 → 0.32 mm，拟合误差为 5.37 mm，曾出现背景冰箱误检。该版原始稳定率来自 PyBullet，精修后来自解析审计。上表使用当前输出文件，不混用两批数据。</p>
+        </details>
+      </div>
+      <div class="study" id="geometry" hidden>
+        <p>本地基准使用参数化网格和受控的初始位姿扰动。加入 DRO 后轮廓更接近照片，加入 TSA 后平均轮廓 IoU 从初始的 53.2% 提高至 83.0%。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">本地实验阶段</th><th scope="col">轮廓 IoU ↑</th><th scope="col">平均穿透物体对数 ↓</th><th scope="col">平均最大穿透 ↓</th><th scope="col">静态稳定率 ↑</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Raw Init · 初始位姿</th><td>53.2%</td><td>4.50</td><td>61.82 mm</td><td>28.9%</td></tr>
+              <tr><th scope="row">+ DRO · 旋转对齐</th><td>60.2%</td><td>4.25</td><td>58.46 mm</td><td>35.8%</td></tr>
+              <tr><th scope="row">+ TSA · 支撑与碰撞消解</th><td>83.0%</td><td>0.00</td><td>0.00 mm</td><td>100.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="links"><a class="text-link figure" data-figure="4" href="outputs/ablation_summary.png">三阶段几何消融图 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a> <a class="text-link" href="outputs/benchmark_report.json" target="_blank" rel="noopener">逐场景数据 · JSON <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+      </div>
+      <div class="rescue">
+        <div class="reveal">
+          <img id="after" src="outputs/colab_vlm_refined/real_image_4/render_perspective.png" loading="lazy" alt="办公桌面精修结果">
+          <img id="before" src="outputs/colab_runs/real_image_4/render_perspective.png" loading="lazy" alt="原始重建中尺度失真的水壶">
+          <b>原始</b><b>精修</b>
+          <div class="split"><span>‹ ›</span></div>
+          <input type="range" min="0" max="100" value="38" aria-label="拖动对比原始与精修结果，数值为原始图占比">
+        </div>
+        <div>
+          <div class="tabs" role="group" aria-label="异常案例">
+            <button data-rescue="4" aria-pressed="true">水壶尺度</button>
+            <button data-rescue="3" aria-pressed="false">重复检测</button>
+          </div>
+          <h3 id="rescue-title">为什么水壶遮住了整张桌子？</h3>
+          <p id="rescue-note">深色半透明表面使单目深度估计失真。根据 VLM 提供的尺度先验，将水壶高度校正至 23 cm。整张办公桌的最大穿透深度从 451.52 mm 降至 0.00 mm。</p>
+          <a class="text-link figure" data-figure="2" href="outputs/vlm_failure_case_rescue.png">查看两组修复对照原图 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="shaper">
+      <div class="wrap block">
+        <div class="eyebrow">04 / Multi-view reconstruction</div>
+        <div class="heading">
+          <h2>多视角对照 · Meta ShapeR</h2>
+          <div class="tabs" role="group" aria-label="ShapeR 样例">
+            <button data-sample="bowl" aria-pressed="true">碗</button>
+            <button data-sample="box" aria-pressed="false">盒子</button>
+            <button data-sample="coffeecup" aria-pressed="false">咖啡杯</button>
+            <button data-sample="coffeetable" aria-pressed="false">茶几</button>
+          </div>
+        </div>
+        <p>在 Colab G4 上使用 quality 配置，以 16 个视角和 50 步流匹配重建 4 个官方样例。多视角稀疏点云提供了额外的尺度线索，但如果没有逐件分割，桌面和杂物可能合并为同一张网格。</p>
+        <a class="zoom" id="sample" href="outputs/shaper_eval/VIS__ADT1292__bowl.jpg">
+          <img loading="lazy" src="outputs/shaper_eval/VIS__ADT1292__bowl.jpg" alt="碗 · 多视角输入、掩码、点云、预测网格与真值"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg>
+        </a>
+        <div class="case-row">
+          <div><h3 id="sample-title">ADT1292__bowl</h3><p id="sample-size">125,000 面 · 15.07 × 15.34 × 8.73 cm</p></div>
+          <div class="actions"><a class="text-link figure" data-figure="6" href="outputs/shaper_eval/shaper_4way_showcase.png">全部样例 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a><a class="btn" id="sample-download" download href="outputs/shaper_eval/ADT1292__bowl.glb"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> 预测网格 GLB</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resources" class="wrap block">
+      <div class="eyebrow">05 / Resources</div>
+      <div class="heading"><h2>复现实验</h2><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen/blob/main/docs/COLAB_GUIDE.md" target="_blank" rel="noopener">Colab 使用指南 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+      <div class="resource">
+        <div><h3>TabletopGen Notebook</h3><p>从单图检测、三维重建到布局优化与物理验证。</p></div>
+        <div class="actions"><a href="colab/01_TabletopGen_OpenSource_Colab.ipynb" class="text-link" download><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> .ipynb</a>
+        <a class="btn" href="https://colab.research.google.com/github/DarkStars1922/TabletopSceneGen/blob/main/colab/01_TabletopGen_OpenSource_Colab.ipynb" target="_blank" rel="noopener">在 Colab 打开 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+      </div>
+      <div class="resource">
+        <div><h3>ShapeR Notebook</h3><p>在官方评测集上运行多视角重建与真值对比。</p></div>
+        <div class="actions"><a href="colab/02_ShapeR_MultiView_Colab.ipynb" class="text-link" download><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> .ipynb</a>
+        <a class="btn" href="https://colab.research.google.com/github/DarkStars1922/TabletopSceneGen/blob/main/colab/02_ShapeR_MultiView_Colab.ipynb" target="_blank" rel="noopener">在 Colab 打开 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+      </div>
+      <div class="resource">
+        <div><h3>场景查看器</h3><p>单文件版内嵌四组场景；多版本查看器还可切换原始输出和本地基准。</p></div>
+        <div class="actions"><a class="text-link" href="viewer/index.html" target="_blank" rel="noopener">多版本对照 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="btn" href="demo_standalone.html" target="_blank" rel="noopener">独立 3D 查看器 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">
+    <div><a class="brand" href="#top"><img src="site/mark.svg" width="28" height="28" alt="">TabletopSceneGen</a><small>Computer Graphics Final Project</small></div>
+    <div class="links"><a class="text-link" href="https://github.com/D-Robotics-AI-Lab/TabletopGen" target="_blank" rel="noopener">TabletopGen <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/facebookresearch/ShapeR" target="_blank" rel="noopener">ShapeR <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
+  </div></footer>
+
+  <dialog id="lab" aria-label="探索 3D 场景">
+    <div class="lab-head">
+      <svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>
+      <select id="choose" aria-label="场景"><option value="1">01 · 几何方桌</option><option value="2">02 · 水果圆桌</option><option value="3">03 · 木质茶几</option><option value="4">04 · 办公桌面</option></select>
+      <span id="lab-stats"></span>
+      <button class="square" autofocus data-close aria-label="关闭查看器"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#x"/></svg></button>
+    </div>
+    <div id="viewport"></div>
+    <div class="lab-tools">
+      <select id="view" aria-label="相机视角">
+        <option value="hero">透视视角</option><option value="photo">照片视角</option><option value="top">俯视布局</option><option value="free" disabled>自由视角</option>
+      </select>
+      <select id="lighting" aria-label="灯光环境">
+        <option value="bright">明亮影棚</option><option value="warm">温暖日光</option><option value="soft">柔光展厅</option><option value="dark">暗色检查</option>
+      </select>
+      <button data-action="bounds" aria-pressed="false" title="显示各物体的 AABB">包围盒</button>
+      <button data-action="wire" aria-pressed="false">线框</button>
+      <button data-action="grid" aria-pressed="false">网格</button>
+    </div>
+    <aside>
+      <h3>物体属性 <span id="object-count"></span></h3>
+      <div id="objects" role="group" aria-label="选择物体"></div>
+      <div id="properties" aria-live="polite"></div>
+      <a id="input" class="zoom" href=""><img alt="输入照片" loading="lazy"><span id="region" hidden></span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a>
+      <div class="links"><a class="text-link" id="compare" href="">三视图对照 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a><a id="layout" class="text-link" download><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> 布局 JSON</a></div>
+      <div class="audit"><b>VLM 物理先验</b><p id="audit"></p></div>
+    </aside>
+  </dialog>
+  <dialog id="lightbox" aria-label="图像查看器">
+    <div class="lab-head"><b id="caption"></b><a class="square" aria-label="在新标签页查看原图" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
+      <button class="square" data-close autofocus aria-label="关闭图片"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#x"/></svg></button>
+    </div>
+    <div class="picture"><img alt=""></div>
+    <div class="pager"><button class="square prev" aria-label="上一张"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button><span></span><button class="square next" aria-label="下一张"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button></div>
+  </dialog>
 </body>
 </html>

@@ -304,18 +304,9 @@
     </section>
   </main>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
-      }
-    }
-  </script>
   <script type="module">
-    import * as THREE from "three";
-    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import * as THREE from "../site/three.min.js";
+    const { OrbitControls, GLTFLoader } = THREE;
 
     const viewport = document.getElementById("viewport");
     const statusToast = document.getElementById("status-toast");
@@ -334,7 +325,7 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     viewport.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -557,13 +548,13 @@
     function updatePreviewImage() {
       if (!currentEntry) return;
       const map = {
-        real: { url: "/" + currentEntry.source_image, cap: "Real-world tabletop photograph (Input)" },
+        real: { url: currentEntry.source_image, cap: "Real-world tabletop photograph (Input)" },
         comparison: { url: currentEntry.comparison_url, cap: "Real Input | 3D PBR Digital Twin | Top-View Layout" },
         top: { url: currentEntry.top_view_url, cap: "Top-View Spatial Alignment & Collision Check" },
         turntable: { url: currentEntry.turntable_url, cap: "360° Turntable PBR Preview" },
       };
-      const picked = map[currentTab] || map.real;
-      previewImg.src = picked.url || ("/" + currentEntry.source_image);
+      const picked = map[currentTab]?.url ? map[currentTab] : map.real;
+      previewImg.src = picked.url;
       imgCaption.textContent = picked.cap;
     }
 
@@ -669,7 +660,7 @@
       currentLayout = await layoutResp.json();
       renderInspector(currentLayout);
 
-      const baseDir = "/" + entry.scene_dir;
+      const baseDir = "../" + entry.scene_dir;
       downloadLinksEl.innerHTML = `
         <strong>Simulation &amp; PBR Asset Downloads</strong>
         <a href="${entry.glb_url}" download>Download PBR scene_assembled.glb</a>
@@ -819,9 +810,19 @@
 
     async function init() {
       try {
-        const resp = await fetch("/outputs/viewer_manifest.json");
+        const resp = await fetch("../outputs/viewer_manifest.json");
         const data = await resp.json();
         manifestScenes = data.scenes || [];
+        // Manifest paths start at the project root, not the GitHub Pages domain.
+        for (const entry of manifestScenes) {
+          for (const key of Object.keys(entry)) {
+            if (key.endsWith("_url") && entry[key]) entry[key] = "../" + entry[key].replace(/^\//, "");
+          }
+          // Intermediate Colab resized images are not part of the published dataset.
+          entry.source_image = entry.source_image.startsWith("outputs/colab_stage_painted/")
+            ? "../data/raw_images/real_world/" + entry.scene_id + ".png"
+            : "../" + entry.source_image;
+        }
         manifestScenes.sort((a, b) => {
           const rank = (m) => (m === "colab_vlm_refined" ? 0 : m === "colab_guard_refined" ? 1 : m === "colab_neural" ? 2 : m === "03_full_pipeline" ? 3 : 4);
           return rank(a.pipeline_mode) - rank(b.pipeline_mode) || a.scene_id.localeCompare(b.scene_id);

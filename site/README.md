@@ -1,0 +1,37 @@
+# TabletopSceneGen 项目页
+
+从仓库根目录执行 `python viewer/serve_viewer.py --no-browser`，打开 [首页](http://127.0.0.1:8088/)。Pages 直接发布 `main` 的根目录，无需构建。部署到项目子路径时，保留 `site/`、`data/`、`outputs/` 等目录之间的位置关系。
+
+- 点击场景或物体后，复制地址栏即可分享。例：[水果圆桌上的红苹果](http://127.0.0.1:8088/?scene=2&explore=1&object=03_red_apple)。参数 `scene` 为 1–4，`object` 对应布局中的 `instance_id`。
+- 预览支持拖动或方向键旋转，键盘 `+` 和 `-` 缩放。展开查看器后可滚轮缩放、双指操作或右键平移。按 Esc 关闭当前弹窗。
+- “仿真包”在浏览器内生成，包含每件物体和桌子的 OBJ、GLB、URDF，以及整场 MJCF、布局和物理报告。解压时保留 `simulation/` 与 `assets/` 相对位置。
+- `demo_standalone.html` 仍是原有单文件入口，内嵌数据、从 CDN 加载 Three.js。首页和 `viewer/index.html` 使用本地依赖。
+
+## 更新场景
+
+1. 首页按需读取 `outputs/colab_vlm_refined/real_image_N/`。更新输出后，对照 `scene_layout.json` 内的对象顺序，核对 `main.js` 的中文名称、标注索引、案例描述和 `index.html` 的默认场景。
+2. 用 `outputs/final_project_summary.json`、`outputs/benchmark_report.json` 和 `outputs/shaper_eval/shaper_stats.json` 更新指标与原图。神经重建表中两组均使用解析审计；旧版跨后端数据仅作历史参考。
+3. `preview/scene-N.webp` 是对应 GLB 的透明背景快照。若网格、材质或相机改变，在 900 × 620 CSS 像素、设备像素比 1.75 的画布调用 `studio.js` 中的 `createStudio` 和 `load`，在 `onDraw` 内用 `canvas.toDataURL('image/webp', .95)` 导出默认视图。
+
+## 可选的浏览器检查
+
+使用 Node 和安装了 Chromium 的 Playwright。在仓库外安装 `playwright-core` 与 `fflate@0.8.2`，让 `NODE_PATH` 指向该目录的 `node_modules`。在服务运行时，从仓库根目录执行：
+
+```sh
+node tests/pages_smoke.cjs http://127.0.0.1:8088/
+```
+
+检查四组 GLB、实例面板与深链接、仿真包内文件和网格引用、原图浏览、小屏导航、消融表切换及多版本查看器。
+
+## 本地依赖与授权
+
+- `three.min.js`：Three.js 0.187.0，MIT，见 `three.LICENSE.txt`。
+- `zip.min.js`：fflate 0.8.2 的 `zipSync`，MIT，见 `zip.LICENSE.txt`。
+- `manrope.woff2`：@fontsource-variable/manrope 5.3.2 的 Latin 可变字重版。`noto-sc.woff2`：Noto Sans SC 2.04 可变字体，使用 subset-font 2.10.0 保留 `index.html` 和 `main.js` 中的中文字符及标点。均遵循 SIL OFL 1.1，见相应的 `*.OFL.txt`。新增字符可使用系统字体回退。
+
+仅升级依赖时才需重新打包。以下命令在 esbuild 0.28.2、three 和 fflate 可解析时运行：
+
+```sh
+esbuild site/three-entry.js --bundle --format=esm --minify --supported:template-literal=false --outfile=site/three.min.js
+echo "export { zipSync } from 'fflate';" | esbuild --bundle --format=esm --minify --outfile=site/zip.min.js
+```

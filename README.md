@@ -2,7 +2,9 @@
 
 计算机图形学课程大作业（主题：桌面场景生成）代码仓库。项目面向「从真实桌面照片生成可用于物理仿真的实例级 3D 场景」任务，参考 [D-Robotics-AI-Lab/TabletopGen](https://github.com/D-Robotics-AI-Lab/TabletopGen) 与 [facebookresearch/ShapeR](https://github.com/facebookresearch/ShapeR) 的方法框架，实现了一套基于开源预训练模型与几何布局优化的重建与仿真流水线。
 
-在线项目页与交互式 3D 查看器（启用 GitHub Pages 后访问）：https://darkstars1922.github.io/TabletopSceneGen/
+[在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
+
+网页使用 [当前实验汇总](outputs/final_project_summary.json) 与对应的解析刚体审计。点击物体可对照照片中的检测框，复制地址栏链接即可分享当前选择。本地预览与网页资源维护见 [site/README.md](site/README.md)。
 
 ---
 
@@ -69,9 +71,13 @@ python scripts/package_submission.py
 | `02_dro_only`（加入 DRO 旋转优化） | 60.2% | 4.25 | 58.46 | 35.8% |
 | `03_full_pipeline`（加入 TSA 支撑与碰撞消解） | 83.0% | 0.00 | 0.00 | 100.0% |
 
-### 3.2 神经 3D 重建与 VLM 物理先验消融（Colab G4 实测）
+### 3.2 神经 3D 重建与 VLM 物理先验消融
 
-在 Colab G4（96 GB VRAM）上对 4 张真实照片执行 Grounding DINO + SAM-Huge + Depth Anything V2 Large + Hunyuan3D-2 重建。4 组场景的 RANSAC 桌面平面拟合平均 RMSE 为 **5.37 mm**，导出之 MuJoCo MJCF 模型均通过 500 步仿真加载校验。下表对比无 VLM 原始单目输出（PyBullet 240 步落桌检测）与引入 VLM 物理先验及无碰撞求解后的本地解析审计结果（数据见 [outputs/final_project_summary.json](outputs/final_project_summary.json)）：
+当前发布版在 4 组照片中保留 27 个实例，剔除 3 个重复检测。采用相同的解析刚体审计，原始输出与精修结果的平均穿透物体对数为 **5.00 → 0.00**，平均最大穿透深度为 **114.31 → 0.00 mm**，场景平均静态稳定率为 **68.8% → 100.0%**。桌面平面拟合平均 RMSE 为 **5.39 mm**。详见 [逐场景结果](outputs/final_project_summary.json)。
+
+#### 早期 Colab G4 实验（不同版本与审计后端）
+
+在 Colab G4（96 GB VRAM）上对 4 张真实照片执行 Grounding DINO + SAM-Huge + Depth Anything V2 Large + Hunyuan3D-2 重建。4 组场景的 RANSAC 桌面平面拟合平均 RMSE 为 **5.37 mm**，导出之 MuJoCo MJCF 模型均通过 500 步仿真加载校验。下表对比无 VLM 原始单目输出（PyBullet 240 步落桌检测）与引入 VLM 物理先验及无碰撞求解后的本地解析审计结果：
 
 | 场景 / 配置 | 保留实例数 | 剔除异常检测 | 穿透物体对数 ↓ | 最大穿透深度 (mm) ↓ | 物理稳定率 ↑ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -100,8 +106,8 @@ python scripts/package_submission.py
 ## 4. 局限性与后续改进方向
 
 1. **单视角开放词表漏检与遮挡**：对于非典型姿态物体（如 `real_image_3` 中合拢放置的木质折扇），开放词表检测器仍存在漏检风险；同时被严重遮挡的物体在缺少 2D 补全步骤时几何完整性受限。
-2. **透明与反光材质深度失真**：单目深度网络在透明/深色反光表面（如 `real_image_4` 中的半透明水壶）易出现尺度跳变，当前依赖 VLM 尺度先验校正，后续可结合多视角立体匹配或 RGB-D 传感器提升鲁棒性。
-3. **碰撞包围体近似**：当前布局求解阶段采用旋转 AABB / 圆形投影近似，对细长斜置物体（如 `real_image_3` 中的剪刀）存在少量保守重叠（残余 1.29 mm）；后续可替换为基于 CoACD 凸分解的精确网格间碰撞求解，并将精修后的场景回送至 PyBullet / MuJoCo 统一复测动力学稳定率。
+2. **透明与反光材质深度失真**：单目深度网络在透明/深色反光表面（如 `real_image_4` 中的半透明水壶）易出现尺度跳变，本项目依赖 VLM 尺度先验校正，后续可结合多视角立体匹配或 RGB-D 传感器提升鲁棒性。
+3. **碰撞包围体近似**：早期版本的旋转 AABB / 圆形投影近似对细长斜置物体（如 `real_image_3` 中的剪刀）存在少量保守重叠（残余 1.29 mm）。发布版采用 2D OBB SAT，仍使用简化的碰撞体；后续可替换为基于 CoACD 凸分解的精确网格间碰撞求解，并将精修后的场景回送至 PyBullet / MuJoCo 统一复测动力学稳定率。
 
 ---
 
@@ -110,6 +116,7 @@ python scripts/package_submission.py
 ```text
 .
 ├── index.html                           # GitHub Pages 项目主页
+├── site/                                # 项目页样式、WebGL 交互、预览与本地依赖
 ├── demo_standalone.html                 # 零服务单文件交互式 3D 查看器
 ├── README.md                            # 项目说明与实验汇总
 ├── LICENSE                              # MIT License
