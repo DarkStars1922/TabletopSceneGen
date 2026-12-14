@@ -153,7 +153,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   controls.maxDistance = 5;
   controls.maxPolarAngle = Math.PI * .86;
   controls.autoRotateSpeed = 1.05;
-  controls.enablePan = false;
+  controls.zoomToCursor = true;
   const raycaster = new T.Raycaster();
   const loader = new T.GLTFLoader();
   const surfaces = new WeakMap();
@@ -183,6 +183,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   let frame = 0, visible = true, lastTime = 0, view = 'hero';
   let mode = 'surface', bounds = false, cloud;
   let motion = false, expanded = false, phase = 0, elapsed = 0;
+  let fitDistance, tabletopOffset;
 
   const floorPoint = new T.Vector3();
   function projectFloor(x, z) {
@@ -213,7 +214,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     onDraw(name => {
       const point = points.get(name)?.clone().project(camera);
       if (point) return [(1 + point.x) * 50, (1 - point.y) * 50];
-    }, projectFloor);
+    }, projectFloor, Math.round(100 * fitDistance / controls.getDistance()));
     if (animate) invalidate();
   }
   function invalidate() {
@@ -224,14 +225,23 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     invalidate();
   }).observe(canvas);
   let interacting = false;
+  function takeControl() {
+    controls.autoRotate = false;
+    view = null;
+    onMove();
+  }
+  function zoom(factor) {
+    takeControl();
+    const before = controls.getDistance();
+    controls.dollyIn(1 / factor);
+    // Unlike the wheel, buttons have no cursor position. Keep the desk
+    // surface in frame rather than dollying towards the middle of the legs.
+    if (!expanded) controls.pan(0, tabletopOffset * canvas.clientHeight * (before / controls.getDistance() - 1));
+  }
   controls.addEventListener('start', () => { interacting = true; });
   controls.addEventListener('end', () => { interacting = false; invalidate(); });
   controls.addEventListener('change', () => {
-    if (interacting) {
-      controls.autoRotate = false;
-      view = null;
-      onMove();
-    }
+    if (interacting) takeControl();
     invalidate();
   });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); onLost(); });
@@ -251,16 +261,18 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     onPick(hit && hit.name !== 'table' ? hit.name : null);
   });
   canvas.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['+', '=', '-'].includes(e.key)) {
+      e.preventDefault();
+      return zoom(e.key === '-' ? .9 : 1 / .9);
+    }
     const moves = {
       ArrowLeft: () => controls.rotateLeft(.12), ArrowRight: () => controls.rotateLeft(-.12),
-      ArrowUp: () => controls.rotateUp(.12), ArrowDown: () => controls.rotateUp(-.12),
-      '+': () => controls.dollyIn(.9), '-': () => controls.dollyOut(.9)
+      ArrowUp: () => controls.rotateUp(.12), ArrowDown: () => controls.rotateUp(-.12)
     };
     if (!Object.hasOwn(moves, e.key)) return;
     e.preventDefault();
-    controls.autoRotate = false;
-    view = null;
-    onMove();
+    takeControl();
     moves[e.key]();
   });
 
@@ -323,8 +335,13 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
       camera.position.copy(target).addScaledVector(direction, distance * (desk ? 1.14 : 1.18));
       controls.maxDistance = Math.max(distance * 2, table.width_m * 5);
     }
+    // Zoom is relative to the fitted preset for this scene and viewport.
+    fitDistance = controls.getDistance();
+    controls.minDistance = expanded ? .15 : fitDistance / 4;
     camera.updateProjectionMatrix();
     controls.update();
+    camera.updateMatrixWorld();
+    tabletopOffset = new T.Vector3().project(camera).y / 2;
     invalidate();
   }
   function resize() {
@@ -416,16 +433,15 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     await new Promise(requestAnimationFrame);
   }
   return {
-    load, highlight, light, setView, setMode, resize,
+    load, highlight, light, setView, setMode, resize, zoom,
     motion(value) { motion = value; invalidate(); },
     spin(value) { if (value) view = null; controls.autoRotate = value; invalidate(); },
     grid(value) { grid.visible = value; invalidate(); },
     bounds(value) { bounds = value; highlight(selected); },
     interactive(enabled) {
       expanded = enabled;
-      controls.enablePan = enabled;
-      controls.enableZoom = enabled;
-      canvas.style.touchAction = enabled ? 'none' : 'pan-y';
+      controls.zoomToCursor = !expanded;
+      controls.minDistance = expanded || !fitDistance ? .15 : fitDistance / 4;
     }
   };
 }

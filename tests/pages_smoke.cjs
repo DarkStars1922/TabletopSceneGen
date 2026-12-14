@@ -4,6 +4,33 @@ const fs = require('node:fs');
 const {chromium} = require('playwright-core');
 const {unzipSync} = require('fflate');
 
+async function checkHomeCamera(page) {
+  const zoom = percent => page.waitForFunction(expected =>
+    document.querySelector('#zoom-level').textContent === expected, percent + '%');
+  await zoom(100);
+  await page.click('[data-action=spin]');
+  await page.click('[data-action=zoom-in]');
+  await zoom(120);
+  assert.equal(await page.getAttribute('[data-action=spin]', 'aria-pressed'), 'false');
+  await page.click('[data-action=zoom-out]');
+  await zoom(100);
+  const box = await page.locator('#stage-home canvas').boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const scroll = await page.evaluate(() => scrollY);
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, -360);
+  await page.waitForFunction(() => parseInt(document.querySelector('#zoom-level').textContent) > 100);
+  assert.equal(await page.evaluate(() => scrollY), scroll);
+  await page.mouse.down({button:'right'});
+  await page.mouse.move(x + 55, y - 30, {steps:3});
+  await page.mouse.up({button:'right'});
+  assert(await page.isHidden('#lab'));
+  assert(await page.isHidden('#pins'));
+  await page.click('[data-action=reset]');
+  await zoom(100);
+  assert(await page.isVisible('.pin.left'));
+}
+
 async function checkArchitecture(page, comparison) {
   await page.click('nav a[href="#architecture"]');
   await page.waitForSelector('nav a[href="#architecture"][aria-current=location]');
@@ -67,6 +94,7 @@ async function check(browser, url) {
   await page.waitForFunction(x => document.querySelector('.pin.left').style.left !== x, initial);
   await page.click('#motion');
   await page.click('[data-action=reset]');
+  await checkHomeCamera(page);
   await page.click('[data-action=annotations]');
   assert(await page.isHidden('.pin.left'));
   assert(await page.isHidden('.dimension'));

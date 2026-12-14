@@ -89,7 +89,7 @@
                   </svg>
                 </div>
                 <img id="poster" alt="办公桌面三维重建预览" src="site/preview/scene-4.webp">
-                <canvas tabindex="0" aria-label="3D 预览，拖动或用方向键旋转，加减键缩放。打开探索模式查看各个物体。"></canvas>
+                <canvas tabindex="0" aria-label="3D 桌面。拖动或用方向键旋转，滚轮、双指或加减键缩放，右键拖动或双指平移。点选物体查看属性。"></canvas>
                 <div id="pins"></div>
                 <div class="stage-status" role="status">正在载入 3D 场景…</div>
                 <div class="tools" role="group" aria-label="视图工具">
@@ -98,12 +98,17 @@
                     <button data-mode="wire" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#wire"/></svg>线框</button>
                     <button data-mode="points" aria-pressed="false" title="在重建网格的表面采样生成点云"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#dots"/></svg>点云</button>
                   </div>
+                  <div class="zoom-tools" role="group" aria-label="缩放视图">
+                    <button class="square" data-action="zoom-out" aria-label="缩小" title="缩小（−）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#minus"/></svg></button>
+                    <span id="zoom-level" title="相对当前预设视角的缩放比例">100%</span>
+                    <button class="square" data-action="zoom-in" aria-label="放大" title="放大（+）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#plus"/></svg></button>
+                  </div>
                   <button class="square" data-action="annotations" aria-pressed="true" aria-label="场景标注" title="显示或隐藏物体标注与桌面估计尺寸"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#measure"/></svg></button>
                   <button class="square" data-action="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#orbit"/></svg></button>
                   <button class="square" data-action="reset" aria-label="重置视角" title="重置视角"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#reset"/></svg></button>
                   <div class="actions"><button class="btn main" aria-label="探索 3D 场景" data-explore><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg><span>探索 3D 场景</span></button></div>
                 </div>
-                <div class="hint"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pick"/></svg> 拖动旋转 · 点选物体</div>
+                <div class="hint"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pick"/></svg> 拖动旋转 · <span class="mouse-hint">滚轮缩放 · 右键平移</span><span class="touch-hint">双指缩放和平移</span> · 点选物体</div>
               </div>
             </div>
             <div class="telemetry">

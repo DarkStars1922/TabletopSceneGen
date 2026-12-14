@@ -239,7 +239,9 @@ function ruler(group, [x, y], [u, v], metres, diameter, width) {
   if (text.textContent !== value) text.textContent = value;
 }
 
-function placePins(project, projectFloor) {
+const zoomLevel = $('#zoom-level');
+function placePins(project, projectFloor, zoom) {
+  if (zoomLevel.textContent !== zoom + '%') zoomLevel.textContent = zoom + '%';
   if (!layout || ($('#pins').hidden && !stage.classList.contains('turntable'))) return;
   const canvas = $('canvas');
   const {offsetTop, clientWidth, clientHeight} = canvas;
@@ -483,6 +485,8 @@ $('#choose').onchange = e => goToScene(Number(e.target.value));
 $('#view').onchange = e => resetView(e.target.value);
 $('#lighting').onchange = e => setLighting(e.target.value);
 action('spin').onclick = e => setSpin(!pressed(e.currentTarget));
+action('zoom-in').onclick = () => studio.zoom(1.2);
+action('zoom-out').onclick = () => studio.zoom(1 / 1.2);
 action('reset').onclick = () => resetView();
 action('annotations').onclick = e => {
   const show = !pressed(e.currentTarget);
