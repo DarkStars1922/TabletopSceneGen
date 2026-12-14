@@ -101,6 +101,18 @@ th small, footer small { display: block; margin-top: 5px; color: var(--muted); f
 .tabs button, .lab-tools button { min-height: 38px; padding-inline: 18px; border-radius: 8px; font-size: 14px; color: #adb8b8; font-weight: 550; }
 .tabs [aria-pressed=true] { color: white; background: #34433f; box-shadow: inset 0 1px #ffffff24; }
 .tabs button:hover { color: var(--deep); }
+.photo-tabs .scene-play { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--deep); padding-inline: 9px; }
+.scene-play .icon { width: 28px; height: 28px; }
+.scene-play .icon circle { stroke: #87b5a857; stroke-width: 2; }
+.scene-play .icon .progress { stroke: var(--accent); stroke-dasharray: 1; stroke-dashoffset: 1; transform-origin: center; transform: rotate(-90deg); }
+@media (max-width: 1060px) {
+  .photo-tabs .scene-play { padding-inline: 4px; }
+  .scene-play span { display: none; }
+}
+@media (max-width: 560px) {
+  :is(#showcase,#method) .photo-tabs { display: grid; grid-template-columns: repeat(4, 1fr) 36px; width: 100%; }
+  :is(#showcase,#method) .photo-tabs button { padding-inline: 0; }
+}
 .gallery, .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
 .zoom { display: grid; place-items: center; cursor: zoom-in; position: relative; overflow: hidden; border-radius: 13px; background: #edeef0; }
 .gallery .zoom { aspect-ratio: 4/3; background: #ddd; }
@@ -116,9 +128,27 @@ figcaption { display: flex; align-items: center; justify-content: space-between;
 .case-row .actions, .resource .actions { flex-shrink: 0; }
 #pack-status:not(:empty) { margin-top: 20px; color: var(--deep); }
 .steps { grid-template-columns: repeat(4,1fr); gap: 3.2%; margin-bottom: 26px; }
-.diagram { position: relative; margin: 0 auto 21px; background: linear-gradient(135deg,#1a2123,#13181a); overflow: hidden; border-radius: 16px; border: 1px solid #ffffff1c; }
-.steps img { width: 100%; aspect-ratio: 280 / 150; transition: transform .4s ease-out; }
-.steps article:hover img { transform: scale(1.07); }
+.diagram { position: relative; display: block; aspect-ratio: 280/150; margin: 0 auto 21px; background: linear-gradient(135deg,#1a2123,#13181a); overflow: hidden; border-radius: 16px; border: 1px solid #ffffff1c; }
+.diagram > img { width: 100%; aspect-ratio: 280 / 150; transition: transform .4s ease-out; }
+.diagram:hover { border-color: var(--deep); }
+.diagram:hover > img { transform: scale(1.07); }
+.pipeline-frame {
+  --amber: #ffc476; position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; container-type: size;
+  background: radial-gradient(circle, #a4bdce24 .75px, transparent 1px) center / 13px 13px;
+}
+.pipeline-frame > img { width: 86%; height: 88%; object-fit: contain; transition: transform .4s ease-out; }
+.pipeline-frame span {
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 7px; background: #0a1010dd;
+  color: #d1e8e3; font-size: 13px; border-radius: 5px;
+}
+.pipeline-frame .lesson-photo img { max-height: 100cqh; }
+.diagram:hover .pipeline-frame > img { transform: scale(1.08); }
+.sketch .pipeline-frame, .steps:not(.sketch) .diagram:has(.pipeline-frame) > img { display: none; }
+.steps:not(.sketch) .diagram:has(.pipeline-frame)::after { content: none; }
+@container (max-width: 202px) {
+  .pipeline-frame span { display: none; }
+}
 .diagram::after {
   content: ''; position: absolute; top: 0; left: -42%; width: 40%; height: 100%; border-right: 1px solid #79e6c5;
   background: linear-gradient(90deg,transparent,#76f4c430); animation: sweep 10s ease-in-out infinite;
@@ -141,7 +171,7 @@ th { font-weight: 550; }
 th:first-child { text-align: left; }
 thead { background: var(--paper); color: var(--muted); font-size: 14px; }
 tbody tr + tr > * { border-top: 1px solid var(--line); }
-tbody tr:last-child { background: #16302a; color: var(--deep); font-weight: 600; }
+.table-wrap tbody tr:last-child { background: #16302a; color: var(--deep); font-weight: 600; }
 .percentage::after {
   content: ''; display: block; width: 78px; height: 4px; margin: 7px 0 0 auto;
   border-radius: 4px; background: linear-gradient(to right, #95aaa6 var(--rate), #818f902e var(--rate));
@@ -279,7 +309,7 @@ aside .links { justify-content: space-between; }
   nav a::after { display: none; }
   .heading { flex-wrap: wrap; }
   .steps { grid-template-columns: 1fr 1fr; gap: 28px; }
-  .diagram { max-width: 320px; }
+  .diagram { width: 100%; max-width: 320px; }
   .rescue { grid-template-columns: 1fr 1fr; gap: 4%; }
   .rescue p { font-size: 15px; }
   .reveal { aspect-ratio: 1.25; }
@@ -322,13 +352,13 @@ aside .links { justify-content: space-between; }
   .steps article { border-top: 1px solid var(--line); padding-top: 20px; }
   .steps p { margin-top: 9px; }
   .table-wrap { border: none; }
-  table, tbody { display: block; }
-  thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
-  tbody tr { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 15px; gap: 15px; }
-  tbody tr + tr > * { border: none; }
-  th,td { padding: 0; text-align: left; }
-  th { grid-column: span 2; font-weight: 650; }
-  td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 400; }
+  .table-wrap :is(table, tbody) { display: block; }
+  .table-wrap thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+  .table-wrap tbody tr { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 15px; gap: 15px; }
+  .table-wrap tbody tr + tr > * { border: none; }
+  .table-wrap :is(th,td) { padding: 0; text-align: left; }
+  .table-wrap th { grid-column: span 2; font-weight: 650; }
+  .table-wrap td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-weight: 400; }
   .links { gap: 6px 20px; margin-top: 12px; }
   .text-link { font-size: 13px; }
   .rescue { margin-top: 32px; grid-template-columns: 1fr; gap: 20px; }

@@ -80,6 +80,127 @@ async function checkArchitecture(page, comparison) {
   assert(!new URL(page.url()).searchParams.has('step'));
 }
 
+async function checkLecture(page, comparison) {
+  const part = n => page.click('[data-part="' + n + '"]');
+  const topic = n => page.click('[data-topic="' + n + '"]');
+  const figure = tag => page.waitForSelector('#lesson-visual[data-diagram="' + tag + '"]');
+  const selected = () => new URL(page.url()).searchParams;
+
+  await page.click('nav a[href="#method"]');
+  await page.click('#method [data-scene="3"]');
+  await page.waitForSelector('.pipeline-frame img[src$="finish-3.webp"]');
+  await page.click('#sketch');
+  assert.equal(await page.locator('.diagram > img:visible').count(), 4);
+  await page.click('#sketch');
+  await page.click('[data-lesson="2.3"]');
+  await figure('2.3');
+  assert.match(await page.innerText('#lesson-visual'), /30\.6% → 62\.1%/);
+  await page.reload();
+  await figure('2.3');
+  assert.equal(selected().get('scene'), '3');
+  await page.click('#present');
+  await part(1);
+  for (const [i, times] of [[70,95,75], [90,60,90], [65,85,90]].entries()) {
+    const p = i + 1;
+    for (let t = 1; t <= 3; t++) {
+      const tag = p + '.' + t;
+      await figure(tag);
+      assert.equal(selected().get('part'), String(p));
+      assert.equal(Number(selected().get('topic') || 1), t);
+      assert.equal(await page.innerText('#lesson-duration'), '建议 ' + times[t-1] + ' 秒');
+      assert.equal(await page.locator('#lesson-points p').count(), 3);
+      assert(await page.locator('#lesson-links a').count() >= 2);
+      await page.locator('#lesson-visual img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      if (tag === '1.1') {
+        assert.equal(await page.locator('#lesson-visual .lesson-photo rect').count(), 8);
+        assert.equal(await page.locator('.pipeline-frame .lesson-photo rect').count(), 8);
+      }
+      if (tag === '1.2') {
+        await page.press('#lesson-range', 'End');
+        assert.match(await page.innerText('#lesson-visual'), /0\.40 m/);
+      }
+      if (tag === '2.3') {
+        await page.press('#lesson-range', 'ArrowRight');
+        assert.equal(await page.inputValue('#lesson-range'), '1');
+        await page.locator('#lesson-range').fill('30');
+        assert.equal(await page.textContent('.lesson-svg .answer'), '100.0%');
+      }
+      if (tag === '3.2') {
+        await page.press('#lesson-range', 'End');
+        assert.match(await page.textContent('.plate-move'), /3\.0 mm/);
+        assert.match(await page.textContent('.cup-move'), /15\.0 mm/);
+      }
+      if (tag === '3.3') {
+        const rows = page.locator('.audit-grid tbody tr');
+        assert.equal(await rows.count(), 4);
+        for (const [j, scene] of comparison.per_scene_raw.entries()) {
+          const cells = await rows.nth(j).locator('td').allTextContents();
+          const refined = comparison.per_scene_refined[j];
+          assert.equal(cells[1], scene.collisions + ' → ' + refined.collisions);
+          assert.equal(cells[2], scene.max_pen_mm.toFixed(2) + ' → ' + refined.max_pen_mm.toFixed(2));
+        }
+      }
+      if (t < 3) await page.click('#lesson-next');
+    }
+    await topic(4);
+    await figure('qa');
+    assert.equal(await page.locator('#lesson-points p').count(), 2);
+    await page.click('#open-notes');
+    assert.equal(await page.locator('#notes[open] a[data-demo]').count(), 3);
+    assert.match(await page.innerText('#notes-title'), new RegExp('PT ' + p));
+    if (p === 3) {
+      await page.click('#notes [data-demo="2"]');
+      await figure('3.2');
+      await page.click('#lesson-object:enabled');
+      await page.waitForSelector('#lab[open] #stage[data-state=ready]');
+      assert.equal(await page.getAttribute('#objects [aria-pressed=true]', 'data-id'), '01_green_apple');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#lab', {state:'hidden'});
+    } else {
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#notes', {state:'hidden'});
+    }
+    assert(await page.isVisible('#presentation[open]'));
+    await topic(3);
+    await page.keyboard.press('ArrowRight');
+  }
+  assert(await page.isVisible('.architecture-board'));
+  assert(!selected().has('part') && !selected().has('topic'));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#architecture #present');
+}
+
+async function checkSlideshow(page, url) {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(new URL('#architecture', url).href, {waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#trace-object:enabled');
+  const gallery = page.locator('.photo-tabs [data-scene][aria-pressed=true]');
+  for (const id of ['4','1','2','3','4']) {
+    await page.waitForSelector('#architecture-view [data-scene="' + id + '"][aria-pressed=true]');
+    await page.waitForSelector('#trace-object:enabled');
+    assert.deepEqual(await gallery.evaluateAll(buttons => buttons.map(b => b.dataset.scene)), [id,id,id]);
+    assert.equal(await page.getAttribute('.switcher [aria-pressed=true]', 'data-scene'), '4');
+    assert.equal(await page.locator('.pipeline-frame').count(), 4);
+    const paths = await page.locator('.gallery img,.pipeline-frame img,.flow-node img')
+      .evaluateAll(images => images.map(img => img.getAttribute('src')));
+    assert.equal(paths.length, 10);
+    for (const path of paths) assert(path.includes('image_' + id) || path.endsWith('-' + id + '.webp'), path);
+    assert((await page.getAttribute('#glb','href')).includes('image_' + id + '/'));
+  }
+  await page.click('#architecture-view .scene-play');
+  assert.equal(new URL(page.url()).searchParams.get('scene'), '4');
+  await page.click('#architecture-view .scene-play');
+  await page.click('[data-step=mesh]');
+  assert.equal(await page.getAttribute('#showcase .scene-play', 'aria-label'), '播放场景轮播');
+  await page.click('#explain-step');
+  assert.equal(await page.getAttribute('#lesson-visual','data-diagram'), '2.1');
+  assert.equal(new URL(page.url()).searchParams.get('part'), '2');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.getAttribute('#lesson-visual','data-diagram'), '2.2');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.click('[data-part="0"]');
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({viewport: {width: 1280, height: 800}, reducedMotion: 'reduce'});
   const errors = [];
@@ -172,12 +293,20 @@ async function check(browser, url) {
   }
   await page.keyboard.press('Escape');
   await checkArchitecture(page, summary.neural_vlm_comparison);
+  await checkLecture(page, summary.neural_vlm_comparison);
+  await checkSlideshow(page, url);
   await page.setViewportSize({width: 360, height: 760});
   await page.click('#menu');
   await page.click('nav a[href="#architecture"]');
   await page.click('[data-step=dro]');
   assert.equal(await page.getAttribute('[data-step=dro]', 'aria-pressed'), 'true');
   assert(await page.isVisible('#flow-bbox'));
+  await page.click('#explain-step');
+  await page.waitForSelector('#lesson-visual[data-diagram="2.3"]');
+  assert(await page.isVisible('#lesson-range'));
+  await page.click('#open-notes');
+  assert(await page.isVisible('#notes[open]'));
+  await page.click('#notes [data-close]');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.click('#menu');
   await page.click('nav a[href="#ablation"]');

@@ -1,9 +1,12 @@
+import { createLecture } from './lecture.js';
+import { drawPipeline } from './diagrams.js';
+
 // Follow one retained instance through the raw and refined layouts of each scene.
 const examples = {
-  1: {id: '04_orange_cube', axis: 1, dimension: '纵深', finish: '缎面漆木'},
-  2: {id: '01_green_apple', axis: 2, dimension: '高度', finish: '果皮清漆与果梗'},
-  3: {id: '02_scissors', axis: 0, dimension: '长度', finish: '拉丝钢与聚合物手柄'},
-  4: {id: '02_dark_water_bottle', axis: 2, dimension: '高度', finish: '半透明壶身与亮黑壶盖'}
+  1: {id: '04_orange_cube', axis: 1, dimension: '纵深', finish: '缎面漆木', faces: 588},
+  2: {id: '01_green_apple', axis: 2, dimension: '高度', finish: '果皮清漆与果梗', faces: 1304},
+  3: {id: '02_scissors', axis: 0, dimension: '长度', finish: '拉丝钢与聚合物手柄', faces: 14000},
+  4: {id: '02_dark_water_bottle', axis: 2, dimension: '高度', finish: '半透明壶身与亮黑壶盖', faces: 14000}
 };
 
 const repo = 'https://github.com/DarkStars1922/TabletopSceneGen/blob/main/';
@@ -190,9 +193,10 @@ function connect(map, nodes) {
   };
 }
 
-export function createArchitecture({entries, photo, base, request, explore}) {
+export function createArchitecture({entries, photo, base, json, sceneData, explore, onSelect, choose}) {
   const $ = selector => document.querySelector(selector);
   const view = $('#architecture-view'), host = $('#architecture'), dialog = $('#presentation');
+  const stages = [...document.querySelectorAll('.diagram[data-lesson]')];
   const nodes = Object.fromEntries([...view.querySelectorAll('[data-step]')].map(node => [node.dataset.step, node]));
   const keys = Object.keys(nodes);
   const highlight = connect($('.flow-map'), nodes);
@@ -201,17 +205,31 @@ export function createArchitecture({entries, photo, base, request, explore}) {
   const overview = {title: title.textContent, text: description.textContent};
   const wanted = new URLSearchParams(location.search).get('step');
   let key = keys.includes(wanted) ? wanted : 'overview';
-  let steps, values, sceneName;
+  let steps, values, sceneName, activeId;
+  const rawBase = id => 'outputs/colab_runs/real_image_' + id + '/';
+  const lecture = createLecture({
+    explore, pause: onSelect, choose, base, rawBase,
+    onChange() {
+      if (!lecture.active) {
+        key = 'overview';
+        render();
+        nodes.overview.focus({preventScroll:true});
+      }
+      share();
+    }
+  });
+  lecture.render();
 
   // The workbench can start rendering without requesting the original
   // layouts, the earlier audit and the VLM records until the map is near.
   const nearMap = new Promise(resolve => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    const observer = new IntersectionObserver(changes => {
+      if (!changes.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       resolve();
     }, {rootMargin: '400px 0px'});
     observer.observe(view);
+    observer.observe($('.steps'));
   });
 
   function render() {
@@ -219,6 +237,7 @@ export function createArchitecture({entries, photo, base, request, explore}) {
     const number = nodes[key].querySelector('small')?.textContent || '总览';
     for (const node of Object.values(nodes)) node.setAttribute('aria-pressed', node === nodes[key]);
     highlight(key);
+    lecture.linkStep(key);
     $('#step-number').textContent = number;
     const stepLabel = key === 'overview' ? number : number + ' / 08';
     $('#flow-home').textContent = stepLabel;
@@ -253,14 +272,20 @@ export function createArchitecture({entries, photo, base, request, explore}) {
       facts.append(dt, dd);
     }
   }
-  function select(next) {
-    key = next;
-    render();
+  function share() {
     const url = new URL(location.href);
-    if (key === 'overview') url.searchParams.delete('step');
+    url.searchParams.set('scene', activeId);
+    if (key === 'overview' || lecture.active) url.searchParams.delete('step');
     else url.searchParams.set('step', key);
+    lecture.updateURL(url);
     url.hash = 'architecture';
     history.replaceState(null, '', url);
+  }
+  function select(next) {
+    onSelect();
+    key = next;
+    render();
+    share();
     if (view.clientWidth < 660) $('.flow-detail').scrollIntoView({block: 'nearest'});
   }
   function advance(delta) {
@@ -271,10 +296,20 @@ export function createArchitecture({entries, photo, base, request, explore}) {
   $('#flow-next').onclick = () => advance(1);
   $('#flow-home').onclick = () => select('overview');
   function onKey(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input')) return;
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    advance(event.key === 'ArrowRight' ? 1 : -1);
+    const delta = event.key === 'ArrowRight' ? 1 : -1;
+    if (lecture.active) {
+      lecture.advance(delta);
+      if (lecture.active && event.target.closest('[data-topic]')) {
+        view.querySelector('[data-topic][aria-pressed=true]').focus({preventScroll:true});
+      } else if (!view.contains(document.activeElement) || event.target.closest('[data-part]')) {
+        view.querySelector('[data-part][aria-pressed=true]').focus({preventScroll:true});
+      }
+      return;
+    }
+    advance(delta);
     if (event.target.closest('[data-step], a')) nodes[key].focus({preventScroll: true});
   }
   host.addEventListener('keydown', onKey);
@@ -300,12 +335,24 @@ export function createArchitecture({entries, photo, base, request, explore}) {
     present.focus({preventScroll: true});
   };
 
-  return async function showScene(id, data, signal) {
+  function prepare(id) {
+    return Promise.all([sceneData(id), json(rawBase(id) + 'scene_layout.json'),
+      json(rawBase(id) + 'physics_report.json'), json(base(id) + 'vlm_audit.json'),
+      json('outputs/final_project_summary.json').catch(() => null)]);
+  }
+  async function show(id) {
     const entry = entries[id], example = examples[id];
-    const raw = 'outputs/colab_runs/real_image_' + id + '/';
+    activeId = id;
     sceneName = entry.name;
     values = null;
-    steps = methods(raw, base(id), example.id, entry.note);
+    const snapshot = methods(rawBase(id), base(id), example.id, entry.note);
+    steps = snapshot;
+    for (const link of stages) {
+      const url = new URL(link.href);
+      url.searchParams.set('scene', id);
+      link.href = url;
+      link.querySelector('.pipeline-frame')?.remove();
+    }
     nodes.overview.querySelector('img').src = photo(id);
     nodes.overview.querySelector('img').alt = sceneName;
     nodes.dro.querySelector('img').src = 'site/preview/mesh-' + id + '.webp';
@@ -314,15 +361,13 @@ export function createArchitecture({entries, photo, base, request, explore}) {
     nodes.export.querySelector('img').alt = sceneName + '重建结果';
     trace.disabled = true;
     status.textContent = '正在读取场景数据…';
+    lecture.setScene({id, status:status.textContent});
     render();
     try {
-      const [layout, after] = await data;
       await nearMap;
-      if (signal.aborted) return;
-      const [initial, before, audit] = await Promise.all([
-        raw + 'scene_layout.json', raw + 'physics_report.json', base(id) + 'vlm_audit.json'
-      ].map(path => request(path, signal).then(r => r.json())));
-      if (signal.aborted) return;
+      if (steps !== snapshot) return;
+      const [[layout, after], initial, before, audit, summary] = await prepare(id);
+      if (steps !== snapshot) return;
       values = readings(example, entry, initial, before, layout, after, audit);
       status.textContent = '';
       $('.flow-photo').style.setProperty('--crop', values.crop);
@@ -332,11 +377,17 @@ export function createArchitecture({entries, photo, base, request, explore}) {
       trace.onclick = () => explore(example.id);
       trace.disabled = false;
       renderFacts();
+      const data = {id, entry, example, photo:photo(id), raw:rawBase(id), refined:base(id),
+        initial, layout, values, entries, results:summary?.neural_vlm_comparison};
+      drawPipeline(stages, data);
+      lecture.setScene(data);
     } catch (error) {
-      if (!signal.aborted) {
+      if (steps === snapshot) {
         status.textContent = '场景数据未能载入，请刷新重试。';
+        lecture.setScene({id, status:status.textContent});
         console.warn(error);
       }
     }
-  };
+  }
+  return {show, prepare, extraImages:lecture.extraImages};
 }

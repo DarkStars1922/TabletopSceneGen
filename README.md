@@ -4,6 +4,8 @@
 
 [在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [模型和方法架构](https://darkstars1922.github.io/TabletopSceneGen/#architecture) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
 
+三人验收讲解（每人 4 分钟）：[PT 1 视觉感知与空间定位](https://darkstars1922.github.io/TabletopSceneGen/?part=1#architecture) · [PT 2 三维生成与朝向对齐](https://darkstars1922.github.io/TabletopSceneGen/?part=2&scene=2#architecture) · [PT 3 物理布局与实验验证](https://darkstars1922.github.io/TabletopSceneGen/?part=3#architecture)。各段的「本段讲稿」可单独打印，演示链接直达相应场景与小节。
+
 网页使用 [当前实验汇总](outputs/final_project_summary.json) 与对应的解析刚体审计。点击物体可对照照片中的检测框，复制地址栏链接即可分享当前选择。本地预览与网页资源维护见 [site/README.md](site/README.md)。
 
 ---
@@ -14,7 +16,7 @@
 
 1. **2D 实例检测与分割**：使用开源 Grounding DINO 与 SAM 提取桌面区域及桌面上的候选物体掩码与前景裁切图。
 2. **深度估计与桌面平面拟合**：使用 Depth Anything V2 估计单目深度图，结合 RANSAC 与 SVD 拟合桌面支撑平面并构建 Z-up 规范坐标系（桌面位于 z = 0）。
-3. **单物体 3D 网格重建与简化**：在 Colab GPU 上运行开源 Hunyuan3D-2（支持切换 TripoSR 作为轻量对照）生成各实例的 `.glb` 网格，采用二次误差度量（QEM）边坍缩将高面数网格简化至约 3,000 面用于位姿优化、WebGL 渲染与物理碰撞（同时保留原始高模备份）。
+3. **单物体 3D 网格重建与简化**：在 Colab GPU 上运行 Hunyuan3D-2（显存不足时切换到 TripoSR）。当前混元流程在 [Paint 贴图前](scripts/build_colab_notebooks.py#L560-L599) 清理网格，默认目标为 14,000 面。网格超过 3,500 面时，另建目标为 1,800 面的[旋转搜索代理](src/run_pipeline.py#L472-L482)，不替换导出用的带材质网格。
 4. **位姿对齐与无碰撞布局求解**：
    - **旋转对齐（DRO）**：在 0°–360° 全局粗搜索后执行 Nelder-Mead 连续优化，最小化渲染轮廓 IoU、距离变换边缘 Chamfer 距离与着色误差的加权组合损失。
    - **俯视空间对齐与物理约束（TSA）**：识别开放容器支撑层次（如盘中水果），通过迭代排斥与桌面边界约束消除物体间穿透；可选接入 OpenAI 兼容多模态接口（`src/vlm_reasoner.py`）提供背景离群过滤与物理尺度先验。

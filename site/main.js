@@ -1,4 +1,5 @@
 import { createArchitecture } from './architecture.js';
+import { createSlideshow } from './slideshow.js';
 
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
@@ -20,7 +21,7 @@ const entries = {
   3: {
     name: '木质茶几', pins: [3, 0],
     labels: ['绿色纸巾盒', '陶瓷杯', '剪刀', '木质折扇', '遥控器', '筋膜枪', '粘毛滚筒'],
-    note: '剔除重复的滚筒头检测，将木棍识别为合拢的折扇，并将剪刀长度校正至 22 cm。'
+    note: '剔除重复的滚筒头检测，将木棍识别为合拢的折扇。剪刀的建议长度为 22 cm，精修模型长 21.7 cm。'
   },
   4: {
     name: '办公桌面', pins: [6, 3],
@@ -30,9 +31,34 @@ const entries = {
 };
 
 let current, layout, studio, controller, selection;
+let preview, previewLayout;
 let packing = false;
 const params = new URLSearchParams(location.search);
-const showArchitecture = createArchitecture({entries, photo, base, request, explore});
+const files = new Map();
+// Four small, immutable sets of scene records back both the stills and the
+// inspector. A failed fetch is retryable; switching slides never fetches a GLB.
+function json(path) {
+  if (!files.has(path)) {
+    files.set(path, request(path).then(r => r.json()).catch(error => {
+      files.delete(path);
+      throw error;
+    }));
+  }
+  return files.get(path);
+}
+const sceneData = id => Promise.all([json(base(id) + 'scene_layout.json'), json(base(id) + 'physics_report.json')]);
+// The comparison, real intermediate frames and diagram always show one example.
+for (const group of all('#method .photo-tabs, #architecture-view .photo-tabs')) {
+  group.replaceChildren(...all('#showcase .photo-tabs button').map(button => button.cloneNode(true)));
+}
+const architecture = createArchitecture({entries, photo, base, json, sceneData,
+  explore: inspectPreview, onSelect: () => slideshow.pause(), choose: chooseScene});
+const slideshow = createSlideshow({
+  pinned: ['scene','object','explore','step','part'].some(key => params.has(key)),
+  next: () => preview % Object.keys(entries).length + 1,
+  prepare: preparePreview, show: showPreview, onHold: () => pinPreview(preview),
+  onPlay: () => showSketch(false)
+});
 let initialObject = params.get('object');
 const action = name => $('[data-action="' + name + '"]');
 const pressed = el => el.getAttribute('aria-pressed') === 'true';
@@ -84,7 +110,9 @@ for (const btn of stepButtons) {
 
 function updateMotion() {
   clearInterval(timer);
-  const active = inView && !document.hidden && !lab.open && !$('#lightbox').open;
+  const blocked = document.hidden || lab.open || $('#lightbox').open;
+  slideshow.block(blocked);
+  const active = inView && !blocked;
   hero.classList.toggle('sleeping', !active);
   studio?.motion(moving && (active || lab.open) && !$('#lightbox').open && stage.dataset.state === 'ready');
   if (!moving || !active) return;
@@ -95,6 +123,7 @@ function updateMotion() {
 }
 function setMotion(enabled) {
   moving = enabled;
+  slideshow.setMotion(enabled);
   document.documentElement.classList.toggle('paused', !enabled);
   for (const button of motionButtons) {
     button.title = enabled ? '暂停页面动效' : '播放页面动效';
@@ -133,22 +162,52 @@ function showAudit(physics) {
   $('#lab-depth').textContent = $('#depth').textContent;
 }
 
-function goToScene(id) {
+const galleryPhotos = id => [photo(id), base(id) + 'render_perspective.png', base(id) + 'render_top_view.png'];
+async function preparePreview(id) {
+  const images = [...galleryPhotos(id), 'site/preview/scene-' + id + '.webp',
+    'site/preview/mesh-' + id + '.webp', 'site/preview/finish-' + id + '.webp', ...architecture.extraImages(id)];
+  await Promise.all([architecture.prepare(id), ...images.map(src => {
+    const image = new Image();
+    image.src = src;
+    return image.decode();
+  })]);
+  return true;
+}
+function showPreview(id) {
   const entry = entries[id];
-  current = id;
-  $('#scene-index').textContent = '0' + id + ' / 04';
-  $('#choose').value = id;
-  syncButtons('scene', id);
-  $('#poster').src = 'site/preview/scene-' + id + '.webp';
-  $('#poster').alt = entry.name + '三维重建预览';
+  preview = id;
+  all('.photo-tabs [data-scene]').forEach(btn => press(btn, Number(btn.dataset.scene) === id));
   $('#case-title').textContent = entry.name + ' · ' + entry.labels.length + ' 个实例';
-  $('#case-note').textContent = $('#audit').textContent = entry.note;
-  const images = [photo(id), base(id) + 'render_perspective.png', base(id) + 'render_top_view.png'];
+  $('#case-note').textContent = entry.note;
+  const images = galleryPhotos(id);
   all('.gallery .zoom').forEach((link, index) => {
     const img = link.querySelector('img');
     img.alt = entry.name + ' · ' + link.nextElementSibling.firstChild.textContent;
     link.href = img.src = images[index];
   });
+  $('#glb').href = base(id) + 'scene_assembled.glb';
+  $('#glb').download = 'real_image_' + id + '.glb';
+  if (!packing) $('#pack-status').textContent = '';
+  previewLayout = null;
+  $('#pack').disabled = true;
+  json(base(id) + 'scene_layout.json').then(data => {
+    if (preview !== id) return;
+    previewLayout = data;
+    $('#pack').disabled = packing;
+  }).catch(() => {
+    if (preview === id) $('#pack-status').textContent = '无法读取布局，请重新选择场景。';
+  });
+  architecture.show(id);
+}
+function goToScene(id) {
+  const entry = entries[id];
+  current = id;
+  $('#scene-index').textContent = '0' + id + ' / 04';
+  $('#choose').value = id;
+  all('.switcher [data-scene]').forEach(btn => press(btn, Number(btn.dataset.scene) === id));
+  $('#poster').src = 'site/preview/scene-' + id + '.webp';
+  $('#poster').alt = entry.name + '三维重建预览';
+  $('#audit').textContent = entry.note;
   source.href = $('#source-photo img').src = photo(id);
   source.style.setProperty('--photo', 'url("' + source.href + '")');
   $('#source-photo img').alt = entry.name + ' · 输入照片';
@@ -157,9 +216,7 @@ function goToScene(id) {
   $('#compare').href = base(id) + 'comparison_panel.png';
   $('#layout').href = base(id) + 'scene_layout.json';
   $('#layout').download = 'real_image_' + id + '_layout.json';
-  $('#glb').href = base(id) + 'scene_assembled.glb';
-  $('#glb').download = 'real_image_' + id + '.glb';
-  if (!packing) $('#pack-status').textContent = '';
+  if (preview !== id) showPreview(id);
   loadScene(id);
 }
 async function request(path, signal) {
@@ -173,7 +230,10 @@ function fallback() {
   const retry = document.createElement('button');
   retry.textContent = '重试';
   retry.className = 'text-link';
-  retry.onclick = () => loadScene(current);
+  retry.onclick = () => {
+    if (current === preview) showPreview(current);
+    loadScene(current);
+  };
   $('.stage-status').append(retry);
   all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
 }
@@ -317,8 +377,7 @@ function selectObject(id) {
   selection = id;
   // The address bar can be copied to share a scene or a specific instance.
   const url = new URL(location.href);
-  if (current !== 4 || lab.open) url.searchParams.set('scene', current);
-  else url.searchParams.delete('scene');
+  if (current !== 4 || lab.open || url.searchParams.has('scene')) url.searchParams.set('scene', current);
   if (lab.open) url.searchParams.set('explore', '1');
   else url.searchParams.delete('explore');
   if (id) url.searchParams.set('object', id);
@@ -392,17 +451,13 @@ async function loadScene(id) {
   $('#properties').textContent = '正在载入物体属性…';
   $('#lab-stable').textContent = $('#lab-depth').textContent = '—';
   $('#object-count').textContent = '';
-  $('#pack').disabled = true;
   all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
-  const data = Promise.all(['scene_layout.json', 'physics_report.json'].map(path =>
-    request(base(id) + path, signal).then(r => r.json())));
-  showArchitecture(id, data, signal);
+  const data = sceneData(id);
   const assets = Promise.all([import('./studio.js'), request(base(id) + 'scene_assembled.glb', signal).then(r => r.arrayBuffer())]);
   // Keep the audit and downloads usable even when WebGL or the binary fails.
   const inspector = data.then(([json, physics]) => {
     if (signal.aborted) return;
     layout = json;
-    $('#pack').disabled = packing;
     showAudit(physics);
     buildInspector();
   }).catch(error => {
@@ -436,6 +491,12 @@ async function loadScene(id) {
   }
 }
 
+function inspectPreview(id) {
+  slideshow.pause();
+  if (current !== preview) goToScene(preview);
+  if (!layout) initialObject = id;
+  explore(id);
+}
 function explore(id) {
   $('#viewport').append(stage);
   lab.showModal();
@@ -474,14 +535,38 @@ function setLighting(mode) {
   studio?.light(mode);
 }
 all('[data-close]').forEach(btn => btn.onclick = () => btn.closest('dialog').close());
-all('[data-explore]').forEach(btn => btn.onclick = () => explore(null));
+all('[data-explore]').forEach(btn => btn.onclick = () => btn.closest('#showcase') ? inspectPreview(null) : explore(null));
+function showSketch(enabled) {
+  $('.steps').classList.toggle('sketch', enabled);
+  press($('#sketch'), enabled);
+  $('#sketch span').textContent = enabled ? '切换实拍过程' : '切换原理图';
+}
+$('#sketch').onclick = () => {
+  slideshow.pause();
+  showSketch(!pressed($('#sketch')));
+};
+function pinPreview(id) {
+  const url = new URL(location.href);
+  url.searchParams.set('scene', id);
+  if (url.href !== location.href) history.replaceState(null, '', url);
+}
+function chooseScene(id) {
+  slideshow.pause();
+  showSketch(false);
+  pinPreview(id);
+  if (current !== id) goToScene(id);
+  else if (preview !== id || !previewLayout) showPreview(id);
+}
 all('[data-scene]').forEach(btn => btn.onclick = () => {
-  if (!pressed(btn)) goToScene(Number(btn.dataset.scene));
+  chooseScene(Number(btn.dataset.scene));
   if (btn.closest('.switcher') && stage.getBoundingClientRect().top < 50) {
     stage.scrollIntoView({block:'start'});
   }
 });
-$('#choose').onchange = e => goToScene(Number(e.target.value));
+$('#choose').onchange = e => {
+  slideshow.pause();
+  goToScene(Number(e.target.value));
+};
 $('#view').onchange = e => resetView(e.target.value);
 $('#lighting').onchange = e => setLighting(e.target.value);
 action('spin').onclick = e => setSpin(!pressed(e.currentTarget));
@@ -501,10 +586,11 @@ if (params.get('explore') === '1' || initialObject) explore(null);
 
 // Preserve the relative OBJ references used by both URDF and MJCF.
 $('#pack').onclick = async () => {
-  if (!layout) return;
-  const id = current;
+  if (!previewLayout) return;
+  slideshow.pause();
+  const id = preview;
   const downloads = new AbortController();
-  const names = ['table', ...layout.objects.map(o => o.instance_id)];
+  const names = ['table', ...previewLayout.objects.map(o => o.instance_id)];
   const status = $('#pack-status');
   const files = ['scene_layout.json', 'physics_report.json', 'simulation/scene_mujoco.xml',
     ...names.flatMap(name => ['assets/' + name + '.obj', 'assets/' + name + '.glb', 'simulation/' + name + '.urdf'])];
@@ -534,7 +620,7 @@ $('#pack').onclick = async () => {
     status.textContent = entries[id].name + '仿真文件下载失败，请检查网络后重试。';
   } finally {
     packing = false;
-    $('#pack').disabled = !layout;
+    $('#pack').disabled = !previewLayout;
   }
 };
 
