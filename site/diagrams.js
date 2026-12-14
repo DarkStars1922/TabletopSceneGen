@@ -37,9 +37,36 @@ function detectionPhoto({initial, example, entry, photo, values}) {
     </div>`;
 }
 
+// Match the example only in PT 1. Keep the selected pipeline object for PT 2/3.
+export function perceptionExample(scene) {
+  if (Number(scene.id) !== 1 || !scene.initial?.objects.some(o => o.instance_id === '00_blue_cup')) return scene;
+  return {...scene, example: {...scene.example, id:'00_blue_cup'}, values: {...scene.values, name:'蓝色杯子'}};
+}
+
 function boxes(el, data) {
-  el.innerHTML = detectionPhoto(data) +
-    cap(`${data.entry.name} · ${data.initial.objects.length} 个候选框　<strong>橙框：${data.values.name}</strong>`);
+  if (data.example.id !== '00_blue_cup') {
+    el.innerHTML = detectionPhoto(data) +
+      cap(`${data.entry.name} · 橙框标出<strong>${data.values.name}</strong>。切回场景 1 可对比杯子的框和掩码。`);
+    return;
+  }
+  // Left uses the recorded detection. The illustration at right traces the visible
+  // cup and handle hole in this photograph. It is not a stored SAM prediction.
+  const [l,t,r,b] = data.initial.objects.find(o => o.instance_id === data.example.id).bbox_2d_norm;
+  const box = [l*1280, t*720, (r-l)*1280, (b-t)*720];
+  el.innerHTML = diagram('蓝杯原图局部与轮廓示意。杯把中间的桌面在矩形框内，掩码中留空。', `
+    <svg x="13" y="5" width="146" height="156" viewBox="640 100 146 156">
+      <image href="${data.photo}" width="1280" height="720" preserveAspectRatio="none"/>
+      <rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" stroke="#c36c00" fill="none" stroke-width="2"/>
+    </svg>
+    <path d="M168 82H193m-7-7 7 7-7 7" fill="none" stroke="var(--deep)" stroke-width="2"/>
+    <g transform="translate(205 5)">
+      <path fill="var(--deep)" fill-rule="evenodd" d="M39 40C40 19 99 19 100 40L100 45C111 40 115 56 98 67L87 117C87 132 47 132 44 117ZM100 47L98.6 62C109 54 108 43 100 47Z"/>
+      <path d="M108 60L123 75V92" stroke="var(--amber)" stroke-width="1.5" fill="none"/>
+      <text x="124" y="111" text-anchor="middle" class="tiny" fill="var(--amber)">留空</text>
+    </g>
+    <text x="86" y="185" text-anchor="middle">检测框</text>
+    <text x="275" y="185" text-anchor="middle">掩码示意</text>
+  `, 195) + cap('杯把属于杯子，<strong>杯把中间的空隙</strong>留给背景。');
 }
 
 export function drawPipeline(links, data) {
@@ -60,65 +87,63 @@ export function drawPipeline(links, data) {
 }
 
 function depth(el) {
-  el.innerHTML = diagram('左：同一像素对应的三维点沿射线移动。右：桌面拟合保留内点、排除离群点。', `
-    <text x="13" y="21">相机反投影</text><text x="205" y="21">桌面拟合</text>
-    <path d="M186 10V136" stroke="var(--line)"/>
-    <g transform="translate(20 94)">
-      <path d="M0 -55V16M-6 0H152" class="guide"/>
-      <path d="M0 0L150 -30" stroke="var(--deep)" stroke-width="2"/>
-      <path d="M-9 -8H-3L5 -14V14L-3 8H-9Z" fill="var(--blue)"/>
-      <g class="ray"><path stroke="var(--amber)" stroke-width="2"/><circle r="5" fill="var(--amber)"/></g>
-      <text x="8" y="-52" fill="var(--amber)">X</text><text x="135" y="22">Z</text>
-      <text x="35" y="-52" class="tiny">焦距 1,000 px</text>
-      <text x="12" y="31" class="tiny">偏移 200 px</text>
+  el.innerHTML = diagram('固定一个像素，改变深度，三维点会沿同一条视线移动。', `
+    <path d="M32 112H338" class="guide" stroke-dasharray="5 4"/>
+    <path d="M108 28V131" stroke="var(--blue)" stroke-width="2"/>
+    <path d="M32 112L332 22" fill="none" stroke="var(--deep)" stroke-width="2.4"/>
+    <path d="M11 103H22L33 96V128L22 121H11Z" fill="var(--blue)"/>
+    <circle cx="108" cy="89.2" r="4.5" fill="#fff"/>
+    <text x="26" y="151" text-anchor="middle">相机</text>
+    <text x="98" y="77" text-anchor="end">像素</text>
+    <text x="108" y="151" text-anchor="middle" fill="var(--blue)">照片</text>
+    <text x="214" y="33" text-anchor="middle" fill="var(--deep)">同一条视线</text>
+    <g class="ray">
+      <path stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1.7"/>
+      <circle r="6.5" fill="var(--amber)" stroke="var(--base)" stroke-width="1.5"/>
+      <text y="151" text-anchor="middle" fill="var(--amber)"></text>
     </g>
-    <path d="M199 107L243 62H349L311 107Z" fill="#74e7c11a" stroke="var(--deep)"/>
-    <path d="M214 92H324M228 77H337M237 107L280 62M274 107L314 62" stroke="#74e7c149"/>
-    <path d="M276 84V35m-5 6 5-6 5 6" fill="none" stroke="var(--blue)" stroke-width="2"/>
-    <path d="M221 49l8 8m-8 0 8-8M316 37l8 8m-8 0 8-8M304 119l8 8m-8 0 8-8"
-      stroke="var(--amber)" stroke-width="2.2"/>
-    <path d="M218 99h.1M238 81h.1M252 68h.1M263 96h.1M276 84h.1M295 90h.1M308 71h.1M321 85h.1"
-      stroke="var(--deep)" stroke-width="6" stroke-linecap="round"/>
-    <text x="207" y="130" class="tiny">内点</text><text x="252" y="130" fill="var(--amber)" class="tiny">离群点</text>
-  `) + cap('示例　X = (200 / 1,000) × Z = <b></b>');
-  const point = el.querySelector('circle'), line = el.querySelector('.ray path');
-  slider(el, '深度 Z', .5, 2, .05, 1, z => {
-    const x = z * 72, y = -x / 5;
-    line.setAttribute('d', `M${x} 0V${y}`);
-    point.setAttribute('cx', x);
-    point.setAttribute('cy', y);
-    el.querySelector('b').textContent = (z / 5).toFixed(2) + ' m';
+  `, 164) + cap('像素固定，<strong>橙点</strong>随深度变化。');
+  const ray = el.querySelector('.ray');
+  slider(el, '示例深度', .95, 2, .05, 1, z => {
+    const x = 32 + z * 144, y = 112 - z * 43.2;
+    ray.querySelector('path').setAttribute('d', 'M' + x + ' 112V' + y);
+    ray.querySelector('circle').setAttribute('cx', x);
+    ray.querySelector('circle').setAttribute('cy', y);
+    ray.querySelector('text').setAttribute('x', x);
+    ray.querySelector('text').textContent = z.toFixed(2) + ' m';
     return z.toFixed(2) + ' m';
   });
 }
 
-function plan(el, {initial, example, values, results}) {
+function plan(el, {initial, example, values}) {
   const {width_m, depth_m, shape} = initial.table;
-  const k = Math.min(202 / width_m, 142 / depth_m), w = width_m * k, h = depth_m * k;
+  const k = Math.min(146 / width_m, 132 / depth_m), w = width_m*k, h = depth_m*k;
   const outline = shape === 'rect'
-    ? `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4"/>`
+    ? `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="3"/>`
     : `<ellipse rx="${w/2}" ry="${h/2}"/>`;
   const dots = initial.objects.map(o => {
     const [x, y] = o.pose.position_m;
     return `<circle cx="${x*k}" cy="${-y*k}" r="4.5" fill="var(--deep)" stroke="var(--base)"/>`;
   });
   const [x, y] = initial.objects.find(o => o.instance_id === example.id).pose.position_m;
-  const cm = x => (x * 100).toFixed(1) + ' cm';
-  el.innerHTML = diagram('原始布局俯视图，每个点表示一件物体的水平位置，橙色为' + values.name, `
-    <g transform="translate(112 89)">
+  el.innerHTML = diagram('左侧用一组示意点拟合桌面，右侧为项目初次布局的俯视图，橙点标出' + values.name, `
+    <text x="82" y="18" text-anchor="middle">桌面拟合示意</text>
+    <text x="274" y="18" text-anchor="middle">初次布局俯视图</text>
+    <path d="M8 119L158 84" fill="none" stroke="#74e7c12a" stroke-width="19"/>
+    <path d="M8 119L158 84" fill="none" stroke="var(--deep)" stroke-width="2"/>
+    <path d="M17 114h.1M29 118h.1M45 108h.1M65 109h.1M76 99h.1M92 102h.1M106 93h.1M121 95h.1M132 86h.1M149 89h.1"
+      stroke="var(--deep)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M20 65l9 9m-9 0 9-9M114 36l9 9m-9 0 9-9M135 130l9 9m-9 0 9-9" stroke="var(--amber)" stroke-width="2.3"/>
+    <text x="38" y="61" fill="var(--amber)" class="tiny">异常点</text>
+    <text x="80" y="157" text-anchor="middle" fill="var(--deep)">桌面高度为零</text>
+    <path d="M165 99H190m-7-7 7 7-7 7" fill="none" stroke="var(--blue)" stroke-width="2"/>
+    <g transform="translate(274 99)">
       <g fill="#74e7c110" stroke="#85edcd91" stroke-width="1.5">${outline}</g>
-      <path class="guide" d="M-105 0H108M0 78V-79" stroke-dasharray="3 4"/>
-      <text x="-104" y="-6" class="tiny">X</text><text x="6" y="-74" class="tiny">Y</text>
+      <path class="guide" d="M-73 0H73M0 66V-66" stroke-dasharray="3 4"/>
       ${dots.join('')}
-      <circle cx="${x*k}" cy="${-y*k}" r="5.5" fill="var(--amber)"/>
-      <circle cx="${x*k}" cy="${-y*k}" r="9" fill="none" stroke="var(--amber)"/>
-    </g>
-    <text x="237" y="32" fill="var(--amber)">${values.name}</text>
-    <text x="237" y="59">X　${cm(x)}</text><text x="237" y="82">Y　${cm(y)}</text>
-    <text x="237" y="122" class="tiny">平面 RMSE</text>
-    <text x="237" y="145" fill="var(--deep)">${values.plane[2][1]}</text>
-  `, 178) + cap('初次布局' + (results ? ` · 四场景平面残差均值 ${Number(results.colab_raw_mean.mean_plane_rmse_mm)} mm` : '') +
-    '<br>残差描述点到平面的距离，不是物体定位误差。');
+      <circle cx="${x*k}" cy="${-y*k}" r="5.2" fill="var(--amber)"/>
+      <circle cx="${x*k}" cy="${-y*k}" r="8.6" fill="none" stroke="var(--amber)"/>
+    </g>`, 174) + cap(`右图每个点代表一件物体，橙点是<strong>${values.name}</strong>。`);
 }
 
 function shape(el, d) {
@@ -254,6 +279,7 @@ function audit(el, {id, entries, results}) {
 }
 
 function review(el, d) {
+  if (d.part === 1) return boxes(el, d);
   const {values, entry, part} = d;
   const clue = [
     `候选框 ${d.initial.objects.length} 个 · 平面残差 ${values.plane[2][1]}`,

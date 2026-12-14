@@ -581,7 +581,8 @@ action('annotations').onclick = e => {
 };
 all('[data-mode]').forEach(btn => btn.onclick = () => displayMode(btn.dataset.mode));
 for (const name of ['wire','points','bounds','grid']) action(name).onclick = () => toggleTool(name);
-goToScene(/^[1-4]$/.test(params.get('scene')) ? Number(params.get('scene')) : 4);
+const defaultScene = params.get('part') === '1' ? 1 : 4;
+goToScene(/^[1-4]$/.test(params.get('scene')) ? Number(params.get('scene')) : defaultScene);
 if (params.get('explore') === '1' || initialObject) explore(null);
 
 // Preserve the relative OBJ references used by both URDF and MJCF.

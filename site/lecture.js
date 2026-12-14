@@ -1,4 +1,4 @@
-import { drawLesson } from './diagrams.js';
+import { drawLesson, perceptionExample } from './diagrams.js';
 import { openNotes } from './notes.js';
 
 const repo = 'https://github.com/DarkStars1922/TabletopSceneGen/blob/main/';
@@ -13,48 +13,48 @@ const summary = 'outputs/final_project_summary.json';
 const parts = [
   {
     name: '视觉感知与空间定位', time: '00:00 – 04:00',
-    anchors: [['检测与去重', '阈值 0.22 · 框 IoU 0.72'], ['平面拟合', '400 轮 · 15 mm'], ['位置与尺寸', 'P8 到 P92']],
-    recap: '照片里有什么，放在哪里？检测和分割决定取哪些像素，深度把像素变成点，桌面平面给出共同的高度零点。',
+    anchors: [['检测与分割', '哪些像素属于杯子？'], ['单目深度', '它离相机多远？'], ['桌面定位', '放在哪儿，有多大？']],
+    recap: '同一张照片提供两条线索。掩码标出物体范围，深度图给出远近。把两者对齐，就能估计物体在桌面上的位置和大小。',
     topics: [
       {
-        name: '检测与分割', seconds: 70, title: '先找到杯子，再抠出杯把里的空隙',
-        lead: '如果要把杯子单独拿起来，就得知道哪些像素属于它。检测框负责找，掩码负责分。',
+        name: '检测与分割', seconds: 65, title: '哪些像素属于杯子？',
+        lead: '看杯把中间的空隙。它也在检测框里，但透过它看到的是桌面。',
         points: [
-          ['Grounding DINO 找目标', '图像特征和类别词通过注意力匹配，输出框、类别与分数。阈值设为 0.22，尽量保留远处的小物体。'],
-          ['筛掉异常框', '按分数从高到低保留。面积占全图 0.03%–28%；与已保留框的 IoU 超过 0.72 时，跨类别去重。'],
-          ['SAM 划边界', '图像编码器看整图，提示编码器接收框，掩码解码器给出多个候选。选预测 IoU 最高的掩码，保留透明通道。']
+          ['Grounding DINO 找物体', '给出桌面照片和“blue cup”等类别词，模型用矩形框标出目标。'],
+          ['SAM 分轮廓', 'SAM 根据原图和检测框，逐个判断哪些像素属于杯子。把这些像素标出来，就得到了掩码。'],
+          ['单独分出桌面', '桌面也有一张掩码，后面要用它来确定桌面的位置。']
         ],
-        cue: ['一份掩码，两条路', '原图上的掩码用来取深度点；居中的透明裁片交给三维生成器。单独分出的桌面掩码用来拟合平面。'],
-        links: [['检测与裁片', notebook + '#L320-L432'], ['Grounding DINO', 'https://arxiv.org/abs/2303.05499'], ['SAM', 'https://arxiv.org/abs/2304.02643']]
+        cue: ['分割结果', '保留原图上的掩码，用它查深度。再抠出透明背景的杯子图，交给 PT 2 生成三维模型。'],
+        links: [['检测与分割代码', notebook + '#L320-L432'], ['Grounding DINO', 'https://arxiv.org/abs/2303.05499'], ['SAM', 'https://arxiv.org/abs/2304.02643']]
       },
       {
-        name: '深度与平面', seconds: 95, title: '把一张照片变成有零点的坐标系',
-        lead: '像素决定一条射线，深度决定射线上的位置。先找到桌面，才能说杯子离桌面有多高。',
+        name: '单目深度', seconds: 65, title: '杯子离相机有多远？',
+        lead: '沿着同一条视线，近处和远处的点都能落在照片的同一个像素上。',
         points: [
-          ['估计米制深度', 'Depth Anything V2 室内版用 DINOv2 编码、DPT 融合多层特征。只取掩码内的有效深度，桌面每隔 4 像素采一点。'],
-          ['RANSAC 找内点', '每轮随机抽 3 点定平面，距平面小于 15 mm 算内点。重复 400 轮，保留内点最多的一组。'],
-          ['SVD 精修', '内点去中心化，取最小奇异值对应的右奇异向量为法向，朝向相机。法向定 Z 轴，相机右方向投到桌面定 X 轴。']
+          ['Depth Anything V2 估计远近', '模型读取整张桌面照片，为每个像素估计一个深度值，单位是米。'],
+          ['掩码选出杯子', '把杯子掩码和深度图对齐，就能取出杯口、杯身和杯把各自的深度。'],
+          ['区分深度和高度', '深度沿相机朝前的方向计算。要知道杯子有多高，还得先找到桌面。']
         ],
-        cue: ['别混淆两个 Z', '相机深度指沿光轴的距离；桌面高度是坐标变换后沿法向的距离。桌面上任一点的高度都为 0。'],
-        links: [['米制深度模型', 'https://github.com/DepthAnything/Depth-Anything-V2/tree/main/metric_depth'], ['反投影与平面拟合', src + 'depth_and_plane.py#L26-L137']]
+        cue: ['深度图', '拖动滑块，观察同一个像素如何对应不同的空间位置。滑块数值只用于演示。'],
+        links: [['深度估计代码', notebook + '#L434-L440'], ['Depth Anything V2', 'https://github.com/DepthAnything/Depth-Anything-V2/tree/main/metric_depth']]
       },
       {
-        name: '位置与尺度', seconds: 75, title: '从原图的深度点估计位置和尺寸',
-        lead: '原版 TabletopGen 生成俯视图，再选尺度锚点。我们直接利用原图几何，省去重绘，但更依赖深度和相机内参。',
+        name: '桌面定位', seconds: 110, title: '杯子放在哪儿，有多大？',
+        lead: '桌面给所有物体提供同一个参照。即使相机斜着拍，也可以把桌面当作高度零点。',
         points: [
-          ['定位', '物体掩码每隔 2 像素采一点，反投影到桌面坐标系。分别取 X、Y 轴第 8 和第 92 百分位的中点作为初始中心。'],
-          ['定尺度', '各轴 P92 − P8 给出可见包络。用包络与网格三轴尺寸比的中位数等比缩放。极端深度影响变小，但细把手也可能被截掉。'],
-          ['深度不足时', '有效点少于 12 个或缺少平面变换时，取掩码纵坐标的第 90 百分位估计接触处，用射线与支撑平面求交。']
+          ['反投影', '结合相机参数、像素位置和深度，把杯子和桌面上的像素还原成两组三维点。'],
+          ['拟合桌面', 'RANSAC 先找出最像桌面的一组点，排除偏得太远的点。SVD 再用这组点把平面拟合得更准。'],
+          ['估计位置和大小', '把杯子的三维点换算到桌面坐标系。看这些点的中心和分布范围，就能估计位置和尺寸。']
         ],
-        cue: ['交给 PT 2', '我们已经有了每件物体的裁片、位置和大致尺寸。杯子背面看不见，杯把的方向也不知道，下一步要补全形状并找回朝向。'],
-        links: [['点云定位', src + 'depth_and_plane.py#L186-L226'], ['等比缩放', src + 'run_pipeline.py#L460-L469'], ['原论文对照', paper + '#S3.SS3']]
+        cue: ['交给 PT 2', '现在有了杯子裁图、初始位置和大致尺寸。下一步，三维生成模型要补出照片里看不见的杯子背面。'],
+        links: [['反投影与桌面拟合', src + 'depth_and_plane.py#L26-L137'], ['物体定位', src + 'depth_and_plane.py#L186-L226']]
       }
     ],
     questions: [
-      ['为什么不生成一张俯视图？', '我们希望每个位置都能追到原图像素和深度。合成俯视图可能改变布局，单一尺度锚点偏差也会传给全场。直接反投影的代价是对透明、反光物体尤其敏感。'],
-      ['深度图已经有三维信息，为什么还要生成网格？', '每条视线通常只记录最先看到的表面。深度能估计杯子在哪，但没有测到背面；三维生成器补出合理的背面，不能保证壁厚和容积真实。']
+      ['要手工框出每个物体吗？', '本例先给出“blue cup”等类别词，Grounding DINO 负责找框，SAM 负责分割。漏检时也可以人工补充提示。'],
+      ['深度图能还原完整的杯子吗？', '深度图只能估计相机看得见的表面。杯子背面被挡住了，需要后续模型根据可见部分推断形状。']
     ],
-    next: '给同一批杯子标定位置和尺寸，分别使用俯视图与深度初始化。按透明和普通材质分组，比中心误差和尺寸相对误差。'
+    next: '单张照片只能给出初步估计。透明、反光或遮挡都可能让深度不准，进而影响位置和尺寸。'
   },
   {
     name: '三维生成与朝向对齐', time: '04:00 – 08:00',
@@ -214,11 +214,16 @@ export function createLecture({onChange, explore, pause, choose, base, rawBase})
       visual.textContent = scene.status;
       return;
     }
-    object.querySelector('span').textContent = '查看' + scene.values.name;
-    drawLesson(visual, topic === 4 ? 'qa' : part + '.' + topic, {...scene, part});
+    const active = part === 1 ? perceptionExample(scene) : scene;
+    object.querySelector('span').textContent = '查看' + active.values.name;
+    drawLesson(visual, topic === 4 ? 'qa' : part + '.' + topic, {...active, part});
   }
   function select(nextPart, nextTopic = 1) {
     pause();
+    // Start the blue-cup walkthrough on the matching desk unless a scene was linked.
+    if (!part && nextPart === 1 && scene?.id !== 1 && !/^[1-4]$/.test(params.get('scene'))) {
+      choose(1);
+    }
     part = nextPart;
     topic = nextTopic;
     render();
@@ -263,7 +268,7 @@ export function createLecture({onChange, explore, pause, choose, base, rawBase})
       buttons[nextTopic - 1].focus({preventScroll: true});
     });
   };
-  object.onclick = () => explore(scene.example.id);
+  object.onclick = () => explore((part === 1 ? perceptionExample(scene) : scene).example.id);
   visual.addEventListener('input', pause);
   return {
     get active() { return !!part; },
