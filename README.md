@@ -4,7 +4,7 @@
 
 [在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [模型和方法架构](https://darkstars1922.github.io/TabletopSceneGen/#architecture) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
 
-三人验收讲解（每人 4 分钟）：[PT 1 视觉感知与空间定位](https://darkstars1922.github.io/TabletopSceneGen/?part=1#architecture) · [PT 2 三维生成与朝向对齐](https://darkstars1922.github.io/TabletopSceneGen/?part=2&scene=2#architecture) · [PT 3 物理布局与实验验证](https://darkstars1922.github.io/TabletopSceneGen/?part=3#architecture)。各段的「本段讲稿」可单独打印，演示链接直达相应场景与小节。
+技术详解　[PT 1 视觉感知与空间定位](https://darkstars1922.github.io/TabletopSceneGen/?part=1#architecture) · [PT 2 三维生成与朝向对齐](https://darkstars1922.github.io/TabletopSceneGen/?part=2&scene=2#architecture) · [PT 3 物理布局与实验验证](https://darkstars1922.github.io/TabletopSceneGen/?part=3#architecture)
 
 网页使用 [当前实验汇总](outputs/final_project_summary.json) 与对应的解析刚体审计。点击物体可对照照片中的检测框，复制地址栏链接即可分享当前选择。本地预览与网页资源维护见 [site/README.md](site/README.md)。
 

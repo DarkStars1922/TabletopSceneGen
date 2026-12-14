@@ -31,9 +31,7 @@
   display: flex; flex-direction: column; gap: var(--pad); background: var(--paper);
   padding: var(--pad) clamp(10px, 1.15cqw, 19px); border-right: 1px solid var(--line);
 }
-.speaker { display: grid; gap: 5px; padding-left: 10px; }
-.speaker strong { font-weight: 620; font-size: 1.06em; }
-.speaker span { font: 500 .92em var(--mono); color: var(--deep); }
+.topics-title { padding-left: 10px; font-weight: 620; color: var(--muted); }
 .topics { display: grid; gap: 5px; }
 .topics button, .lesson-pager button { display: flex; align-items: center; border-radius: 8px; gap: 10px; font-weight: 550; }
 .topics button { justify-content: flex-start; padding: .8em .65em; color: #c0c9c9; }
@@ -41,7 +39,6 @@
 .topics button:hover, .lesson-pager button:hover { background: #ffffff0d; color: var(--ink); }
 .topics button[aria-pressed=true] { color: var(--deep); background: var(--tint); }
 .topics [aria-pressed=true] small { color: inherit; }
-.topics .icon { width: 1.65em; height: 1.18em; }
 .lesson-pager { display: flex; gap: 7px; margin-top: auto; }
 .lesson-keys { display: none; }
 .lesson-pager button { height: clamp(38px, 3.3cqw, 48px); border: 1px solid var(--edge); justify-content: center; }
@@ -50,9 +47,8 @@
 #lesson-next { flex: 1; gap: 7px; font-size: .95em; }
 #lesson-next:hover { border-color: var(--deep); color: var(--deep); }
 .lesson-page { padding: var(--pad) var(--pad) 14px; min-width: 0; }
-.lesson-heading, .lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 #lesson-title { font-size: clamp(21px, 2.08cqw, 34px); line-height: 1.35; text-wrap: balance; }
-#lesson-duration { color: var(--deep); font-weight: 550; white-space: nowrap; font-size: .94em; }
 #lesson-lead { color: #bdc7c8; line-height: 1.65; margin-top: 6px; }
 .lesson-core {
   display: grid; gap: var(--pad); grid-template-columns: 44% 1fr;
@@ -102,7 +98,7 @@
 .lesson-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 2px #0009); }
 .lesson-crop img { transform-origin: 0 0; width: 100%; }
 .lesson-crop i { position: absolute; box-shadow: 0 0 0 200px #09101070; border: 1.5px solid var(--deep); }
-.shape-pair, .mesh-pair, .scale-pair, .review-pair {
+.shape-pair, .mesh-pair, .scale-pair {
   width: 100%; display: grid; align-items: center; justify-content: center; gap: 10px;
   font-size: clamp(13px, 3.7cqw, 18px);
 }
@@ -118,7 +114,6 @@
 .scale-pair img { background: #e8e8e8; }
 .scale-route { font-size: clamp(13px, 3.85cqw, 18px); color: #c0cbca; }
 .scale-route b, .scale-route strong { display: block; font-size: 1.1em; padding-top: .25em; }
-.review-pair { grid-template-columns: 1fr auto 1fr auto 1fr; gap: 4px; }
 .audit-grid { font-size: clamp(13px, 3.57cqw, 18px); }
 .audit-grid caption { font-weight: 620; margin-bottom: 8px; font-size: 1.05em; }
 .audit-grid th, .audit-grid td { padding: .55em .38em; }
@@ -154,8 +149,8 @@
   .parts button { min-height: 45px; }
   #lesson { grid-template-columns: minmax(0,1fr); }
   .lesson-rail { display: grid; grid-template-columns: 1fr auto; gap: 9px; border-right: 0; border-bottom: 1px solid var(--line); padding: 11px 14px; }
-  .speaker, .topics { display: flex; align-items: center; gap: 15px; padding: 0; }
-  .topics { grid-column: span 2; grid-row: 2; gap: 4px; }
+  .topics-title { align-self: center; padding-left: 4px; }
+  .topics { display: flex; align-items: center; grid-column: span 2; grid-row: 2; gap: 4px; }
   .topics button { justify-content: center; flex: 1; padding: .6em 0; }
   #lesson-next { padding: 0 9px; }
   .lesson-pager { grid-column: 2; }
@@ -168,7 +163,6 @@
   .topics button { font-size: 14px; gap: 6px; }
   .lesson-core { grid-template-columns: minmax(0,1fr); }
   #lesson-visual { width: 100%; max-width: 500px; margin-inline: auto; }
-  .lesson-heading { align-items: baseline; gap: 10px; }
   #lesson-cue { flex-direction: column; gap: 4px; }
 }
 @container (max-width: 520px) {
@@ -178,12 +172,8 @@
   #lesson { --pad: 14px; }
   #lesson-visual { padding: 9px; }
   .lesson-rail { padding: 10px; }
-  .speaker { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 14px; }
-  .speaker span { font-size: 13px; }
   .topics button { flex-direction: column; gap: 3px; font-size: 13px; }
-  .topics .icon { height: 15px; }
   #lesson-title { font-size: 19px; }
-  #lesson-duration { font-size: 13px; }
   #lesson-links { column-gap: 13px; }
   .lesson-foot { flex-direction: column-reverse; align-items: flex-start; }
 }
@@ -193,7 +183,6 @@
   .topics button { font-size: 12px; }
   .parts button { gap: 3px; }
   .parts .icon { display: none; }
-  .lesson-heading { flex-wrap: wrap; gap: 3px; }
   #lesson-next { gap: 4px; }
   .lesson-pager { gap: 4px; }
 }
@@ -208,7 +197,7 @@
   #architecture #lesson-cue { padding-block: .58em; }
 }
 
-/* Keep the pager in place as the speaker advances between diagrams. */
+/* Keep the pager in place while navigating between diagrams. */
 @media (min-width: 1001px) {
   #presentation[open] { padding-block: clamp(12px, 50dvh - clamp(350px, 28.5vw, 475px), 9dvh) 12px; }
   #presentation #architecture-view { margin-block: 0 auto; }
@@ -231,86 +220,12 @@
   #presentation .flow-detail { padding-block: 12px; }
 }
 
-/* Speaker copy stays off the projection until requested; one printable sheet per part. */
-#open-notes { justify-content: flex-start; padding-left: 12px; color: var(--deep); font-size: .96em; gap: 12px; }
-#open-notes .icon { width: 1.4em; height: 1.25em; }
-#open-notes:hover { color: var(--ink); }
-#notes {
-  width: min(92%, 820px); height: min(90dvh, 1060px); border-radius: 16px;
-  color: var(--ink); border: 1px solid var(--edge); background: var(--paper); overscroll-behavior: contain;
-}
-.notes-bar, .script-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.notes-bar {
-  position: sticky; z-index: 1; top: 0; padding: 10px 15px 10px 28px; border-bottom: 1px solid var(--line);
-  background: var(--panel);
-}
-#print-notes { margin-left: auto; color: var(--deep); }
-#notes-sheet { padding: 28px 36px 40px; }
-#notes-sheet h2 { font-size: 1.65em; padding-block: .5em .6em; }
-#notes-sheet h3 { font-size: 1.16em; }
-#notes-sheet h2 small, #notes-sheet h3 small {
-  font: 600 .92em var(--mono); color: var(--deep); letter-spacing: .01em; padding-right: .25em;
-}
-#notes-sheet section { border-top: 1px solid var(--edge); padding-block: 1.1em; break-inside: avoid; }
-#notes-sheet section:last-child { padding-bottom: 0; }
-#notes-sheet p { color: #c9d3d3; margin-top: .5em; line-height: 1.84; font-size: 1em; }
-#notes-sheet a {
-  color: var(--deep); font-size: .92em; display: inline-flex; align-items: center; gap: 6px; margin-top: .7em; font-weight: 600;
-}
-#notes-sheet a .icon { width: 17px; }
-#notes-sheet a:hover { color: var(--ink); }
-.script-line { flex-wrap: wrap; gap: 6px; }
-.script-line span { color: var(--muted); font-size: .92em; font-variant-numeric: tabular-nums; }
-.script-meta span:first-child { font-weight: 720; letter-spacing: -.02em; color: var(--deep); }
-.script-cues { display: grid; grid-template-columns: repeat(3,1fr); margin: .2em 0 1.3em; }
-.script-cues div { display: grid; gap: .28em; padding: .1em .9em; border-left: 2px solid var(--deep); }
-.script-cues span { color: var(--muted); font-size: .86em; }
-.script-cues b { color: var(--deep); font-weight: 620; }
-.script-questions p b { font-weight: 650; color: var(--ink); margin-right: .3em; }
-
-@container (max-width: 900px) {
-  .lesson-rail { grid-template-columns: 1fr auto auto; }
-  .topics { grid-column: span 3; }
-  .lesson-pager { grid-column: 3; }
-  #open-notes { padding: 0 8px; gap: 5px; }
-}
 @container (max-width: 419px) {
-  #open-notes { font-size: 13px; padding: 0; }
-  #open-notes .icon { display: none; }
   .lesson-pager button { height: 36px; }
   .lesson-pager .square { width: 34px; }
   #lesson-next { padding-inline: 6px; font-size: 13px; }
 }
 @container (max-width: 329px) {
   .lesson-rail { column-gap: 5px; padding-inline: 7px; }
-  .speaker span { font-size: 11px; }
-  .speaker strong { font-size: 13px; }
   #lesson-next .icon { display: none; }
-}
-@media screen and (max-width: 600px) {
-  #notes { width: 100%; height: 100dvh; border-radius: 0; }
-  #notes-sheet { padding: 20px; }
-  .notes-bar { padding: 7px 8px 7px 18px; gap: 10px; }
-  #notes-sheet h2 { font-size: clamp(19px, 5.6vw, 24px); }
-  .script-cues { grid-template-columns: 1fr; gap: .35em; }
-  .script-cues div { grid-template-columns: 7.5em 1fr; align-items: center; font-size: 14px; }
-  #notes-sheet section .script-line { flex-direction: column; align-items: flex-start; }
-}
-@media print {
-  @page { size: A4; margin: 12mm 13mm; }
-  html:has(#notes[open]) {
-    --deep: #006f59; --ink: #142a2b; --edge: #c5d5d1; --paper: white; --muted: #486660;
-    color-scheme: light; background: white;
-  }
-  body:has(#notes[open]) { overflow: visible; }
-  body:has(#notes[open]) > :not(#notes), #notes .notes-bar { display: none !important; }
-  #notes[open] {
-    position: static; display: block; padding: 0; margin: 0; width: auto; height: auto;
-    border: 0; overflow: visible; font-size: 11.5pt;
-  }
-  #notes::backdrop { background: none; }
-  #notes-sheet { padding: 0; }
-  #notes-sheet p { line-height: 1.64; color: #233233; margin-top: .3em; }
-  #notes-sheet section { padding-block: .82em; }
-  #notes-sheet a { margin-top: .4em; }
 }

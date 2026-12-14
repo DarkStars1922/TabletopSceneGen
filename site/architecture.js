@@ -1,5 +1,5 @@
-import { createLecture } from './lecture.js';
-import { drawPipeline } from './diagrams.js';
+import { createLecture } from './lecture.js?v=2';
+import { drawPipeline } from './diagrams.js?v=2';
 
 // Follow one retained instance through the raw and refined layouts of each scene.
 const examples = {

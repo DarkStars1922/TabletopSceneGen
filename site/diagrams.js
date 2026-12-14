@@ -278,21 +278,8 @@ function audit(el, {id, entries, results}) {
     </table>` + cap(`场均穿透 <b>${Number(a.mean_collisions)} → ${Number(b.mean_collisions)} 对</b>　剔除 <b>${Number(b.total_outliers_removed)} 个</b>重复候选`);
 }
 
-function review(el, d) {
-  if (d.part === 1) return boxes(el, d);
-  const {values, entry, part} = d;
-  const clue = [
-    `候选框 ${d.initial.objects.length} 个 · 平面残差 ${values.plane[2][1]}`,
-    `${values.name} · 轮廓 IoU ${values.dro[2].slice(1).join(' → ')}`,
-    `穿透物体对数 ${values.overview[1].slice(1).join(' → ')}`
-  ][part - 1];
-  el.innerHTML = `<b>${entry.name} · ${values.name}</b>
-    <div class="review-pair">${crop(d)}${arrow}${mesh(d)}${arrow}${mesh(d, 'finish')}</div>` +
-    cap(`<b>${clue}</b><br>${entry.note}`);
-}
-
 const figures = {'1.1': boxes, '1.2': depth, '1.3': plan, '2.1': shape, '2.2': material,
-  '2.3': rotation, '3.1': scale, '3.2': collision, '3.3': audit, qa: review};
+  '2.3': rotation, '3.1': scale, '3.2': collision, '3.3': audit};
 
 export function drawLesson(figure, tag, data) {
   figure.dataset.diagram = tag;

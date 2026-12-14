@@ -98,16 +98,24 @@ async function checkLecture(page, comparison) {
   await page.reload();
   await figure('2.3');
   assert.equal(selected().get('scene'), '3');
+  const oldLink = new URL(page.url());
+  oldLink.searchParams.set('topic', '4');
+  await page.goto(oldLink.href);
+  await figure('2.1');
+  assert.equal(selected().get('scene'), '3');
+  assert(!selected().has('topic'));
   await page.click('#present');
   await part(1);
-  for (const [i, times] of [[70,95,75], [90,60,90], [65,85,90]].entries()) {
-    const p = i + 1;
+  assert.equal(await page.locator('.lesson-rail [aria-haspopup="dialog"], #notes, #lesson-duration, #part-time').count(), 0);
+  for (let p = 1; p <= 3; p++) {
+    assert.equal(await page.locator('#lesson [data-topic]').count(), 3);
     for (let t = 1; t <= 3; t++) {
       const tag = p + '.' + t;
       await figure(tag);
       assert.equal(selected().get('part'), String(p));
       assert.equal(Number(selected().get('topic') || 1), t);
-      assert.equal(await page.innerText('#lesson-duration'), '建议 ' + times[t-1] + ' 秒');
+      assert.equal(await page.getAttribute('#lesson [data-topic][aria-pressed=true]', 'data-topic'), String(t));
+      assert((await page.innerText('#lesson-title')).trim().length > 0);
       assert.equal(await page.locator('#lesson-points p').count(), 3);
       assert(await page.locator('#lesson-links a').count() >= 2);
       await page.locator('#lesson-visual img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
@@ -117,7 +125,7 @@ async function checkLecture(page, comparison) {
       }
       if (tag === '1.2') {
         await page.press('#lesson-range', 'End');
-        assert.match(await page.innerText('#lesson-visual'), /0\.40 m/);
+        assert.equal(await page.textContent('#lesson-visual output'), '2.00 m');
       }
       if (tag === '2.3') {
         await page.press('#lesson-range', 'ArrowRight');
@@ -142,26 +150,18 @@ async function checkLecture(page, comparison) {
       }
       if (t < 3) await page.click('#lesson-next');
     }
-    await topic(4);
-    await figure('qa');
-    assert.equal(await page.locator('#lesson-points p').count(), 2);
-    await page.click('#open-notes');
-    assert.equal(await page.locator('#notes[open] a[data-demo]').count(), 3);
-    assert.match(await page.innerText('#notes-title'), new RegExp('PT ' + p));
     if (p === 3) {
-      await page.click('#notes [data-demo="2"]');
+      await page.click('#presentation [data-scene="2"]');
+      await topic(2);
       await figure('3.2');
       await page.click('#lesson-object:enabled');
       await page.waitForSelector('#lab[open] #stage[data-state=ready]');
       assert.equal(await page.getAttribute('#objects [aria-pressed=true]', 'data-id'), '01_green_apple');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#lab', {state:'hidden'});
-    } else {
-      await page.keyboard.press('Escape');
-      await page.waitForSelector('#notes', {state:'hidden'});
+      await topic(3);
     }
     assert(await page.isVisible('#presentation[open]'));
-    await topic(3);
     await page.keyboard.press('ArrowRight');
   }
   assert(await page.isVisible('.architecture-board'));
@@ -305,9 +305,11 @@ async function check(browser, url) {
   await page.click('#explain-step');
   await page.waitForSelector('#lesson-visual[data-diagram="2.3"]');
   assert(await page.isVisible('#lesson-range'));
-  await page.click('#open-notes');
-  assert(await page.isVisible('#notes[open]'));
-  await page.click('#notes [data-close]');
+  assert.equal(await page.locator('#lesson [data-topic]:visible').count(), 3);
+  await page.click('#lesson-next');
+  await page.waitForSelector('#lesson-visual[data-diagram="3.1"]');
+  await page.click('#lesson-prev');
+  await page.waitForSelector('#lesson-visual[data-diagram="2.3"]');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.click('#menu');
   await page.click('nav a[href="#ablation"]');

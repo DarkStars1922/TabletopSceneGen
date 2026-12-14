@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="site/style.css">
   <link rel="stylesheet" href="site/workbench.css">
   <link rel="stylesheet" href="site/architecture.css">
-  <link rel="stylesheet" href="site/lecture.css">
+  <link rel="stylesheet" href="site/lecture.css?v=2">
   <link rel="preload" as="image" href="site/preview/scene-4.webp">
-  <script type="module" src="site/main.js"></script>
+  <script type="module" src="site/main.js?v=2"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -203,22 +203,22 @@
         </div>
         <div class="steps">
           <article>
-            <a class="diagram" data-lesson="1.1" href="?part=1#architecture" title="讲解 1.1 · 检测与分割"><img src="site/detect.svg" alt="通过检测框和掩码分离桌上的各个物体" loading="lazy"></a>
+            <a class="diagram" data-lesson="1.1" href="?part=1#architecture" title="查看 1.1 · 检测与分割"><img src="site/detect.svg" alt="通过检测框和掩码分离桌上的各个物体" loading="lazy"></a>
             <h3><small>01</small>分离桌面与物体</h3>
             <p>Grounding DINO 定位物体，SAM-Huge 分割实例。Depth Anything V2 Large 估计深度，再用 RANSAC 与 SVD 拟合桌面。</p>
           </article>
           <article>
-            <a class="diagram" data-lesson="2.2" href="?part=2&amp;topic=2#architecture" title="讲解 2.2 · 减面与材质"><img src="site/mesh.svg" alt="从二维轮廓到有纹理的三维网格" loading="lazy"></a>
+            <a class="diagram" data-lesson="2.2" href="?part=2&amp;topic=2#architecture" title="查看 2.2 · 减面与材质"><img src="site/mesh.svg" alt="从二维轮廓到有纹理的三维网格" loading="lazy"></a>
             <h3><small>02</small>重建几何与材质</h3>
             <p>开源 Hunyuan3D-2 为每件物体生成独立网格。Hybrid PBR 将 Paint 神经纹理与法线、粗糙度等材质通道结合。</p>
           </article>
           <article>
-            <a class="diagram" data-lesson="2.3" href="?part=2&amp;topic=3#architecture" title="讲解 2.3 · 朝向对齐"><img src="site/align.svg" alt="旋转物体，使投影与照片轮廓对齐" loading="lazy"></a>
+            <a class="diagram" data-lesson="2.3" href="?part=2&amp;topic=3#architecture" title="查看 2.3 · 朝向对齐"><img src="site/align.svg" alt="旋转物体，使投影与照片轮廓对齐" loading="lazy"></a>
             <h3><small>03</small>对齐位姿与布局</h3>
             <p>DRO 搜索 360° 旋转角并连续精修。VLM 提供尺度与支撑先验，TSA 通过二维有向包围盒分离轴检测消解穿透。</p>
           </article>
           <article>
-            <a class="diagram" data-lesson="3.3" href="?part=3&amp;topic=3#architecture" title="讲解 3.3 · 审计与导出"><img src="site/export.svg" alt="将独立物体组装成可导出的桌面场景" loading="lazy"></a>
+            <a class="diagram" data-lesson="3.3" href="?part=3&amp;topic=3#architecture" title="查看 3.3 · 审计与导出"><img src="site/export.svg" alt="将独立物体组装成可导出的桌面场景" loading="lazy"></a>
             <h3><small>04</small>验证与导出</h3>
             <p>估算质量与惯性，检查支撑和碰撞。GLB 保留场景层级与材质，OBJ 网格搭配 URDF 或 MuJoCo MJCF 用于仿真。</p>
           </article>
@@ -242,7 +242,7 @@
             <button class="btn" id="present" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg><span>演示模式</span></button>
           </div>
         </div>
-        <div class="parts" role="group" aria-label="架构总览与三人分段讲解">
+        <div class="parts" role="group" aria-label="架构总览与技术详解">
           <button data-part="0" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg>总览</button>
           <button data-part="1" aria-pressed="false" aria-label="PT 1 视觉感知与空间定位"><b>PT 1</b> <span>视觉感知与空间定位</span><small>感知</small></button>
           <button data-part="2" aria-pressed="false" aria-label="PT 2 三维生成与朝向对齐"><b>PT 2</b> <span>三维生成与朝向对齐</span><small>重建</small></button>
@@ -251,7 +251,7 @@
         <div class="architecture-board">
           <div class="flow-toolbar">
             <div class="flow-key"><span class="neural-node">预训练模型</span><span class="geometry-node">几何求解</span><span class="asset-node">场景集成</span></div>
-            <div class="flow-control" role="group" aria-label="逐步讲解">
+            <div class="flow-control" role="group" aria-label="架构步骤">
               <span id="flow-hint">点选节点查看方法与数据</span>
               <button id="flow-prev" class="square" aria-label="上一步" aria-keyshortcuts="ArrowLeft" title="上一步（←）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
               <button id="flow-home" title="返回架构总览">总览</button>
@@ -315,7 +315,7 @@
               <h3><span id="step-number">总览</span><span id="step-title">从单张照片到可独立操作的物体</span></h3>
               <p id="step-description">在 Colab 上，预训练模型分别重建物体网格、估计照片深度。项目的几何算法把网格放进同一个桌面坐标系。本地精修再校正尺度、材质和支撑关系，导出可逐件查看的场景。</p>
               <div class="links method-links">
-                <button class="text-link" id="explain-step"><span>开始三人讲解</span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
+                <button class="text-link" id="explain-step"><span>查看技术详解</span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
                 <div id="step-links"></div>
               </div>
               <template id="step-link"><a class="text-link" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></template>
@@ -332,14 +332,12 @@
         </div>
         <article id="lesson" aria-labelledby="lesson-title" hidden>
           <div class="lesson-rail">
-            <div class="speaker"><strong id="part-speaker"></strong><span id="part-time"></span></div>
-            <div class="topics" role="group" aria-label="本段讲解提纲">
+            <strong class="topics-title">本章目录</strong>
+            <div class="topics" role="group" aria-label="技术小节">
               <button data-topic="1"></button>
               <button data-topic="2"></button>
               <button data-topic="3"></button>
-              <button data-topic="4"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#help"/></svg>验收追问</button>
             </div>
-            <button class="text-link" id="open-notes" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#notebook"/></svg>本段讲稿</button>
             <div class="lesson-pager">
               <button class="square" id="lesson-prev" aria-label="上一节" aria-keyshortcuts="ArrowLeft" title="上一节（←）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
               <button id="lesson-next" aria-keyshortcuts="ArrowRight" title="下一节（→）"><span>下一节</span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
@@ -347,10 +345,7 @@
             <span class="lesson-keys">← → 翻页 · Esc 退出</span>
           </div>
           <div class="lesson-page">
-            <div class="lesson-heading" aria-live="polite">
-              <h3 id="lesson-title"></h3>
-              <span id="lesson-duration"></span>
-            </div>
+            <h3 id="lesson-title" aria-live="polite"></h3>
             <p id="lesson-lead"></p>
             <div class="lesson-core">
               <figure id="lesson-visual"></figure>
@@ -476,14 +471,6 @@
     <div class="links"><a class="text-link" href="https://github.com/D-Robotics-AI-Lab/TabletopGen" target="_blank" rel="noopener">TabletopGen <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/facebookresearch/ShapeR" target="_blank" rel="noopener">ShapeR <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
   </div></footer>
 
-  <dialog id="notes" aria-labelledby="notes-title">
-    <div class="notes-bar">
-      <b>本段讲稿</b>
-      <button class="text-link" id="print-notes">打印 / 存为 PDF</button>
-      <button class="square" data-close autofocus aria-label="关闭讲稿"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#x"/></svg></button>
-    </div>
-    <article id="notes-sheet"></article>
-  </dialog>
   <dialog id="lab" aria-label="探索 3D 场景">
     <div class="lab-head">
       <svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>

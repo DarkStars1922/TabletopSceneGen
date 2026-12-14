@@ -1,4 +1,4 @@
-import { createArchitecture } from './architecture.js';
+import { createArchitecture } from './architecture.js?v=2';
 import { createSlideshow } from './slideshow.js';
 
 const $ = selector => document.querySelector(selector);
