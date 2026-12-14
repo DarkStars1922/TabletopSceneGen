@@ -4,6 +4,55 @@ const fs = require('node:fs');
 const {chromium} = require('playwright-core');
 const {unzipSync} = require('fflate');
 
+async function checkArchitecture(page, comparison) {
+  await page.click('nav a[href="#architecture"]');
+  await page.waitForSelector('nav a[href="#architecture"][aria-current=location]');
+  const exampleReady = page.locator('#trace-object:enabled');
+  await exampleReady.waitFor();
+  assert.match(await page.innerText('#step-facts'), /18 → 0/);
+  assert.equal(await page.locator('.flow-lines .route[d]').count(), 10);
+  await page.click('#present');
+  for (const step of ['detect', 'depth', 'mesh', 'plane', 'dro', 'vlm', 'tsa', 'export']) {
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.getAttribute('#presentation [aria-pressed=true][data-step]', 'data-step'), step);
+    assert.equal(new URL(page.url()).searchParams.get('step'), step);
+    assert.equal(await page.locator('#step-facts dd').count(), 3);
+    assert(await page.locator('#step-links a').count() >= 2);
+  }
+  await page.click('[data-step=vlm]');
+  assert.match(await page.innerText('#step-facts'), /182\.2 cm → 23\.0 cm/);
+  for (const scene of comparison.per_scene_raw) {
+    const id = scene.scene_id.split('_').pop();
+    await page.click('#presentation [data-scene="' + id + '"]');
+    await exampleReady.waitFor();
+    await page.click('[data-step=plane]');
+    assert((await page.innerText('#step-facts')).includes(scene.plane_fit_rmse_mm.toFixed(3) + ' mm'));
+    assert.equal(await page.getAttribute('[data-step=dro] img', 'src'), 'site/preview/mesh-' + id + '.webp');
+    await page.locator('[data-step=dro] img').evaluate(img => img.decode());
+  }
+  await page.click('#presentation [data-scene="2"]');
+  await exampleReady.waitFor();
+  await page.click('[data-step=vlm]');
+  assert.match(await page.innerText('#step-facts'), /桌面 → 粉色浅盘/);
+  await page.click('#trace-object');
+  await page.waitForSelector('#lab[open] #stage[data-state=ready]');
+  assert.equal(await page.getAttribute('#objects [aria-pressed=true]', 'data-id'), '01_green_apple');
+  assert.match(await page.innerText('#properties'), /粉色浅盘/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#lab', {state: 'hidden'});
+  assert(await page.isVisible('#presentation[open]'));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#architecture #present');
+  await page.reload();
+  await exampleReady.waitFor();
+  assert.equal(await page.getAttribute('[data-step=vlm]', 'aria-pressed'), 'true');
+  assert.match(await page.innerText('#step-facts'), /6\.4 cm → 8\.0 cm/);
+  await page.click('#flow-next');
+  assert.match(await page.innerText('#step-facts'), /9\.2 cm · 粉色浅盘/);
+  await page.click('#flow-home');
+  assert(!new URL(page.url()).searchParams.has('step'));
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({viewport: {width: 1280, height: 800}, reducedMotion: 'reduce'});
   const errors = [];
@@ -94,7 +143,14 @@ async function check(browser, url) {
     await page.keyboard.press('ArrowRight');
   }
   await page.keyboard.press('Escape');
+  await checkArchitecture(page, summary.neural_vlm_comparison);
   await page.setViewportSize({width: 360, height: 760});
+  await page.click('#menu');
+  await page.click('nav a[href="#architecture"]');
+  await page.click('[data-step=dro]');
+  assert.equal(await page.getAttribute('[data-step=dro]', 'aria-pressed'), 'true');
+  assert(await page.isVisible('#flow-bbox'));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.click('#menu');
   await page.click('nav a[href="#ablation"]');
   await page.click('[data-study="geometry"]');
@@ -104,6 +160,10 @@ async function check(browser, url) {
   await page.goto(url);
   await page.waitForSelector('#stage[data-state=error]');
   assert(await page.isVisible('#poster'));
+  await page.click('#menu');
+  await page.click('nav a[href="#architecture"]');
+  await page.waitForSelector('#trace-object:enabled');
+  assert.match(await page.innerText('#step-facts'), /18 → 0/);
   await page.unroute('**/scene_assembled.glb');
   await page.click('.stage-status button');
   await ready.waitFor();

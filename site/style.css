@@ -80,8 +80,8 @@ header { height: var(--nav); position: sticky; top: 0; z-index: 10; border-botto
 :root:not(.paused) :is(#motion,#lab-motion) .icon:last-child, .paused :is(#motion,#lab-motion) .icon:first-child { display: none; }
 .brand { font-size: 21px; font-weight: 760; letter-spacing: -.045em; white-space: nowrap; }
 .brand b { font-weight: 540; }
-nav { gap: clamp(18px, 2.3vw, 40px); }
-nav a { position: relative; height: 100%; display: grid; align-items: center; font-size: 15px; font-weight: 500; color: #a6b0b1; }
+nav { gap: clamp(16px, 6vw - 56px, 36px); }
+nav a { position: relative; height: 100%; display: grid; align-items: center; font-size: 15px; font-weight: 500; color: #a6b0b1; white-space: nowrap; }
 nav a[aria-current], nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--accent); font-weight: 600; }
 nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); height: 2px; transform: scaleX(0); transition: transform .25s; }
@@ -117,7 +117,7 @@ figcaption { display: flex; align-items: center; justify-content: space-between;
 #pack-status:not(:empty) { margin-top: 20px; color: var(--deep); }
 .steps { grid-template-columns: repeat(4,1fr); gap: 3.2%; margin-bottom: 26px; }
 .diagram { position: relative; margin: 0 auto 21px; background: linear-gradient(135deg,#1a2123,#13181a); overflow: hidden; border-radius: 16px; border: 1px solid #ffffff1c; }
-.steps img { width: 100%; transition: transform .4s ease-out; }
+.steps img { width: 100%; aspect-ratio: 280 / 150; transition: transform .4s ease-out; }
 .steps article:hover img { transform: scale(1.07); }
 .diagram::after {
   content: ''; position: absolute; top: 0; left: -42%; width: 40%; height: 100%; border-right: 1px solid #79e6c5;
@@ -374,6 +374,11 @@ aside .links { justify-content: space-between; }
   .nav-tools { gap: 8px; }
   .github { padding-inline: 10px; }
   .lab-tools .icon { display: none; }
+}
+@media (min-width: 1001px) and (max-width: 1090px) {
+  .nav-row { gap: 12px; }
+  .github { font-size: 0; gap: 0; }
+  .github .icon:last-child { display: none; }
 }
 @media (max-width: 980px) {
   #lab-stats span:last-child { display: none; }

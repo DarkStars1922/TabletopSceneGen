@@ -13,6 +13,7 @@
   <meta name="theme-color" content="#101315">
   <link rel="stylesheet" href="site/style.css">
   <link rel="stylesheet" href="site/workbench.css">
+  <link rel="stylesheet" href="site/architecture.css">
   <link rel="preload" as="image" href="site/preview/scene-4.webp">
   <script type="module" src="site/main.js"></script>
 </head>
@@ -25,6 +26,7 @@
         <a href="#live-3d" aria-current="location">3D 工作台</a>
         <a href="#showcase">场景对照</a>
         <a href="#method">生成流程</a>
+        <a href="#architecture">模型和方法架构</a>
         <a href="#ablation">实验结果</a>
         <a href="#shaper">多视角对比</a>
         <a href="#resources">项目资源</a>
@@ -209,11 +211,113 @@
             <p>估算质量与惯性，检查支撑和碰撞。GLB 保留场景层级与材质，OBJ 网格搭配 URDF 或 MuJoCo MJCF 用于仿真。</p>
           </article>
         </div>
-        <a class="text-link figure" data-figure="5" href="outputs/local_baseline/real_image_2/dro_convergence.png">DRO 全局能量分布与精修收敛曲线 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a>
+        <div class="links">
+          <a class="text-link" href="#architecture">查看交互架构图 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a>
+          <a class="text-link figure" data-figure="5" href="outputs/local_baseline/real_image_2/dro_convergence.png">DRO 全局能量分布与精修收敛曲线 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a>
+        </div>
       </div>
     </section>
+
+    <section id="architecture" class="wrap block" aria-label="模型和方法架构" tabindex="-1">
+      <div id="architecture-view">
+        <div class="eyebrow">03 / Model architecture</div>
+        <div class="heading">
+          <h2>模型和方法架构</h2>
+          <div class="actions">
+            <div class="tabs" role="group" aria-label="选择架构示例">
+              <button data-scene="1" aria-pressed="false">几何方桌</button>
+              <button data-scene="2" aria-pressed="false">水果圆桌</button>
+              <button data-scene="3" aria-pressed="false">木质茶几</button>
+              <button data-scene="4" aria-pressed="true">办公桌面</button>
+            </div>
+            <button class="btn" id="present" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg><span>演示模式</span></button>
+          </div>
+        </div>
+        <div class="architecture-board">
+          <div class="flow-toolbar">
+            <div class="flow-key"><span class="neural-node">预训练模型</span><span class="geometry-node">几何求解</span><span class="asset-node">场景集成</span></div>
+            <div class="flow-control" role="group" aria-label="逐步讲解">
+              <span id="flow-hint">点选节点查看方法与数据</span>
+              <button id="flow-prev" class="square" aria-label="上一步" aria-keyshortcuts="ArrowLeft" title="上一步（←）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
+              <button id="flow-home" title="返回架构总览">总览</button>
+              <button id="flow-next" class="square" aria-label="下一步" aria-keyshortcuts="ArrowRight" title="下一步（→）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
+            </div>
+          </div>
+          <div class="flow-map" role="group" aria-label="单图重建架构，点击节点或用左右方向键切换">
+            <svg class="flow-lines" aria-hidden="true">
+              <defs><marker id="flow-arrow" orient="auto" refX="6" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"><path d="M0 0L7 4 0 8Z"/></marker></defs>
+            </svg>
+            <button class="flow-node illustrated" data-step="overview" aria-pressed="true">
+              <b>输入照片</b>
+              <span class="flow-photo"><img src="data/raw_images/real_world/real_image_4.png" alt="办公桌面"><span id="flow-bbox" hidden></span></span>
+              <span>RGB + 类别提示</span>
+            </button>
+            <button class="flow-node neural-node" data-step="detect" aria-pressed="false">
+              <b><small>01</small>检测与分割</b>
+              <span><span class="long-name">Grounding </span>DINO + SAM</span>
+              <span>物体与桌面掩码</span>
+            </button>
+            <button class="flow-node neural-node" data-step="depth" aria-pressed="false">
+              <b><small>02</small>单目深度</b>
+              <span>Depth Anything V2</span>
+              <span>米制深度图</span>
+            </button>
+            <button class="flow-node neural-node" data-step="mesh" aria-pressed="false">
+              <b><small>03</small>单体重建</b>
+              <span>Hunyuan3D-2</span>
+              <span>网格与 UV 贴图</span>
+            </button>
+            <button class="flow-node geometry-node" data-step="plane" aria-pressed="false">
+              <b><small>04</small>桌面拟合</b>
+              <span>RANSAC + SVD</span>
+              <span>桌面坐标系 · z = 0</span>
+            </button>
+            <button class="flow-node geometry-node illustrated" data-step="dro" aria-pressed="false">
+              <b><small>05</small>初始对齐</b>
+              <img src="site/preview/mesh-4.webp" loading="lazy" alt="深色水壶原始网格">
+              <span>DRO + TSA</span>
+              <span>朝向与初始布局</span>
+            </button>
+            <button class="flow-node neural-node" data-step="vlm" aria-pressed="false">
+              <b><small>06</small>物理先验</b>
+              <span><span class="long-name">VLM · </span>GPT-6.2 Astra</span>
+              <span>去重、尺度与支撑</span>
+            </button>
+            <button class="flow-node asset-node" data-step="tsa" aria-pressed="false">
+              <b><small>07</small>场景精修</b>
+              <span>Hybrid PBR + TSA</span>
+              <span>材质与碰撞消解</span>
+            </button>
+            <button class="flow-node asset-node illustrated" data-step="export" aria-pressed="false">
+              <b><small>08</small>验证与导出</b>
+              <img src="site/preview/scene-4.webp" alt="办公桌面重建结果">
+              <span>GLB · URDF · MJCF</span>
+              <span>解析刚体审计</span>
+            </button>
+          </div>
+          <div class="flow-detail" aria-live="polite">
+            <div class="flow-method">
+              <h3><span id="step-number">总览</span><span id="step-title">从单张照片到可独立操作的物体</span></h3>
+              <p id="step-description">在 Colab 上，预训练模型分别重建物体网格、估计照片深度。项目的几何算法把网格放进同一个桌面坐标系。本地精修再校正尺度、材质和支撑关系，导出可逐件查看的场景。</p>
+              <div class="links" id="step-links"></div>
+              <template id="step-link"><a class="text-link" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></template>
+            </div>
+            <div class="flow-example">
+              <div class="example-head">
+                <b id="step-scene">办公桌面</b>
+                <button class="text-link" id="trace-object" disabled><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg><span>查看 3D 实例</span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
+              </div>
+              <dl id="step-facts"></dl>
+              <p id="step-status"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <dialog id="presentation" aria-label="模型和方法架构演示"></dialog>
+
     <section id="ablation" class="wrap block">
-      <div class="eyebrow">03 / Ablation study</div>
+      <div class="eyebrow">04 / Ablation study</div>
       <div class="heading">
         <h2>消融实验</h2>
         <div class="tabs" role="group" aria-label="切换实验">
@@ -276,7 +380,7 @@
 
     <section class="band" id="shaper">
       <div class="wrap block">
-        <div class="eyebrow">04 / Multi-view reconstruction</div>
+        <div class="eyebrow">05 / Multi-view reconstruction</div>
         <div class="heading">
           <h2>多视角对照 · Meta ShapeR</h2>
           <div class="tabs" role="group" aria-label="ShapeR 样例">
@@ -298,7 +402,7 @@
     </section>
 
     <section id="resources" class="wrap block">
-      <div class="eyebrow">05 / Resources</div>
+      <div class="eyebrow">06 / Resources</div>
       <div class="heading"><h2>复现实验</h2><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen/blob/main/docs/COLAB_GUIDE.md" target="_blank" rel="noopener">Colab 使用指南 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
       <div class="resource">
         <div><h3><svg class="icon" aria-hidden="true"><use href="site/icons.svg#notebook"/></svg>TabletopGen Notebook</h3><p>从单图检测、三维重建到布局优化与物理验证。</p></div>

@@ -1,3 +1,5 @@
+import { createArchitecture } from './architecture.js';
+
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const lab = $('#lab');
@@ -30,6 +32,7 @@ const entries = {
 let current, layout, studio, controller, selection;
 let packing = false;
 const params = new URLSearchParams(location.search);
+const showArchitecture = createArchitecture({entries, photo, base, request, explore});
 let initialObject = params.get('object');
 const action = name => $('[data-action="' + name + '"]');
 const pressed = el => el.getAttribute('aria-pressed') === 'true';
@@ -391,6 +394,7 @@ async function loadScene(id) {
   all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
   const data = Promise.all(['scene_layout.json', 'physics_report.json'].map(path =>
     request(base(id) + path, signal).then(r => r.json())));
+  showArchitecture(id, data, signal);
   const assets = Promise.all([import('./studio.js'), request(base(id) + 'scene_assembled.glb', signal).then(r => r.arrayBuffer())]);
   // Keep the audit and downloads usable even when WebGL or the binary fails.
   const inspector = data.then(([json, physics]) => {

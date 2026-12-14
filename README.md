@@ -2,7 +2,7 @@
 
 计算机图形学课程大作业（主题：桌面场景生成）代码仓库。项目面向「从真实桌面照片生成可用于物理仿真的实例级 3D 场景」任务，参考 [D-Robotics-AI-Lab/TabletopGen](https://github.com/D-Robotics-AI-Lab/TabletopGen) 与 [facebookresearch/ShapeR](https://github.com/facebookresearch/ShapeR) 的方法框架，实现了一套基于开源预训练模型与几何布局优化的重建与仿真流水线。
 
-[在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
+[在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [模型和方法架构](https://darkstars1922.github.io/TabletopSceneGen/#architecture) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
 
 网页使用 [当前实验汇总](outputs/final_project_summary.json) 与对应的解析刚体审计。点击物体可对照照片中的检测框，复制地址栏链接即可分享当前选择。本地预览与网页资源维护见 [site/README.md](site/README.md)。
 
