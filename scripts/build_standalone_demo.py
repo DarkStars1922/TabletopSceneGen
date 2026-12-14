@@ -827,10 +827,11 @@ def build_standalone_html(lab_root: Path) -> Path:
     SCENES.forEach((s, i) => {{
       const opt = document.createElement("option");
       opt.value = i;
+      opt.selected = s.scene_id === "real_image_4";
       opt.textContent = `${{s.scene_id}} - ${{s.layout.objects.length}} objs (${{Math.round(s.physics.stability_rate * 100)}}% stable)`;
       sceneSelect.appendChild(opt);
     }});
-    if (SCENES.length > 0) loadScene(0);
+    if (SCENES.length > 0) loadScene(sceneSelect.selectedIndex);
 
     function animate() {{
       requestAnimationFrame(animate);

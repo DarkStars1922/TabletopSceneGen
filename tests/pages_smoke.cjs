@@ -209,6 +209,7 @@ async function check(browser, url) {
   await page.goto(url);
   const ready = page.locator('#stage[data-state="ready"]');
   await ready.waitFor();
+  assert.equal(await page.getAttribute('.switcher [aria-pressed=true]', 'data-scene'), '4');
   assert.equal(await page.getAttribute('#motion', 'aria-label'), '播放页面动效');
   const initial = await page.locator('.pin.left').evaluate(el => el.style.left);
   await page.click('#motion');
@@ -327,6 +328,8 @@ async function check(browser, url) {
 
   await page.goto(new URL('viewer/index.html', url).href);
   await page.waitForFunction(() => document.querySelector('#status-toast')?.textContent.startsWith('Loaded'));
+  assert.match(await page.innerText('#status-toast'), /^Loaded real_image_4 /);
+  assert.match(await page.innerText('#scene-select option:checked'), /^\[colab_vlm_refined\] real_image_4 /);
   assert.deepEqual(errors, []);
 }
 
