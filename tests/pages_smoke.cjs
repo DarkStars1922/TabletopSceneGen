@@ -12,6 +12,22 @@ async function check(browser, url) {
   await page.goto(url);
   const ready = page.locator('#stage[data-state="ready"]');
   await ready.waitFor();
+  assert.equal(await page.getAttribute('#motion', 'aria-label'), '播放页面动效');
+  const initial = await page.locator('.pin.left').evaluate(el => el.style.left);
+  await page.click('#motion');
+  await page.waitForFunction(x => document.querySelector('.pin.left').style.left !== x, initial);
+  await page.click('#motion');
+  await page.click('[data-action=reset]');
+  await page.click('[data-mode=points]');
+  await page.click('.intro [data-explore]');
+  assert.equal(await page.getAttribute('[data-action=points]', 'aria-pressed'), 'true');
+  await page.click('[data-action=wire]');
+  assert.equal(await page.getAttribute('[data-action=points]', 'aria-pressed'), 'false');
+  await page.click('#lab [data-close]');
+  await page.waitForSelector('#stage-home [data-mode=surface][aria-pressed=true]');
+  await page.click('.metrics a');
+  assert.match(await page.innerText('#measure'), /114\.31 mm/);
+
   const summary = JSON.parse(fs.readFileSync('outputs/final_project_summary.json'));
   const results = summary.neural_vlm_comparison.per_scene_refined;
   for (const scene of results) {
@@ -21,7 +37,15 @@ async function check(browser, url) {
     await page.click('.switcher [data-scene="' + id + '"]');
     await ready.waitFor();
     assert.equal(await page.getAttribute('#glb', 'href'), dir + 'scene_assembled.glb');
-    await page.click('.intro [data-explore]');
+    assert.equal(await page.locator('#stability i').count(), scene.objects);
+    assert.equal(await page.getAttribute('#source-photo','href'), 'data/raw_images/real_world/' + scene.scene_id + '.png');
+    const previous = await page.innerText('#progress');
+    await page.click('.step-object[data-delta="1"]');
+    assert.notEqual(await page.innerText('#progress'), previous);
+    const index = Number((await page.innerText('#progress')).split('/')[0]) - 1;
+    await page.click('#focus-object');
+    assert.equal(await page.getAttribute('#objects [aria-pressed=true]', 'data-id'), layout.objects[index].instance_id);
+    await page.click('#objects [aria-pressed=true]');
     assert.equal(await page.locator('#objects button').count(), scene.objects);
     for (const obj of layout.objects) {
       await page.click('#objects [data-id="' + obj.instance_id + '"]');
@@ -62,6 +86,14 @@ async function check(browser, url) {
   await page.click('[data-study="geometry"]');
   assert.match(await page.innerText('#geometry'), /83.0%/);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.route('**/scene_assembled.glb', route => route.abort());
+  await page.goto(url);
+  await page.waitForSelector('#stage[data-state=error]');
+  assert(await page.isVisible('#poster'));
+  await page.unroute('**/scene_assembled.glb');
+  await page.click('.stage-status button');
+  await ready.waitFor();
+
   await page.goto(new URL('viewer/index.html', url).href);
   await page.waitForFunction(() => document.querySelector('#status-toast')?.textContent.startsWith('Loaded'));
   assert.deepEqual(errors, []);

@@ -73,6 +73,52 @@ function footprints(model, table) {
   return group;
 }
 
+// Sample the actual triangle surfaces, including broad faces with only four
+// vertices. This is a visualization of the GLB, not a depth-sensor capture.
+function sampleSurface(model) {
+  const position = [];
+  const v = new T.Vector3();
+  model.traverse(node => {
+    if (!node.isMesh) return;
+    const sampler = new T.MeshSurfaceSampler(node).build();
+    const area = sampler.distribution.at(-1);
+    if (!(area > 0)) return;
+    const count = Math.min(42000, Math.ceil(area * 27500 + 240));
+    for (let i = 0; i < count; i++) {
+      sampler.sample(v);
+      v.applyMatrix4(node.matrixWorld);
+      position.push(v.x, v.y, v.z);
+    }
+  });
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  const material = new T.ShaderMaterial({
+    uniforms: {clock: {value: 0}, resolution: {value: 1}},
+    transparent: true,
+    vertexShader: `
+      uniform float clock, resolution;
+      varying vec3 shade;
+      void main() {
+        vec4 eye = modelViewMatrix * vec4(position, 1.);
+        float wave = fract(clock * .22 + .45) * 1.9 - 1.;
+        float scan = 1. - smoothstep(0., .085, abs(wave - position.y));
+        float hue = smoothstep(-.7, .7, position.x + position.y * .5);
+        shade = mix(vec3(.52,.39,1.), vec3(.10,.91,1.), hue);
+        shade += .13 * sin(position.y * 160.) + scan * .7;
+        gl_Position = projectionMatrix * eye;
+        gl_PointSize = clamp((1. + scan) * resolution * .011 / -eye.z, 1., 10.);
+      }`,
+    fragmentShader: `
+      varying vec3 shade;
+      void main() {
+        float radius = length(gl_PointCoord - vec2(.5));
+        if (radius > .5) discard;
+        gl_FragColor = vec4(shade, .96 - radius);
+      }`
+  });
+  return new T.Points(geometry, material);
+}
+
 export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   const renderer = new T.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: 'low-power'});
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -94,7 +140,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   Object.assign(key.shadow, {bias: -.00022, normalBias: .002, radius: 9});
   const rim = new T.DirectionalLight(0xebf3ff, .95);
   rim.position.set(1, 1, -2);
-  const grid = new T.GridHelper(5, 50, 0xf1662c, 0x88919c);
+  const grid = new T.GridHelper(5, 50, 0x76cbff, 0xa8b5ff);
   grid.material.transparent = true;
   grid.material.opacity = .23;
   grid.visible = false;
@@ -111,22 +157,59 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   const raycaster = new T.Raycaster();
   const loader = new T.GLTFLoader();
   const surfaces = new WeakMap();
-  const lines = new T.MeshBasicMaterial({wireframe: true, color: 0x437499});
+  // Dense neural meshes can look solid in uniform wireframe. Modulate the
+  // lines with the view-space normals to retain surface relief at small sizes.
+  const lines = new T.ShaderMaterial({
+    wireframe: true,
+    uniforms: {tint: {value: new T.Color()}},
+    vertexShader: `
+      varying vec3 direction;
+      void main() {
+        direction = normalMatrix * normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec3 direction;
+      uniform vec3 tint;
+      void main() {
+        vec3 n = normalize(direction);
+        float diffuse = .5 + .5 * dot(n, vec3(-.46,.82,.34));
+        float edge = pow(1. - abs(n.z), 2.);
+        gl_FragColor = vec4(tint * (.18 + diffuse * .78) + edge * vec3(.24,.15,.28), 1.);
+        #include <colorspace_fragment>
+      }`
+  });
   let model, shadow, layout, selected, points, down;
   let frame = 0, visible = true, lastTime = 0, view = 'hero';
-  let wire = false, bounds = false;
+  let mode = 'surface', bounds = false, cloud;
+  let motion = false, expanded = false, phase = 0, elapsed = 0;
 
   function draw(time) {
-    if (controls.autoRotate) controls.update(Math.min((time - lastTime) / 1000, .05));
-    lastTime = time;
     frame = 0;
-    if (!model) return;
+    if (!model || !visible) return;
+    // Small oscillation preserves the composition and the annotation layout.
+    // Stop on input; never take the camera back while someone is inspecting it.
+    const drift = motion && !expanded && view === 'hero' && !interacting && !controls.autoRotate;
+    const animate = drift || controls.autoRotate || (motion && cloud?.visible);
+    const dt = Math.min((time - lastTime) / 1000, .1);
+    if (animate && dt < .03) return invalidate();
+    lastTime = time;
+    if (drift) {
+      const next = phase + dt * .37;
+      controls.rotateLeft(.155 * (Math.sin(next) - Math.sin(phase)));
+      phase = next;
+    } else if (controls.autoRotate) controls.update(dt);
+    if (cloud?.visible) {
+      if (motion) elapsed += dt;
+      cloud.material.uniforms.clock.value = elapsed;
+      cloud.material.uniforms.resolution.value = canvas.height;
+    }
     renderer.render(scene, camera);
     onDraw(name => {
       const point = points.get(name)?.clone().project(camera);
       if (point) return [(1 + point.x) * 50, (1 - point.y) * 50];
     });
-    if (controls.autoRotate) invalidate();
+    if (animate) invalidate();
   }
   function invalidate() {
     if (visible && !frame) frame = requestAnimationFrame(draw);
@@ -137,7 +220,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   }).observe(canvas);
   let interacting = false;
   controls.addEventListener('start', () => { interacting = true; });
-  controls.addEventListener('end', () => { interacting = false; });
+  controls.addEventListener('end', () => { interacting = false; invalidate(); });
   controls.addEventListener('change', () => {
     if (interacting) {
       controls.autoRotate = false;
@@ -180,6 +263,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   // and narrow pedestal tables need very different camera distances.
   function setView(mode) {
     view = mode;
+    phase = 0;
     if (!layout || !view) return;
     const {camera: cam, table} = layout;
     const top = mode === 'top';
@@ -250,23 +334,30 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     for (const node of model.children) {
       if (node.name !== 'table' && (bounds || selected === node.name)) {
         const box = new T.Box3().setFromObject(node).expandByScalar(.002);
-        boxes.add(new T.Box3Helper(box, selected === node.name ? 0xff5200 : 0x2283fa));
+        boxes.add(new T.Box3Helper(box, selected === node.name ? 0xffa542 : 0x59d3ff));
       }
     }
     invalidate();
   }
-  function setWire(enabled) {
-    wire = enabled;
+  function setMode(next) {
+    if (next === 'surface' && mode !== next) renderer.shadowMap.needsUpdate = true;
+    mode = next;
     if (!model) return;
+    if (mode === 'points' && !cloud) {
+      cloud = sampleSurface(model);
+      scene.add(cloud);
+    }
+    if (cloud) cloud.visible = mode === 'points';
+    model.visible = mode !== 'points';
     model.traverse(node => {
-      if (node.isMesh) node.material = enabled ? lines : surfaces.get(node);
+      if (node.isMesh) node.material = mode === 'wire' ? lines : surfaces.get(node);
     });
-    shadow.visible = !wire;
+    shadow.visible = mode === 'surface';
     invalidate();
   }
   function light(mode) {
     const [color, strength, ambient, exposure] = presets[mode];
-    lines.color.setHex(mode === 'dark' ? 0x91c6ef : 0x315a78);
+    lines.uniforms.tint.value.setHex(mode === 'warm' ? 0xffbc86 : 0x75cbff);
     key.color.setHex(color);
     key.intensity = strength;
     scene.environmentIntensity = ambient;
@@ -280,6 +371,11 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     if (signal.aborted) return dispose(gltf.scene);
     if (model) {
       model.traverse(node => { if (node.isMesh) node.material = surfaces.get(node); });
+      if (cloud) {
+        scene.remove(cloud);
+        dispose(cloud);
+        cloud = null;
+      }
       scene.remove(model, shadow);
       dispose(model);
       dispose(shadow);
@@ -300,18 +396,20 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     scene.add(model, shadow);
     grid.position.y = -layout.table.height_m;
     renderer.shadowMap.needsUpdate = true;
-    setWire(wire);
+    setMode(mode);
     highlight(null);
     resize();
     setView('hero');
     await new Promise(requestAnimationFrame);
   }
   return {
-    load, highlight, light, setView, setWire, resize,
-    spin(value) { controls.autoRotate = value; invalidate(); },
+    load, highlight, light, setView, setMode, resize,
+    motion(value) { motion = value; invalidate(); },
+    spin(value) { if (value) view = null; controls.autoRotate = value; invalidate(); },
     grid(value) { grid.visible = value; invalidate(); },
     bounds(value) { bounds = value; highlight(selected); },
     interactive(enabled) {
+      expanded = enabled;
       controls.enablePan = enabled;
       controls.enableZoom = enabled;
       canvas.style.touchAction = enabled ? 'none' : 'pan-y';

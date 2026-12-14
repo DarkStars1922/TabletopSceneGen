@@ -3,13 +3,16 @@
 从仓库根目录执行 `python viewer/serve_viewer.py --no-browser`，打开 [首页](http://127.0.0.1:8088/)。Pages 直接发布 `main` 的根目录，无需构建。部署到项目子路径时，保留 `site/`、`data/`、`outputs/` 等目录之间的位置关系。
 
 - 点击场景或物体后，复制地址栏即可分享。例：[水果圆桌上的红苹果](http://127.0.0.1:8088/?scene=2&explore=1&object=03_red_apple)。参数 `scene` 为 1–4，`object` 对应布局中的 `instance_id`。
+- 工作台左侧切换场景，右侧照片轮流标出布局中的物体。用照片下的箭头逐件查看，点击名称或模型上的标注打开对应属性。物理检测卡使用当前场景的 `physics_report.json`，下方四张指标卡是跨场景汇总。
+- 在“材质 / 线框 / 点云”中切换显示方式。点云由浏览器按 GLB 网格的三角形面积采样，并非相机采集的点云。三种视图共用相机和拾取坐标，切换场景时释放上一个模型的资源。
+- 右上角的暂停键可停止自动运镜、照片轮播和扫描等动效。系统设置“减少动态效果”时默认暂停。手动转动相机会接管视角，重置后恢复默认展示。
 - 预览支持拖动或方向键旋转，键盘 `+` 和 `-` 缩放。展开查看器后可滚轮缩放、双指操作或右键平移。按 Esc 关闭当前弹窗。
 - “仿真包”在浏览器内生成，包含每件物体和桌子的 OBJ、GLB、URDF，以及整场 MJCF、布局和物理报告。解压时保留 `simulation/` 与 `assets/` 相对位置。
 - `demo_standalone.html` 仍是原有单文件入口，内嵌数据、从 CDN 加载 Three.js。首页和 `viewer/index.html` 使用本地依赖。
 
 ## 更新场景
 
-1. 首页按需读取 `outputs/colab_vlm_refined/real_image_N/`。更新输出后，对照 `scene_layout.json` 内的对象顺序，核对 `main.js` 的中文名称、标注索引、案例描述和 `index.html` 的默认场景。
+1. 首页按需读取 `outputs/colab_vlm_refined/real_image_N/`。更新输出后，对照 `scene_layout.json` 内的对象顺序，核对 `main.js` 的中文名称、标注索引、案例描述和 `index.html` 的场景列表、物体数量与默认场景。照片中各物体的标注使用 `bbox_2d_norm`。
 2. 用 `outputs/final_project_summary.json`、`outputs/benchmark_report.json` 和 `outputs/shaper_eval/shaper_stats.json` 更新指标与原图。神经重建表中两组均使用解析审计；旧版跨后端数据仅作历史参考。
 3. `preview/scene-N.webp` 是对应 GLB 的透明背景快照。若网格、材质或相机改变，在 900 × 620 CSS 像素、设备像素比 1.75 的画布调用 `studio.js` 中的 `createStudio` 和 `load`，在 `onDraw` 内用 `canvas.toDataURL('image/webp', .95)` 导出默认视图。
 
@@ -21,7 +24,7 @@
 node tests/pages_smoke.cjs http://127.0.0.1:8088/
 ```
 
-检查四组 GLB、实例面板与深链接、仿真包内文件和网格引用、原图浏览、小屏导航、消融表切换及多版本查看器。
+检查四组 GLB、动效开关、模型显示方式、照片标注联动、实例面板与深链接、仿真包内文件和网格引用、原图浏览、小屏导航、消融表切换、模型加载失败后的重试及多版本查看器。
 
 ## 本地依赖与授权
 

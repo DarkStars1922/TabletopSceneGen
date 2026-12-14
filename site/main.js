@@ -38,6 +38,99 @@ function syncButtons(key, id) {
   for (const btn of all('[data-' + key + ']')) press(btn, btn.dataset[key] === String(id));
 }
 
+// The photo card cycles through the same instances as the inspector. Hold
+// the current box while the user is reading, hovering a pin or tabbing.
+const source = $('#source-photo');
+const focus = $('#focus-object');
+const motionButtons = [$('#motion'), $('#lab-motion')];
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+const stepButtons = all('.step-object');
+const hero = $('.hero');
+let moving, inView = true, timer, tracked = 0;
+
+function showTarget(index) {
+  if (!layout) return;
+  tracked = index;
+  const obj = layout.objects[index];
+  const [x, y, r, b] = obj.bbox_2d_norm;
+  const box = $('#target-box');
+  box.style.inset = [y, 1-r, 1-b, x].map(v => v * 100 + '%').join(' ');
+  box.hidden = false;
+  focus.disabled = false;
+  stepButtons.forEach(btn => btn.disabled = false);
+  $('#focus-object span').textContent = entries[current].labels[index];
+  $('#progress').textContent = (index + 1) + ' / ' + layout.objects.length;
+}
+function fitPhoto() {
+  const img = source.querySelector('img');
+  if (!img.naturalWidth || !source.clientWidth || !source.clientHeight) return;
+  const ratio = img.naturalWidth / img.naturalHeight;
+  const w = Math.min(source.clientWidth, source.clientHeight * ratio);
+  const h = w / ratio;
+  // Mirror object-fit: contain so normalized boxes follow the photograph.
+  $('.capture').style.inset = (source.clientHeight - h) / 2 + 'px ' + (source.clientWidth - w) / 2 + 'px';
+}
+source.querySelector('img').onload = fitPhoto;
+new ResizeObserver(fitPhoto).observe(source);
+focus.onclick = () => explore(layout.objects[tracked].instance_id);
+for (const btn of stepButtons) {
+  btn.onclick = () => showTarget((tracked + Number(btn.dataset.delta) + layout.objects.length) % layout.objects.length);
+}
+
+function updateMotion() {
+  clearInterval(timer);
+  const active = inView && !document.hidden && !lab.open && !$('#lightbox').open;
+  hero.classList.toggle('sleeping', !active);
+  studio?.motion(moving && (active || lab.open) && !$('#lightbox').open && stage.dataset.state === 'ready');
+  if (!moving || !active) return;
+  timer = setInterval(() => {
+    if (!layout || $('.source').matches(':hover, :focus-within') || $('#pins').matches(':hover, :focus-within')) return;
+    showTarget((tracked + 1) % layout.objects.length);
+  }, 3200);
+}
+function setMotion(enabled) {
+  moving = enabled;
+  document.documentElement.classList.toggle('paused', !enabled);
+  for (const button of motionButtons) {
+    button.title = enabled ? '暂停页面动效' : '播放页面动效';
+    button.setAttribute('aria-label', button.title);
+  }
+  if (!enabled && pressed(action('spin'))) setSpin(false);
+  updateMotion();
+}
+for (const button of motionButtons) button.onclick = () => setMotion(!moving);
+preference.onchange = e => setMotion(!e.matches);
+setMotion(!preference.matches);
+document.addEventListener('visibilitychange', updateMotion);
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  updateMotion();
+}).observe(hero);
+
+for (let i = 0; i < 36; i++) {
+  const spark = document.createElement('i');
+  spark.className = 'spark';
+  spark.style.left = Math.random() * 100 + '%';
+  spark.style.top = 16 + Math.random() * 68 + '%';
+  spark.style.setProperty('--duration', (4 + Math.random() * 5) + 's');
+  spark.style.setProperty('--delay', -Math.random() * 9 + 's');
+  $('.ground').append(spark);
+}
+
+function showAudit(physics) {
+  $('#stable').textContent = (100 * physics.stability_rate).toFixed(1) + '%';
+  $('#depth').textContent = physics.max_penetration_mm.toFixed(2) + ' mm';
+  $('#stability').replaceChildren(...physics.per_object.map((obj, index) => {
+    const segment = document.createElement('i');
+    segment.classList.toggle('unstable', !obj.stable);
+    segment.style.animationDelay = index * 65 + 'ms';
+    return segment;
+  }));
+  showTarget(entries[current].pins[1]);
+  $('#lab-stable').textContent = $('#stable').textContent;
+  $('#lab-depth').textContent = $('#depth').textContent;
+}
+
 function goToScene(id) {
   const entry = entries[id];
   current = id;
@@ -53,6 +146,9 @@ function goToScene(id) {
     img.alt = entry.name + ' · ' + link.nextElementSibling.firstChild.textContent;
     link.href = img.src = images[index];
   });
+  source.href = $('#source-photo img').src = photo(id);
+  source.style.setProperty('--photo', 'url("' + source.href + '")');
+  $('#source-photo img').alt = entry.name + ' · 输入照片';
   $('#input').href = $('#input img').src = photo(id);
   $('#input img').alt = entry.name + ' · 输入照片';
   $('#compare').href = base(id) + 'comparison_panel.png';
@@ -76,17 +172,26 @@ function fallback() {
   retry.className = 'text-link';
   retry.onclick = () => loadScene(current);
   $('.stage-status').append(retry);
-  all('[data-action], .lab-tools select').forEach(b => b.disabled = true);
+  all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
 }
 
 function placePins(project) {
   if (lab.open || !layout || $('#pins').hidden) return;
   const canvas = $('canvas');
   const {offsetTop, clientWidth, clientHeight} = canvas;
+  const wide = window.innerWidth > 760;
   for (const pin of $('#pins').children) {
     const position = project(pin.dataset.id);
     if (!position) continue;
-    pin.style.left = position[0] * clientWidth / 100 + 'px';
+    const x = position[0] * clientWidth / 100;
+    pin.style.left = x + 'px';
+    if (wide) {
+      const room = pin.classList.contains('left') ? x : clientWidth - x;
+      pin.style.setProperty('--lead', Math.min(195, Math.max(30, room - 118)) + 'px');
+    } else {
+      pin.style.removeProperty('--lead');
+      pin.style.setProperty('--room', Math.floor(clientWidth - x - 7) + 'px');
+    }
     pin.style.top = offsetTop + position[1] * clientHeight / 100 + 'px';
   }
 }
@@ -120,11 +225,12 @@ function buildInspector() {
     $('#objects').append(button);
     if (!pins.includes(index)) return;
     const pin = document.createElement('button');
-    pin.className = 'pin' + (index === pins[0] ? ' left' : current === 4 ? ' long' : '');
+    pin.className = 'pin' + (index === pins[0] ? ' left' : [1,4].includes(current) ? ' long' : '');
     pin.dataset.id = obj.instance_id;
     const label = document.createElement('span');
     label.textContent = labels[index];
     pin.append(label);
+    pin.onpointerenter = pin.onfocus = () => showTarget(index);
     pin.onclick = () => explore(obj.instance_id);
     $('#pins').append(pin);
   });
@@ -198,13 +304,21 @@ async function loadScene(id) {
   layout = null;
   selection = null;
   stage.dataset.state = 'loading';
+  studio?.motion(false);
+  $('#stable').textContent = $('#depth').textContent = '—';
+  $('#stability').replaceChildren();
+  $('#target-box').hidden = focus.disabled = true;
+  stepButtons.forEach(btn => btn.disabled = true);
+  $('#progress').textContent = '';
+  $('#focus-object span').textContent = '识别物体';
   $('.stage-status').textContent = '正在载入 3D 场景…';
   $('#objects').replaceChildren();
   $('#region').hidden = true;
   $('#properties').textContent = '正在载入物体属性…';
-  $('#lab-stats').textContent = $('#object-count').textContent = '';
+  $('#lab-stable').textContent = $('#lab-depth').textContent = '—';
+  $('#object-count').textContent = '';
   $('#pack').disabled = true;
-  all('[data-action], .lab-tools select').forEach(b => b.disabled = true);
+  all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
   const data = Promise.all(['scene_layout.json', 'physics_report.json'].map(path =>
     request(base(id) + path, signal).then(r => r.json())));
   const assets = Promise.all([import('./studio.js'), request(base(id) + 'scene_assembled.glb', signal).then(r => r.arrayBuffer())]);
@@ -213,8 +327,7 @@ async function loadScene(id) {
     if (signal.aborted) return;
     layout = json;
     $('#pack').disabled = packing;
-    $('#lab-stats').textContent = '稳定率 ' + (100 * physics.stability_rate).toFixed(1) +
-      '%　/　最大穿透 ' + physics.max_penetration_mm.toFixed(2) + ' mm　/　IBL + ACES';
+    showAudit(physics);
     buildInspector();
   }).catch(error => {
     if (!signal.aborted) $('#properties').textContent = '无法载入场景信息，请重试。';
@@ -238,7 +351,8 @@ async function loadScene(id) {
     if (signal.aborted) return;
     if (selection) studio.highlight(selection);
     stage.dataset.state = 'ready';
-    all('[data-action], .lab-tools select').forEach(b => b.disabled = false);
+    updateMotion();
+    all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = false);
   } catch (error) {
     if (signal.aborted) return;
     console.warn(error);
@@ -249,6 +363,7 @@ async function loadScene(id) {
 function explore(id) {
   $('#viewport').append(stage);
   lab.showModal();
+  updateMotion();
   studio?.interactive(true);
   studio?.resize();
   selectObject(id);
@@ -259,17 +374,23 @@ lab.addEventListener('close', () => {
   $('#stage-home').append(stage);
   studio?.interactive(false);
   selectObject(null);
-  for (const name of ['wire', 'bounds', 'grid']) {
+  for (const name of ['wire', 'points', 'bounds', 'grid']) {
     if (pressed(action(name))) toggleTool(name);
   }
   setLighting('bright');
   resetView();
+  updateMotion();
 });
+function displayMode(mode) {
+  syncButtons('mode', mode);
+  for (const name of ['wire', 'points']) press(action(name), mode === name);
+  studio.setMode(mode);
+}
 function toggleTool(name) {
   const enabled = !pressed(action(name));
+  if (name === 'wire' || name === 'points') return displayMode(enabled ? name : 'surface');
   press(action(name), enabled);
-  if (name === 'wire') studio.setWire(enabled);
-  else studio[name](enabled);
+  studio[name](enabled);
 }
 function setLighting(mode) {
   $('#lighting').value = mode;
@@ -289,7 +410,8 @@ $('#view').onchange = e => resetView(e.target.value);
 $('#lighting').onchange = e => setLighting(e.target.value);
 action('spin').onclick = e => setSpin(!pressed(e.currentTarget));
 action('reset').onclick = () => resetView();
-for (const name of ['wire','bounds','grid']) action(name).onclick = () => toggleTool(name);
+all('[data-mode]').forEach(btn => btn.onclick = () => displayMode(btn.dataset.mode));
+for (const name of ['wire','points','bounds','grid']) action(name).onclick = () => toggleTool(name);
 goToScene(/^[1-4]$/.test(params.get('scene')) ? Number(params.get('scene')) : 4);
 if (params.get('explore') === '1' || initialObject) explore(null);
 
@@ -370,8 +492,32 @@ all('[data-study]').forEach(button => button.onclick = () => {
   syncButtons('study', button.dataset.study);
   all('.study').forEach(panel => panel.hidden = panel.id !== button.dataset.study);
 });
+$('.physics').onclick = () => $('[data-study=neural]').click();
+function explainDepth() {
+  $('[data-study=neural]').click();
+  $('#measure').open = true;
+}
+$('.metrics a').onclick = explainDepth;
+if (location.hash === '#measure') explainDepth();
+
+// Preview the comparison just once, without moving the handle after user input.
+const reveal = $('.reveal');
 const slider = $('.reveal input');
-slider.oninput = () => $('.reveal').style.setProperty('--split', slider.value + '%');
+const stopPreview = () => reveal.classList.remove('preview');
+const observer = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    observer.unobserve(target);
+    if (moving && !target.matches(':focus-within')) target.classList.add('preview');
+  }
+}, {threshold: .25});
+for (const section of all('.metrics, .gallery, .steps, .reveal')) observer.observe(section);
+slider.onpointerdown = slider.onfocus = stopPreview;
+slider.oninput = () => {
+  stopPreview();
+  observer.unobserve(reveal);
+  reveal.style.setProperty('--split', slider.value + '%');
+};
 all('[data-rescue]').forEach(button => button.onclick = () => {
   const id = button.dataset.rescue;
   syncButtons('rescue', id);
@@ -413,15 +559,17 @@ function displayImage(i) {
   $('.pager').hidden = slides.length === 1;
 }
 const figures = all('.figure').sort((a,b) => a.dataset.figure - b.dataset.figure);
-for (const group of [figures, all('.gallery .zoom'), [$('#sample')], [$('#input'), $('#compare')]]) {
+for (const group of [figures, [source], all('.gallery .zoom'), [$('#sample')], [$('#input'), $('#compare')]]) {
   group.forEach((link, i) => link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     slides = group;
     displayImage(i);
     box.showModal();
+    updateMotion();
   });
 }
+box.addEventListener('close', updateMotion);
 $('.picture img').onclick = event => {
   const frame = $('.picture');
   const rect = event.currentTarget.getBoundingClientRect();

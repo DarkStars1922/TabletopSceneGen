@@ -10,7 +10,9 @@
   <link rel="icon" href="site/mark.svg">
   <link rel="preload" as="font" href="site/noto-sc.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="site/manrope.woff2" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#070b16">
   <link rel="stylesheet" href="site/style.css">
+  <link rel="stylesheet" href="site/workbench.css">
   <link rel="preload" as="image" href="site/preview/scene-4.webp">
   <script type="module" src="site/main.js"></script>
 </head>
@@ -20,74 +22,109 @@
     <div class="wrap nav-row">
       <a href="#top" class="brand"><img src="site/mark.svg" width="34" height="34" alt="">TabletopSceneGen</a>
       <nav id="nav" aria-label="项目导航">
-        <a href="#live-3d" aria-current="location">项目概览</a>
+        <a href="#live-3d" aria-current="location">3D 工作台</a>
         <a href="#showcase">场景对照</a>
         <a href="#method">生成流程</a>
         <a href="#ablation">实验结果</a>
         <a href="#shaper">多视角对比</a>
         <a href="#resources">项目资源</a>
       </nav>
-      <a class="github" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#git"/></svg> GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
+      <div class="nav-tools">
+        <button class="square" id="motion" aria-label="暂停页面动效" title="暂停页面动效"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pause"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#play"/></svg></button>
+        <a class="github" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#git"/></svg> GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
+      </div>
       <button class="square" id="menu" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#menu"/></svg></button>
     </div>
   </header>
   <main id="main">
     <section id="live-3d" aria-labelledby="headline">
       <div class="hero">
-        <div class="wrap spread">
-          <div class="intro">
-            <div class="eyebrow">3D Scene Reconstruction</div>
-            <h1 id="headline">从一张照片<br>重建<em>三维场景</em></h1>
-            <p>还原桌上每件物体的形状、材质和位姿，识别支撑关系，导出可用于物理仿真的三维场景。</p>
-            <div class="actions">
-              <button type="button" class="btn main" data-explore><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg> 探索 3D 场景</button>
-              <a class="btn" href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a>
-            </div>
+        <div class="wrap intro">
+          <div class="lede">
+            <h1 id="headline">从一张照片重建<em>三维场景</em></h1>
+            <p>还原桌上物体的形状、材质与位姿，识别支撑关系，导出可用于物理仿真的三维场景。<a href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a></p>
           </div>
-          <div id="stage-home">
-            <div id="stage" data-state="loading">
-              <div class="ground"></div>
-              <img id="poster" alt="办公桌面三维重建预览" src="site/preview/scene-4.webp">
-              <canvas tabindex="0" aria-label="3D 预览，拖动或用方向键旋转，加减键缩放。打开探索模式查看各个物体。"></canvas>
-              <div id="pins"></div>
-              <div class="stage-status" role="status">正在载入 3D 场景…</div>
-              <div class="tools" aria-label="视图工具">
-                <button class="square" data-action="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#orbit"/></svg></button>
-                <button class="square" data-action="reset" aria-label="重置视角" title="重置视角"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#reset"/></svg></button>
-                <button class="square" data-explore aria-label="展开 3D 场景" title="展开 3D 场景"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></button>
+          <div class="workbench">
+            <div class="library">
+              <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg></i>场景库 <span>04</span></h2>
+              <div class="switcher" aria-label="切换重建场景" role="group">
+                <button data-scene="1" aria-pressed="false">
+                  <img src="site/preview/scene-1.webp" alt="">
+                  <span><b>几何方桌</b><small>5 个物体</small></span>
+                  <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+                </button>
+                <button data-scene="2" aria-pressed="false">
+                  <img src="site/preview/scene-2.webp" alt="">
+                  <span><b>水果圆桌</b><small>6 个物体</small></span>
+                  <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+                </button>
+                <button data-scene="3" aria-pressed="false">
+                  <img src="site/preview/scene-3.webp" alt="">
+                  <span><b>木质茶几</b><small>7 个物体</small></span>
+                  <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+                </button>
+                <button data-scene="4" aria-pressed="true">
+                  <img src="site/preview/scene-4.webp" alt="">
+                  <span><b>办公桌面</b><small>9 个物体</small></span>
+                  <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
+                </button>
               </div>
-              <div class="hint"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pick"/></svg> 拖动旋转 · 点选物体</div>
+            </div>
+            <div id="stage-home">
+              <div id="stage" data-state="loading">
+                <div class="ground" aria-hidden="true">
+                  <div class="disc">
+                    <div class="halo"></div>
+                    <div class="ticks"></div>
+                    <div class="orbit"><i></i><i></i></div>
+                  </div>
+                </div>
+                <img id="poster" alt="办公桌面三维重建预览" src="site/preview/scene-4.webp">
+                <canvas tabindex="0" aria-label="3D 预览，拖动或用方向键旋转，加减键缩放。打开探索模式查看各个物体。"></canvas>
+                <div id="pins"></div>
+                <div class="stage-status" role="status">正在载入 3D 场景…</div>
+                <div class="tools" role="group" aria-label="视图工具">
+                  <div class="modes" role="group" aria-label="模型显示方式">
+                    <button data-mode="surface" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>材质</button>
+                    <button data-mode="wire" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#wire"/></svg>线框</button>
+                    <button data-mode="points" aria-pressed="false" title="在重建网格的表面采样生成点云"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#dots"/></svg>点云</button>
+                  </div>
+                  <button class="square" data-action="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#orbit"/></svg></button>
+                  <button class="square" data-action="reset" aria-label="重置视角" title="重置视角"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#reset"/></svg></button>
+                  <div class="actions"><button class="btn main" aria-label="探索 3D 场景" data-explore><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg><span>探索 3D 场景</span></button></div>
+                </div>
+                <div class="hint"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pick"/></svg> 拖动旋转 · 点选物体</div>
+              </div>
+            </div>
+            <div class="telemetry">
+              <div class="card source">
+                <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#image"/></svg></i>输入照片 <span>RGB</span></h2>
+                <a id="source-photo" href="data/raw_images/real_world/real_image_4.png" class="zoom">
+                  <span class="capture"><img src="data/raw_images/real_world/real_image_4.png" alt="办公桌面 · 输入照片"><span id="target-box" hidden></span></span>
+                  <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg>
+                </a>
+                <div class="source-caption">
+                  <button id="focus-object" disabled><svg class="icon" aria-hidden="true"><use href="site/icons.svg#target"/></svg><span>识别物体</span></button>
+                  <button class="step-object" data-delta="-1" aria-label="上一个物体" disabled><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
+                  <span id="progress"></span>
+                  <button class="step-object" data-delta="1" aria-label="下一个物体" disabled><svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></button>
+                </div>
+              </div>
+              <a class="card physics" href="#ablation">
+                <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg></i>物理检测 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></h2>
+                <div class="reading">静态稳定率 <strong id="stable">—</strong></div>
+                <div id="stability" aria-hidden="true"></div>
+                <div class="reading">最大穿模深度 <strong id="depth">—</strong></div>
+              </a>
             </div>
           </div>
         </div>
       </div>
-      <div class="wrap switcher" aria-label="切换重建场景" role="group">
-        <button data-scene="1" aria-pressed="false">
-          <img src="site/preview/scene-1.webp" alt="">
-          <span><small>SCENE 01</small><b>几何方桌</b></span>
-          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
-        </button>
-        <button data-scene="2" aria-pressed="false">
-          <img src="site/preview/scene-2.webp" alt="">
-          <span><small>SCENE 02</small><b>水果圆桌</b></span>
-          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
-        </button>
-        <button data-scene="3" aria-pressed="false">
-          <img src="site/preview/scene-3.webp" alt="">
-          <span><small>SCENE 03</small><b>木质茶几</b></span>
-          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
-        </button>
-        <button data-scene="4" aria-pressed="true">
-          <img src="site/preview/scene-4.webp" alt="">
-          <span><small>SCENE 04</small><b>办公桌面</b></span>
-          <span class="check"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg></span>
-        </button>
-      </div>
-      <div class="wrap metrics">
-        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg><span><b>27</b> 个物体实例<small>4 组真实桌面场景</small></span></div>
-        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg><span><b>100.0</b> %<small>解析静态稳定率</small></span></div>
-        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#box"/></svg><span><b>0.00</b> mm<small>平均最大穿透深度</small></span></div>
-        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#plane"/></svg><span><b>5.39</b> mm<small>桌面拟合平均 RMSE</small></span></div>
+      <div class="wrap metrics" aria-label="四组场景的总体结果">
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg><span>物体实例</span><div><b>27</b> 个</div><small>来自 4 组真实桌面场景</small></div>
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg><span>解析静态稳定率</span><div><b>100.0</b> %</div><small>优化前为 68.8%</small></div>
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#box"/></svg><a href="#measure">物体穿模深度 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#help"/></svg></a><div><b>0.00</b> mm</div><small class="gain"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#trend"/></svg> 较优化前降低 100%</small></div>
+        <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#plane"/></svg><span>桌面拟合误差</span><div><b>5.39</b> mm</div><small>四组场景的平均 RMSE</small></div>
       </div>
     </section>
     <noscript>启用 JavaScript 可交互查看模型。<a href="outputs/final_hero_showcase.png">查看四组重建结果原图</a></noscript>
@@ -141,22 +178,22 @@
         <div class="heading"><h2>场景是怎样生成的？</h2><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen/tree/main/src" target="_blank" rel="noopener">查看算法源码 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
         <div class="steps">
           <article>
-            <img src="site/detect.svg" alt="通过检测框和掩码分离桌上的各个物体" loading="lazy">
+            <div class="diagram"><img src="site/detect.svg" alt="通过检测框和掩码分离桌上的各个物体" loading="lazy"></div>
             <h3><small>01</small>分离桌面与物体</h3>
             <p>Grounding DINO 定位物体，SAM-Huge 分割实例。Depth Anything V2 Large 估计深度，再用 RANSAC 与 SVD 拟合桌面。</p>
           </article>
           <article>
-            <img src="site/mesh.svg" alt="从二维轮廓到有纹理的三维网格" loading="lazy">
+            <div class="diagram"><img src="site/mesh.svg" alt="从二维轮廓到有纹理的三维网格" loading="lazy"></div>
             <h3><small>02</small>重建几何与材质</h3>
             <p>开源 Hunyuan3D-2 为每件物体生成独立网格。Hybrid PBR 将 Paint 神经纹理与法线、粗糙度等材质通道结合。</p>
           </article>
           <article>
-            <img src="site/align.svg" alt="旋转物体，使投影与照片轮廓对齐" loading="lazy">
+            <div class="diagram"><img src="site/align.svg" alt="旋转物体，使投影与照片轮廓对齐" loading="lazy"></div>
             <h3><small>03</small>对齐位姿与布局</h3>
             <p>DRO 搜索 360° 旋转角并连续精修。VLM 提供尺度与支撑先验，TSA 通过二维有向包围盒分离轴检测消解穿透。</p>
           </article>
           <article>
-            <img src="site/export.svg" alt="将独立物体组装成可导出的桌面场景" loading="lazy">
+            <div class="diagram"><img src="site/export.svg" alt="将独立物体组装成可导出的桌面场景" loading="lazy"></div>
             <h3><small>04</small>验证与导出</h3>
             <p>估算质量与惯性，检查支撑和碰撞。GLB 保留场景层级与材质，OBJ 网格搭配 URDF 或 MuJoCo MJCF 用于仿真。</p>
           </article>
@@ -185,9 +222,10 @@
           </table>
         </div>
         <div class="links"><a class="text-link figure" data-figure="3" href="outputs/colab_vlm_ablation.png">神经重建消融图 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a> <a class="text-link" href="outputs/final_project_summary.json" target="_blank" rel="noopener">逐场景数据 · JSON <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
-        <details>
+        <details id="measure">
           <summary>如何解读这些指标？</summary>
-          <p>解析审计依据支撑、穿透和边界条件判断静态稳定性。0.00 mm 指当前碰撞代理测得的平均最大穿透深度，不能据此推断任意动力学仿真都不会发生碰撞。桌面拟合误差按四场景取平均，原始值为 5.393 mm。</p>
+          <p><strong>物体穿模深度</strong>衡量两个物体互相嵌入了多深。例如，杯子底部陷进托盘 2 mm，穿模深度就是 2 mm。每个场景先取最深的一处，再对四个场景取平均，得到表中的“平均最大穿透”。优化后，这个数值从 114.31 mm 降至 0.00 mm。</p>
+          <p>解析审计用简化的碰撞形状检查支撑、穿透和边界。0.00 mm 表示四组场景在该检查中都没有测出穿模，实际网格和动态仿真的结果可能不同。桌面拟合误差按四场景取平均，原始值为 5.393 mm。</p>
           <p>早期实验的平均最大穿透为 241.47 → 0.32 mm，拟合误差为 5.37 mm，曾出现背景冰箱误检。该版原始稳定率来自 PyBullet，精修后来自解析审计。上表使用当前输出文件，不混用两批数据。</p>
         </details>
       </div>
@@ -276,7 +314,12 @@
     <div class="lab-head">
       <svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>
       <select id="choose" aria-label="场景"><option value="1">01 · 几何方桌</option><option value="2">02 · 水果圆桌</option><option value="3">03 · 木质茶几</option><option value="4">04 · 办公桌面</option></select>
-      <span id="lab-stats"></span>
+      <div id="lab-stats">
+        <span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg>静态稳定率 <b id="lab-stable">—</b></span>
+        <span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#box"/></svg>最大穿模深度 <b id="lab-depth">—</b></span>
+        <span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#sun"/></svg>IBL + ACES</span>
+      </div>
+      <button class="square" id="lab-motion" title="暂停页面动效" aria-label="暂停页面动效"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#pause"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#play"/></svg></button>
       <button class="square" autofocus data-close aria-label="关闭查看器"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#x"/></svg></button>
     </div>
     <div id="viewport"></div>
@@ -287,17 +330,18 @@
       <select id="lighting" aria-label="灯光环境">
         <option value="bright">明亮影棚</option><option value="warm">温暖日光</option><option value="soft">柔光展厅</option><option value="dark">暗色检查</option>
       </select>
-      <button data-action="bounds" aria-pressed="false" title="显示各物体的 AABB">包围盒</button>
-      <button data-action="wire" aria-pressed="false">线框</button>
-      <button data-action="grid" aria-pressed="false">网格</button>
+      <button data-action="bounds" aria-pressed="false" title="显示各物体的 AABB"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>包围盒</button>
+      <button data-action="wire" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#wire"/></svg>线框</button>
+      <button data-action="points" aria-pressed="false" title="在重建网格的表面采样生成点云"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#dots"/></svg>点云</button>
+      <button data-action="grid" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#grid"/></svg>网格</button>
     </div>
     <aside>
-      <h3>物体属性 <span id="object-count"></span></h3>
+      <h3 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg></i>物体属性 <span id="object-count"></span></h3>
       <div id="objects" role="group" aria-label="选择物体"></div>
       <div id="properties" aria-live="polite"></div>
       <a id="input" class="zoom" href=""><img alt="输入照片" loading="lazy"><span id="region" hidden></span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a>
       <div class="links"><a class="text-link" id="compare" href="">三视图对照 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg></a><a id="layout" class="text-link" download><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> 布局 JSON</a></div>
-      <div class="audit"><b>VLM 物理先验</b><p id="audit"></p></div>
+      <div class="audit"><b><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg>VLM 物理先验</b><p id="audit"></p></div>
     </aside>
   </dialog>
   <dialog id="lightbox" aria-label="图像查看器">
