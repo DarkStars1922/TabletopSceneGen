@@ -18,6 +18,16 @@ async function check(browser, url) {
   await page.waitForFunction(x => document.querySelector('.pin.left').style.left !== x, initial);
   await page.click('#motion');
   await page.click('[data-action=reset]');
+  await page.click('[data-action=annotations]');
+  assert(await page.isHidden('.pin.left'));
+  assert(await page.isHidden('.dimension'));
+  await page.click('[data-action=annotations]');
+  await page.click('[data-action=spin]');
+  assert(await page.isVisible('.draft'));
+  assert(await page.isHidden('.dimension'));
+  await page.click('[data-action=annotations]');
+  assert.equal(await page.getAttribute('[data-action=spin]', 'aria-pressed'), 'false');
+  assert(await page.isVisible('.pin.left'));
   await page.click('[data-mode=points]');
   await page.click('.intro [data-explore]');
   assert.equal(await page.getAttribute('[data-action=points]', 'aria-pressed'), 'true');
@@ -38,6 +48,10 @@ async function check(browser, url) {
     await ready.waitFor();
     assert.equal(await page.getAttribute('#glb', 'href'), dir + 'scene_assembled.glb');
     assert.equal(await page.locator('#stability i').count(), scene.objects);
+    const {shape, width_m, depth_m} = layout.table;
+    const width = Math.round(width_m * 100), depth = Math.round(depth_m * 100);
+    const measures = shape === 'round' ? ['Ø ' + width + ' cm'] : [width + ' cm', depth + ' cm'];
+    assert.deepEqual(await page.locator('.dimension:visible text').allTextContents(), measures);
     assert.equal(await page.getAttribute('#source-photo','href'), 'data/raw_images/real_world/' + scene.scene_id + '.png');
     const previous = await page.innerText('#progress');
     await page.click('.step-object[data-delta="1"]');

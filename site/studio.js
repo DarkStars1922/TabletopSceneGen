@@ -1,7 +1,7 @@
 import * as T from './three.min.js';
 
 const presets = {
-  bright: [0xfff4e4, 2.4, 0.64, .92],
+  bright: [0xfff3da, 2.35, .53, .91],
   warm: [0xffc593, 2.5, 0.56, 1.08],
   soft: [0xebf6ff, 1.0, 1.05, 1.12],
   dark: [0xcadfff, 1.6, 0.42, 0.96],
@@ -29,7 +29,7 @@ function footprints(model, table) {
   const ctx = canvas.getContext('2d');
   const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   gradient.addColorStop(0, '#000');
-  gradient.addColorStop(0.45, '#0006');
+  gradient.addColorStop(0.45, '#0009');
   gradient.addColorStop(1, '#0000');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 128, 128);
@@ -44,12 +44,12 @@ function footprints(model, table) {
   }
   const {width_m: w, depth_m: d, height_m: h} = table;
   const floor = new T.Mesh(new T.PlaneGeometry(4, 4),
-    new T.ShadowMaterial({opacity: .105, depthWrite: false}));
+    new T.ShadowMaterial({opacity: .13, depthWrite: false}));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -h;
   floor.receiveShadow = true;
   group.add(floor);
-  add(.04, -h, .01, w * 1.7, d * 1.78, .125);
+  add(.04, -h, .01, w * 1.82, d * 2.12, .29);
   if (table.pedestal_style === 'single_post') {
     add(0, -h, 0, .65, .65, .47);
   } else {
@@ -57,8 +57,8 @@ function footprints(model, table) {
       const oval = table.shape === 'oval';
       const dx = x * (oval ? .31 : .537);
       const dz = z * (oval ? .165 : .25);
-      add(dx, -h, dz, .21, .16, .24);
-      add(dx, -h, dz, .1, .08, .48);
+      add(dx, -h, dz, .23, .18, .33);
+      add(dx, -h, dz, .12, .09, .60);
     }
   }
   for (const node of model.children) {
@@ -68,7 +68,7 @@ function footprints(model, table) {
     const size = box.getSize(new T.Vector3());
     const width = Math.min(w - 2 * Math.abs(center.x), size.x * 1.45);
     const depth = Math.min(d - 2 * Math.abs(center.z), size.z * 1.45);
-    add(center.x, .001, center.z, width, depth, .36);
+    add(center.x, .001, center.z, width, depth, .47);
   }
   return group;
 }
@@ -103,7 +103,7 @@ function sampleSurface(model) {
         float wave = fract(clock * .22 + .45) * 1.9 - 1.;
         float scan = 1. - smoothstep(0., .085, abs(wave - position.y));
         float hue = smoothstep(-.7, .7, position.x + position.y * .5);
-        shade = mix(vec3(.52,.39,1.), vec3(.10,.91,1.), hue);
+        shade = mix(vec3(.23,.54,1.), vec3(.14,1.,.72), hue);
         shade += .13 * sin(position.y * 160.) + scan * .7;
         gl_Position = projectionMatrix * eye;
         gl_PointSize = clamp((1. + scan) * resolution * .011 / -eye.z, 1., 10.);
@@ -132,15 +132,15 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   pmrem.dispose();
   room.dispose();
   const key = new T.DirectionalLight();
-  key.position.set(-1.35, 3.6, .6);
+  key.position.set(-1.6, 3.6, .8);
   key.castShadow = true;
   key.shadow.mapSize.set(1536, 1536);
   Object.assign(key.shadow.camera, {left: -.83, right: .83, top: .83, bottom: -.83, near: .5, far: 6});
   key.shadow.camera.updateProjectionMatrix();
-  Object.assign(key.shadow, {bias: -.00022, normalBias: .002, radius: 9});
-  const rim = new T.DirectionalLight(0xebf3ff, .95);
-  rim.position.set(1, 1, -2);
-  const grid = new T.GridHelper(5, 50, 0x76cbff, 0xa8b5ff);
+  Object.assign(key.shadow, {bias: -.00022, normalBias: .002, radius: 11});
+  const rim = new T.DirectionalLight(0xd5fcff, 1.24);
+  rim.position.set(1.6, .35, -2);
+  const grid = new T.GridHelper(5, 50, 0x5fffd4, 0x99b4ae);
   grid.material.transparent = true;
   grid.material.opacity = .23;
   grid.visible = false;
@@ -184,6 +184,11 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   let mode = 'surface', bounds = false, cloud;
   let motion = false, expanded = false, phase = 0, elapsed = 0;
 
+  const floorPoint = new T.Vector3();
+  function projectFloor(x, z) {
+    floorPoint.set(x, -layout.table.height_m, z).project(camera);
+    return [(1 + floorPoint.x) / 2, (1 - floorPoint.y) / 2];
+  }
   function draw(time) {
     frame = 0;
     if (!model || !visible) return;
@@ -208,7 +213,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     onDraw(name => {
       const point = points.get(name)?.clone().project(camera);
       if (point) return [(1 + point.x) * 50, (1 - point.y) * 50];
-    });
+    }, projectFloor);
     if (animate) invalidate();
   }
   function invalidate() {
@@ -278,7 +283,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
       }
     } else {
       const direction = top ? new T.Vector3(0, 1, .0001) :
-        new T.Vector3(desk ? -.56 : .54, desk ? .69 : .97, 1);
+        new T.Vector3(desk ? -.60 : .54, desk ? .64 : .89, 1);
       direction.normalize();
       target.set(0, top ? 0 : -.22, 0);
       camera.position.copy(target).add(direction);
@@ -304,10 +309,18 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
           t = Math.max(t, depth + y);
         }
       });
+      // Keep the floor dimension lines inside the frame even when the
+      // tabletop overhangs a narrow pedestal. Inspection fills the frame.
+      if (!expanded && mode === 'hero') {
+        for (const sign of [-1, 1]) {
+          p.set(sign * table.width_m / 2, -table.height_m, table.depth_m / 2).sub(target);
+          b = Math.max(b, p.dot(direction) - p.dot(up) / f);
+        }
+      }
       const distance = Math.max((l + r) / 2, (t + b) / 2);
       target.addScaledVector(up, (t - b) * f / 2);
       target.addScaledVector(right, (r - l) * f * camera.aspect / 2);
-      camera.position.copy(target).addScaledVector(direction, distance * (desk ? 1.10 : 1.16));
+      camera.position.copy(target).addScaledVector(direction, distance * (desk ? 1.14 : 1.18));
       controls.maxDistance = Math.max(distance * 2, table.width_m * 5);
     }
     camera.updateProjectionMatrix();
@@ -334,7 +347,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     for (const node of model.children) {
       if (node.name !== 'table' && (bounds || selected === node.name)) {
         const box = new T.Box3().setFromObject(node).expandByScalar(.002);
-        boxes.add(new T.Box3Helper(box, selected === node.name ? 0xffa542 : 0x59d3ff));
+        boxes.add(new T.Box3Helper(box, selected === node.name ? 0xffa542 : 0x59f7c5));
       }
     }
     invalidate();
@@ -357,7 +370,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   }
   function light(mode) {
     const [color, strength, ambient, exposure] = presets[mode];
-    lines.uniforms.tint.value.setHex(mode === 'warm' ? 0xffbc86 : 0x75cbff);
+    lines.uniforms.tint.value.setHex(mode === 'warm' ? 0xffbc86 : 0x74f4da);
     key.color.setHex(color);
     key.intensity = strength;
     scene.environmentIntensity = ambient;

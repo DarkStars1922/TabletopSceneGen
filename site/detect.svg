@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 150" fill="none" stroke="#b4ceff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
-  <defs><pattern id="p" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="6" cy="6" r=".9" fill="#384865" stroke="none"/></pattern></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 150" fill="none" stroke="#c6d6d3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs><pattern id="p" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="6" cy="6" r=".9" fill="#354142" stroke="none"/></pattern></defs>
   <rect width="280" height="150" fill="url(#p)" stroke="none"/>
   <path d="M45 49V29h22m148 0h20v20m0 53v20h-20m-148 0H45v-20"/>
-  <path d="m62 98 88-20 70 12-91 23Z" fill="#23345c"/>
-  <path d="m78 74 22-6 21 4v19l-21 5-22-4ZM78 74l22 4 21-6m-21 6v18" fill="#172b4e"/>
-  <g transform="translate(44 -2) scale(.86)"><g fill="#334c78">
+  <path d="m62 98 88-20 70 12-91 23Z" fill="#203234"/>
+  <path d="m78 74 22-6 21 4v19l-21 5-22-4ZM78 74l22 4 21-6m-21 6v18" fill="#1e3030"/>
+  <g transform="translate(44 -2) scale(.86)"><g fill="#304544">
     <ellipse cx="138" cy="59" rx="32" ry="11"/>
-    <path d="M106 59c1 15 62 15 64 0l-5 44c-2 15-52 15-54 0Z" fill="#2a3860"/>
+    <path d="M106 59c1 15 62 15 64 0l-5 44c-2 15-52 15-54 0Z" fill="#213735"/>
     <path d="M169 67c27-16 28 28-3 28l1-7c20-2 22-25 1-14Z"/>
   </g></g>
-  <g stroke="#5dceff" fill="#5dceff" fill-opacity=".07">
+  <g stroke="#6ceac7" fill="#6ceac7" fill-opacity=".07">
     <rect x="69" y="59" width="61" height="44" stroke-dasharray="4 4"/>
     <rect x="125" y="31" width="92" height="75" stroke-dasharray="4 4"/>
     <path d="M125 40v-9h9m74 0h9v9m0 57v9h-9m-74 0h-9v-9"/>

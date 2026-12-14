@@ -65,9 +65,11 @@ function fitPhoto() {
   const img = source.querySelector('img');
   if (!img.naturalWidth || !source.clientWidth || !source.clientHeight) return;
   const ratio = img.naturalWidth / img.naturalHeight;
-  const w = Math.min(source.clientWidth, source.clientHeight * ratio);
+  // Crop the outer margins only. Keep the detection overlay on the same
+  // scaled and centred rectangle as the image, including on small screens.
+  const w = Math.min(Math.max(source.clientWidth, source.clientHeight * ratio),
+    source.clientWidth * 1.36, source.clientHeight * ratio * 1.12);
   const h = w / ratio;
-  // Mirror object-fit: contain so normalized boxes follow the photograph.
   $('.capture').style.inset = (source.clientHeight - h) / 2 + 'px ' + (source.clientWidth - w) / 2 + 'px';
 }
 source.querySelector('img').onload = fitPhoto;
@@ -107,17 +109,14 @@ new IntersectionObserver(([entry]) => {
   updateMotion();
 }).observe(hero);
 
-for (let i = 0; i < 36; i++) {
-  const spark = document.createElement('i');
-  spark.className = 'spark';
-  spark.style.left = Math.random() * 100 + '%';
-  spark.style.top = 16 + Math.random() * 68 + '%';
-  spark.style.setProperty('--duration', (4 + Math.random() * 5) + 's');
-  spark.style.setProperty('--delay', -Math.random() * 9 + 's');
-  $('.ground').append(spark);
+function displayCm(value) {
+  return Number((value * 100).toFixed(1));
 }
 
 function showAudit(physics) {
+  const {width_m, depth_m, shape} = layout.table;
+  $('#desk-size').textContent = (shape === 'round' ? 'Ø ' + displayCm(width_m) :
+    displayCm(width_m) + ' × ' + displayCm(depth_m)) + ' cm';
   $('#stable').textContent = (100 * physics.stability_rate).toFixed(1) + '%';
   $('#depth').textContent = physics.max_penetration_mm.toFixed(2) + ' mm';
   $('#stability').replaceChildren(...physics.per_object.map((obj, index) => {
@@ -134,6 +133,7 @@ function showAudit(physics) {
 function goToScene(id) {
   const entry = entries[id];
   current = id;
+  $('#scene-index').textContent = '0' + id + ' / 04';
   $('#choose').value = id;
   syncButtons('scene', id);
   $('#poster').src = 'site/preview/scene-' + id + '.webp';
@@ -175,10 +175,73 @@ function fallback() {
   all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
 }
 
-function placePins(project) {
-  if (lab.open || !layout || $('#pins').hidden) return;
+// Project the grid and the nominal table dimensions through the same camera
+// as the GLB. Both axes are measured in metres on the floor plane.
+const gridPath = $('.floor-grid');
+const dimensions = all('.dimension');
+const orbit = $('#orbit');
+const graduations = $('#graduations');
+function drawFloor(project, width, height) {
+  const {width_m: w, depth_m: d, shape} = layout.table;
+  function at(x, z) {
+    const [u, v] = project(x, z);
+    return [u * width, v * height];
+  }
+  const pt = ([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1);
+  let grid = '';
+  // A circular grid has no near corner crossing behind the camera on a turn.
+  for (let i = -21; i <= 21; i++) {
+    const step = i / 10;
+    const limit = Math.sqrt(2.2 ** 2 - step ** 2);
+    grid += 'M' + pt(at(-limit, step)) + 'L' + pt(at(limit, step));
+    grid += 'M' + pt(at(step, -limit)) + 'L' + pt(at(step, limit));
+  }
+  gridPath.setAttribute('d', grid);
+  // Keep the dial just outside the support area. Like the 10 cm grid,
+  // its pitch and perspective follow the actual orbit, not a fixed ellipse.
+  const radius = Math.max(.53, Math.hypot(w, d) * .56);
+  let arc = '', ticks = '';
+  for (let i = 0; i < 120; i++) {
+    const a = i * Math.PI / 60, x = Math.cos(a), z = Math.sin(a);
+    const polar = r => pt(at(x * r, z * r));
+    arc += (i ? 'L' : 'M') + polar(radius);
+    ticks += 'M' + polar(radius + .016) + 'L' + polar(radius + (i % 5 ? .025 : .044));
+  }
+  orbit.setAttribute('d', arc + 'Z');
+  graduations.setAttribute('d', ticks);
+
+  if (lab.open || $('#pins').hidden) return;
+  const front = d / 2, side = w / 2;
+  // The camera can see the left or right end. Use the closer one.
+  const end = at(side, front)[1] > at(-side, front)[1] ? side : -side;
+  ruler(dimensions[0], at(-side, front), at(side, front), w, shape === 'round', width);
+  dimensions[1].style.display = shape === 'round' ? 'none' : '';
+  if (shape !== 'round') {
+    ruler(dimensions[1], at(end, -front), at(end, front), d, false, width);
+  }
+}
+function ruler(group, [x, y], [u, v], metres, diameter, width) {
+  // Keep type upright as the camera moves, with a gap in the hairline.
+  if (x > u) { [x, u] = [u, x]; [y, v] = [v, y]; }
+  const length = Math.hypot(u - x, v - y);
+  const angle = Math.atan2(v - y, u - x) * 180 / Math.PI;
+  const gap = width < 520 ? 25 : 32;
+  const mid = length / 2;
+  const offset = width < 520 ? 6 : 10;
+  const [line, text] = group.children;
+  group.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) translate(0 ${offset})`);
+  line.setAttribute('d', `M0 -4V4M0 0H${mid-gap}M${mid+gap} 0H${length}M${length} -4V4`);
+  text.setAttribute('x', mid);
+  const value = (diameter ? 'Ø ' : '') + displayCm(metres) + ' cm';
+  if (text.textContent !== value) text.textContent = value;
+}
+
+function placePins(project, projectFloor) {
+  if (!layout || ($('#pins').hidden && !stage.classList.contains('turntable'))) return;
   const canvas = $('canvas');
   const {offsetTop, clientWidth, clientHeight} = canvas;
+  drawFloor(projectFloor, clientWidth, clientHeight);
+  if (lab.open || $('#pins').hidden) return;
   const wide = window.innerWidth > 760;
   for (const pin of $('#pins').children) {
     const position = project(pin.dataset.id);
@@ -187,7 +250,7 @@ function placePins(project) {
     pin.style.left = x + 'px';
     if (wide) {
       const room = pin.classList.contains('left') ? x : clientWidth - x;
-      pin.style.setProperty('--lead', Math.min(195, Math.max(30, room - 118)) + 'px');
+      pin.style.setProperty('--lead', Math.min(158, Math.max(30, room - 122)) + 'px');
     } else {
       pin.style.removeProperty('--lead');
       pin.style.setProperty('--room', Math.floor(clientWidth - x - 7) + 'px');
@@ -198,16 +261,23 @@ function placePins(project) {
 function setSpin(value) {
   studio?.spin(value);
   press(action('spin'), value);
-  if (value) manualView();
+  if (value) {
+    stage.classList.toggle('turntable', !lab.open && !$('#pins').hidden);
+    manualView();
+  } else stage.classList.remove('turntable');
+}
+function showPins(home) {
+  $('#pins').hidden = !home;
+  press(action('annotations'), home && !stage.classList.contains('clean'));
 }
 function manualView() {
-  $('#pins').hidden = true;
+  showPins(false);
   $('#view').value = 'free';
 }
 function resetView(view = 'hero') {
   setSpin(false);
   $('#view').value = view;
-  $('#pins').hidden = view !== 'hero';
+  showPins(view === 'hero');
   studio?.setView(view);
 }
 function buildInspector() {
@@ -305,7 +375,7 @@ async function loadScene(id) {
   selection = null;
   stage.dataset.state = 'loading';
   studio?.motion(false);
-  $('#stable').textContent = $('#depth').textContent = '—';
+  $('#desk-size').textContent = $('#stable').textContent = $('#depth').textContent = '—';
   $('#stability').replaceChildren();
   $('#target-box').hidden = focus.disabled = true;
   stepButtons.forEach(btn => btn.disabled = true);
@@ -342,10 +412,10 @@ async function loadScene(id) {
         if (lab.open) selectObject(key);
         else if (key) explore(key);
       },
-      onMove: () => { manualView(); press(action('spin'), false); }
+      onMove: () => { manualView(); setSpin(false); }
     });
     studio.interactive(lab.open);
-    $('#pins').hidden = false;
+    showPins(true);
     $('#view').value = 'hero';
     await studio.load(layout, buffer, signal);
     if (signal.aborted) return;
@@ -410,6 +480,12 @@ $('#view').onchange = e => resetView(e.target.value);
 $('#lighting').onchange = e => setLighting(e.target.value);
 action('spin').onclick = e => setSpin(!pressed(e.currentTarget));
 action('reset').onclick = () => resetView();
+action('annotations').onclick = e => {
+  const show = !pressed(e.currentTarget);
+  press(e.currentTarget, show);
+  stage.classList.toggle('clean', !show);
+  if (show && $('#pins').hidden) resetView();
+};
 all('[data-mode]').forEach(btn => btn.onclick = () => displayMode(btn.dataset.mode));
 for (const name of ['wire','points','bounds','grid']) action(name).onclick = () => toggleTool(name);
 goToScene(/^[1-4]$/.test(params.get('scene')) ? Number(params.get('scene')) : 4);
@@ -486,7 +562,13 @@ currentSection();
 
 all('table').forEach(table => {
   const labels = [...table.querySelectorAll('thead th')];
-  for (const td of table.querySelectorAll('tbody td')) td.dataset.label = labels[td.cellIndex].textContent;
+  for (const td of table.querySelectorAll('tbody td')) {
+    td.dataset.label = labels[td.cellIndex].textContent;
+    if (td.textContent.endsWith('%')) {
+      td.classList.add('percentage');
+      td.style.setProperty('--rate', td.textContent);
+    }
+  }
 });
 all('[data-study]').forEach(button => button.onclick = () => {
   syncButtons('study', button.dataset.study);

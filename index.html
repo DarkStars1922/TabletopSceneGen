@@ -10,7 +10,7 @@
   <link rel="icon" href="site/mark.svg">
   <link rel="preload" as="font" href="site/noto-sc.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="site/manrope.woff2" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#070b16">
+  <meta name="theme-color" content="#101315">
   <link rel="stylesheet" href="site/style.css">
   <link rel="stylesheet" href="site/workbench.css">
   <link rel="preload" as="image" href="site/preview/scene-4.webp">
@@ -20,7 +20,7 @@
   <a class="skip" href="#main">跳到正文</a>
   <header>
     <div class="wrap nav-row">
-      <a href="#top" class="brand"><img src="site/mark.svg" width="34" height="34" alt="">TabletopSceneGen</a>
+      <a href="#top" class="brand"><img src="site/mark.svg" width="34" height="34" alt=""><span>Tabletop<b>SceneGen</b></span></a>
       <nav id="nav" aria-label="项目导航">
         <a href="#live-3d" aria-current="location">3D 工作台</a>
         <a href="#showcase">场景对照</a>
@@ -42,11 +42,11 @@
         <div class="wrap intro">
           <div class="lede">
             <h1 id="headline">从一张照片重建<em>三维场景</em></h1>
-            <p>还原桌上物体的形状、材质与位姿，识别支撑关系，导出可用于物理仿真的三维场景。<a href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a></p>
+            <p>还原物体的形状、材质与位姿，<span>识别支撑关系，导出可仿真的场景。</span><a href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a></p>
           </div>
           <div class="workbench">
             <div class="library">
-              <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg></i>场景库 <span>04</span></h2>
+              <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg></i>场景库 <span id="scene-index">04 / 04</span></h2>
               <div class="switcher" aria-label="切换重建场景" role="group">
                 <button data-scene="1" aria-pressed="false">
                   <img src="site/preview/scene-1.webp" alt="">
@@ -73,11 +73,18 @@
             <div id="stage-home">
               <div id="stage" data-state="loading">
                 <div class="ground" aria-hidden="true">
-                  <div class="disc">
-                    <div class="halo"></div>
-                    <div class="ticks"></div>
-                    <div class="orbit"><i></i><i></i></div>
+                  <div class="draft">
+                    <svg>
+                      <path class="floor-grid"/>
+                      <path id="orbit" pathLength="360"/>
+                      <use href="#orbit" class="sweep"/>
+                      <path id="graduations"/>
+                    </svg>
                   </div>
+                  <svg class="rulers">
+                    <g class="dimension"><path/><text text-anchor="middle" dy=".34em"></text></g>
+                    <g class="dimension"><path/><text text-anchor="middle" dy=".34em"></text></g>
+                  </svg>
                 </div>
                 <img id="poster" alt="办公桌面三维重建预览" src="site/preview/scene-4.webp">
                 <canvas tabindex="0" aria-label="3D 预览，拖动或用方向键旋转，加减键缩放。打开探索模式查看各个物体。"></canvas>
@@ -89,6 +96,7 @@
                     <button data-mode="wire" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#wire"/></svg>线框</button>
                     <button data-mode="points" aria-pressed="false" title="在重建网格的表面采样生成点云"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#dots"/></svg>点云</button>
                   </div>
+                  <button class="square" data-action="annotations" aria-pressed="true" aria-label="场景标注" title="显示或隐藏物体标注与桌面估计尺寸"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#measure"/></svg></button>
                   <button class="square" data-action="spin" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#orbit"/></svg></button>
                   <button class="square" data-action="reset" aria-label="重置视角" title="重置视角"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#reset"/></svg></button>
                   <div class="actions"><button class="btn main" aria-label="探索 3D 场景" data-explore><svg class="icon" aria-hidden="true"><use href="site/icons.svg#expand"/></svg><span>探索 3D 场景</span></button></div>
@@ -111,16 +119,19 @@
                 </div>
               </div>
               <a class="card physics" href="#ablation">
-                <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg></i>物理检测 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></h2>
-                <div class="reading">静态稳定率 <strong id="stable">—</strong></div>
-                <div id="stability" aria-hidden="true"></div>
+                <h2 class="card-title"><i><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg></i>场景检测 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></h2>
+                <div class="static-result">
+                  <div class="reading">静态稳定率 <strong id="stable">—</strong></div>
+                  <div id="stability" aria-hidden="true"></div>
+                </div>
+                <div class="reading sizes">桌面尺寸 <strong id="desk-size">—</strong></div>
                 <div class="reading">最大穿模深度 <strong id="depth">—</strong></div>
               </a>
             </div>
           </div>
         </div>
       </div>
-      <div class="wrap metrics" aria-label="四组场景的总体结果">
+      <div class="wrap metrics" role="group" aria-label="四组场景的总体结果">
         <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#layers"/></svg><span>物体实例</span><div><b>27</b> 个</div><small>来自 4 组真实桌面场景</small></div>
         <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#physics"/></svg><span>解析静态稳定率</span><div><b>100.0</b> %</div><small>优化前为 68.8%</small></div>
         <div><svg class="icon" aria-hidden="true"><use href="site/icons.svg#box"/></svg><a href="#measure">物体穿模深度 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#help"/></svg></a><div><b>0.00</b> mm</div><small class="gain"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#trend"/></svg> 较优化前降低 100%</small></div>
@@ -248,7 +259,7 @@
           <img id="after" src="outputs/colab_vlm_refined/real_image_4/render_perspective.png" loading="lazy" alt="办公桌面精修结果">
           <img id="before" src="outputs/colab_runs/real_image_4/render_perspective.png" loading="lazy" alt="原始重建中尺度失真的水壶">
           <b>原始</b><b>精修</b>
-          <div class="split"><span>‹ ›</span></div>
+          <div class="split"><span><svg class="icon" aria-hidden="true"><use href="site/icons.svg#slide"/></svg></span></div>
           <input type="range" min="0" max="100" value="38" aria-label="拖动对比原始与精修结果，数值为原始图占比">
         </div>
         <div>
@@ -290,23 +301,23 @@
       <div class="eyebrow">05 / Resources</div>
       <div class="heading"><h2>复现实验</h2><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen/blob/main/docs/COLAB_GUIDE.md" target="_blank" rel="noopener">Colab 使用指南 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
       <div class="resource">
-        <div><h3>TabletopGen Notebook</h3><p>从单图检测、三维重建到布局优化与物理验证。</p></div>
+        <div><h3><svg class="icon" aria-hidden="true"><use href="site/icons.svg#notebook"/></svg>TabletopGen Notebook</h3><p>从单图检测、三维重建到布局优化与物理验证。</p></div>
         <div class="actions"><a href="colab/01_TabletopGen_OpenSource_Colab.ipynb" class="text-link" download><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> .ipynb</a>
         <a class="btn" href="https://colab.research.google.com/github/DarkStars1922/TabletopSceneGen/blob/main/colab/01_TabletopGen_OpenSource_Colab.ipynb" target="_blank" rel="noopener">在 Colab 打开 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
       </div>
       <div class="resource">
-        <div><h3>ShapeR Notebook</h3><p>在官方评测集上运行多视角重建与真值对比。</p></div>
+        <div><h3><svg class="icon" aria-hidden="true"><use href="site/icons.svg#notebook"/></svg>ShapeR Notebook</h3><p>在官方评测集上运行多视角重建与真值对比。</p></div>
         <div class="actions"><a href="colab/02_ShapeR_MultiView_Colab.ipynb" class="text-link" download><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg> .ipynb</a>
         <a class="btn" href="https://colab.research.google.com/github/DarkStars1922/TabletopSceneGen/blob/main/colab/02_ShapeR_MultiView_Colab.ipynb" target="_blank" rel="noopener">在 Colab 打开 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
       </div>
       <div class="resource">
-        <div><h3>场景查看器</h3><p>单文件版内嵌四组场景；多版本查看器还可切换原始输出和本地基准。</p></div>
+        <div><h3><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>场景查看器</h3><p>单文件版内嵌四组场景；多版本查看器还可切换原始输出和本地基准。</p></div>
         <div class="actions"><a class="text-link" href="viewer/index.html" target="_blank" rel="noopener">多版本对照 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="btn" href="demo_standalone.html" target="_blank" rel="noopener">独立 3D 查看器 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
       </div>
     </section>
   </main>
   <footer><div class="wrap">
-    <div><a class="brand" href="#top"><img src="site/mark.svg" width="28" height="28" alt="">TabletopSceneGen</a><small>Computer Graphics Final Project</small></div>
+    <div><a class="brand" href="#top"><img src="site/mark.svg" width="28" height="28" alt=""><span>Tabletop<b>SceneGen</b></span></a><small>Computer Graphics Final Project</small></div>
     <div class="links"><a class="text-link" href="https://github.com/D-Robotics-AI-Lab/TabletopGen" target="_blank" rel="noopener">TabletopGen <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/facebookresearch/ShapeR" target="_blank" rel="noopener">ShapeR <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
   </div></footer>
 
