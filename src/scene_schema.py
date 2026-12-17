@@ -145,6 +145,7 @@ class TableGeometry:
     pedestal_style: str = "single_post"  # "single_post", "four_legs", "shelf_oval"
     color_rgb: List[float] = field(default_factory=lambda: [0.92, 0.91, 0.89])
     leg_color_rgb: List[float] = field(default_factory=lambda: [0.68, 0.69, 0.71])
+    outline_xy_m: List[List[float]] = field(default_factory=list)
 
 
 @dataclass

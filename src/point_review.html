@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨照片对齐 · 标点审核</title>
+<style>
+:root{font-family:Inter,"Microsoft YaHei",sans-serif;color:#172b38;background:#edf3f5}
+body{max-width:1540px;margin:auto;padding:28px}
+h1{margin:0 0 12px;font-size:30px} p{line-height:1.6;color:#425a68}
+.bar,.measure{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+button,input{font:inherit;padding:7px 10px;border:1px solid #9bb2bb;border-radius:6px;background:white;color:#172b38}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],#approve:not(:disabled){background:#086b5e;color:white;border-color:#086b5e}
+#photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+figure{min-width:0;margin:0;background:#fff;padding:10px;border:1px solid #c1d3db;border-radius:10px}
+figcaption{padding:4px;overflow-wrap:anywhere}.photo{position:relative}.photo img{display:block;width:100%}
+.editing .photo{cursor:crosshair}.pin{position:absolute;pointer-events:none;transform:translate(-50%,-50%);background:#1b3748;color:#fff;border:2px solid white;border-radius:50%;min-width:21px;text-align:center;line-height:21px;font-size:13px}
+.pin.selected{background:#fae069;color:#172b38;border-color:#172b38}
+input[type=number]{width:95px}#status{min-height:24px}#point-list button{margin:3px}
+</style>
+<main>
+<h1>跨照片对齐 · 标点审核</h1>
+<p>同一编号应落在各图的同一处固定位置。保留至少四个分散在支撑面上的点，并填写它们相对支撑面中心的平面坐标，单位为厘米。</p>
+<div class="bar">
+<button id="edit">退回并手动标点</button>
+<button id="approve" disabled>审核通过并对齐</button>
+<button id="draft">保存标点草稿</button>
+<button id="restore">导入标点草稿</button>
+<input id="draft-file" type="file" accept=".json" hidden>
+<span id="status" role="status"></span>
+</div>
+<div id="point-list" aria-label="选择点编号"></div>
+<div class="measure">
+<label>X（厘米） <input id="x" type="number" step="any"></label>
+<label>Y（厘米） <input id="y" type="number" step="any"></label>
+<button id="add" disabled>添加点</button>
+<button id="remove" disabled>删除所选点</button>
+</div>
+<section id="photos" aria-label="待审核照片"></section>
+</main>
+<script id="review-data" type="application/json"><!-- REVIEW_DATA --></script>
+<script>
+const data = JSON.parse(document.querySelector("#review-data").textContent);
+const points = data.points.map((observations, index) => ({
+  id: index + 1, observations, xy: ["", ""], keep: true
+}));
+let nextId = points.length + 1;
+let selected = points[0]?.id;
+let editing = false;
+const photoGrid = document.querySelector("#photos");
+const pointList = document.querySelector("#point-list");
+const approve = document.querySelector("#approve");
+const status = document.querySelector("#status");
+const xInput = document.querySelector("#x");
+const yInput = document.querySelector("#y");
+const add = document.querySelector("#add");
+const remove = document.querySelector("#remove");
+const active = () => points.find(point => point.id === selected);
+const hasPhotos = point => point.observations.every(Boolean);
+const hasMeasurements = point => point.xy.every(value => value.trim() && Number.isFinite(Number(value)));
+const ready = point => point.keep && hasPhotos(point) && hasMeasurements(point);
+const photoNames = data.photos.map(photo => photo.file);
+const draftFile = document.querySelector("#draft-file");
+const live = location.hostname === "127.0.0.1" && /^\/[\w-]{32}$/.test(location.pathname);
+if (!live) approve.textContent = "审核通过并导出";
+
+const cards = data.photos.map((photo, index) => {
+  const card = document.createElement("figure");
+  const title = document.createElement("figcaption");
+  title.textContent = photo.file;
+  const frame = document.createElement("div");
+  frame.className = "photo";
+  const image = document.createElement("img");
+  image.src = photo.uri;
+  image.alt = photo.file;
+  frame.append(image);
+  frame.addEventListener("click", event => {
+    if (!editing || !active()) return;
+    const rect = image.getBoundingClientRect();
+    active().observations[index] = [(event.clientX - rect.left) / rect.width,
+                                    (event.clientY - rect.top) / rect.height];
+    refresh();
+  });
+  card.append(title, frame);
+  photoGrid.append(card);
+  return frame;
+});
+
+function refresh() {
+  const current = active();
+  pointList.replaceChildren();
+  for (const point of points.filter(point => point.keep)) {
+    const button = document.createElement("button");
+    button.textContent = point.id + " · " + point.observations.filter(Boolean).length + "/" + cards.length;
+    button.title = hasMeasurements(point) ? "实测坐标已填写" : "待填写实测 X、Y";
+    button.setAttribute("aria-pressed", point.id === selected);
+    button.addEventListener("click", () => { selected = point.id; refresh(); });
+    pointList.append(button);
+  }
+  cards.forEach((frame, index) => {
+    frame.querySelectorAll(".pin").forEach(marker => marker.remove());
+    for (const point of points.filter(point => point.keep)) {
+      const xy = point.observations[index];
+      if (!xy) continue;
+      const marker = document.createElement("span");
+      marker.className = "pin" + (point.id === selected ? " selected" : "");
+      marker.textContent = point.id;
+      marker.style.left = (xy[0] * 100) + "%";
+      marker.style.top = (xy[1] * 100) + "%";
+      frame.append(marker);
+    }
+  });
+  xInput.value = current?.xy[0] ?? "";
+  yInput.value = current?.xy[1] ?? "";
+  xInput.disabled = yInput.disabled = !current;
+  add.disabled = !editing;
+  remove.disabled = !editing || !current;
+  updateStatus();
+}
+
+function updateStatus() {
+  const kept = points.filter(point => point.keep);
+  const marked = kept.filter(hasPhotos).length;
+  const calibrated = kept.filter(ready).length;
+  approve.disabled = calibrated < 4;
+  const progress = "照片标点 " + marked + "/" + kept.length + " · 实测坐标 " + calibrated + "/" + kept.length;
+  status.textContent = calibrated < 4
+    ? progress + " · 至少给 4 个已标点填写 X 和 Y"
+    : progress + " · 审核将提交 " + calibrated + " 个资料齐全的点";
+}
+
+[xInput, yInput].forEach((input, index) => input.addEventListener("input", () => {
+  active().xy[index] = input.value;
+  updateStatus();
+}));
+document.querySelector("#edit").addEventListener("click", () => {
+  editing = true;
+  document.body.classList.add("editing");
+  refresh();
+});
+add.addEventListener("click", () => {
+  selected = nextId++;
+  points.push({id: selected, observations: cards.map(() => null), xy: ["", ""], keep: true});
+  refresh();
+});
+remove.addEventListener("click", () => {
+  active().keep = false;
+  selected = points.find(point => point.keep)?.id;
+  refresh();
+});
+function downloadJson(name, value) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.querySelector("#draft").addEventListener("click", () => {
+  downloadJson("point_draft.json", {schema: 1, photos: photoNames, points});
+});
+document.querySelector("#restore").addEventListener("click", () => draftFile.click());
+draftFile.addEventListener("change", async () => {
+  try {
+    const draft = JSON.parse(await draftFile.files[0].text());
+    const pair = (value, test) => Array.isArray(value) && value.length === 2 && value.every(test);
+    const observation = value => value === null ||
+      pair(value, v => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1);
+    if (draft.schema !== 1 || JSON.stringify(draft.photos) !== JSON.stringify(photoNames) ||
+        !Array.isArray(draft.points) || draft.points.some(point =>
+          !Number.isSafeInteger(point.id) || point.id < 1 || typeof point.keep !== "boolean" ||
+          !pair(point.xy, value => typeof value === "string") ||
+          !Array.isArray(point.observations) || point.observations.length !== cards.length ||
+          !point.observations.every(observation)) ||
+        new Set(draft.points.map(point => point.id)).size !== draft.points.length) {
+      throw new Error("请导入这组照片的标点草稿。");
+    }
+    points.splice(0, points.length, ...draft.points);
+    nextId = Math.max(0, ...points.map(point => point.id)) + 1;
+    selected = points.find(point => point.keep)?.id;
+    refresh();
+  } catch (error) {
+    status.textContent = "草稿读取失败 · " + error.message;
+  } finally {
+    draftFile.value = "";
+  }
+});
+approve.addEventListener("click", async () => {
+  const accepted = points.filter(ready);
+  const positions = accepted.map(point => point.xy.map(value => Number(value) / 100));
+  const views = Object.fromEntries(data.photos.map((photo, index) =>
+    [photo.file, accepted.map(point => point.observations[index])]));
+  if (new Set(positions.map(pair => pair.join(","))).size !== positions.length ||
+      Object.values(views).some(view => new Set(view.map(pair => pair.join(","))).size !== view.length)) {
+    status.textContent = "不同编号需要标在不同位置。";
+    return;
+  }
+  const result = {
+    schema: 1, status: "approved", positions_m: positions, views,
+    point_ids: accepted.map(point => point.id)
+  };
+  if (live) {
+    approve.disabled = true;
+    status.textContent = "正在计算相机位置…";
+    try {
+      const response = await fetch(location.pathname, {method: "POST", body: JSON.stringify(result)});
+      if (!response.ok) {
+        const details = await response.json();
+        throw new Error(details.error);
+      }
+      editing = false;
+      document.body.classList.remove("editing");
+      document.querySelectorAll("button,input").forEach(control => { control.disabled = true; });
+      status.textContent = "审核通过。已保存标点和相机对齐结果。";
+    } catch (error) {
+      approve.disabled = false;
+      status.textContent = "相机对齐未通过 · " + error.message;
+    }
+    return;
+  }
+  downloadJson("approved_points.json", result);
+  status.textContent = "已通过并导出。将标点文件放在 views.json 旁边以继续相机对齐。";
+});
+refresh();
+</script>
+

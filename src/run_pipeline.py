@@ -17,6 +17,7 @@ import argparse
 import copy
 import json
 import math
+import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -411,6 +412,7 @@ def run_colab_assets_pipeline(
       - `table_mask.png` (optional tabletop mask from SAM2)
       - `masks/<id>.png`
       - `raw_meshes/<id>.glb` (or `.obj` from TripoSR / TRELLIS / Hunyuan3D / ShapeR)
+      - optional `multiview` manifest entries with table corners and auxiliary masks
     """
     manifest = json.loads((colab_scene_dir / "stage_manifest.json").read_text(encoding="utf-8"))
     scene_id = manifest["scene_id"]
@@ -429,6 +431,46 @@ def run_colab_assets_pipeline(
         target=cam_d.get("target", [0.0, 0.0, 0.02]),
     )
     table = TableGeometry(**manifest.get("table", {}))
+    registered_views = []
+    tracks = {}
+    multiview_report = None
+    if "multiview" in manifest:
+        from .multiview import fit_mesh_pose, refine_mesh_dimensions, register_views
+
+        registered_views, tracks = register_views(colab_scene_dir, manifest, table)
+        reference = registered_views[0].camera
+        render_width = camera.width
+        camera = CameraModel(
+            width=render_width,
+            height=round(render_width * reference.height / reference.width),
+            fov_y_deg=reference.fov_y_deg,
+            eye=reference.eye,
+            target=reference.target,
+            up=reference.up,
+        )
+        multiview_report = {
+            "views": [
+                {"index": index + 1, "eye_m": view.camera.eye,
+                 "fov_y_deg": round(view.camera.fov_y_deg, 3),
+                 "corner_rmse_px": round(view.reprojection_error_px, 3)}
+                for index, view in enumerate(registered_views)
+            ],
+            "objects": {},
+        }
+
+    support = manifest.get("support_surface")
+    if registered_views and (colab_scene_dir / "support_mask.png").is_file():
+        from .support_surface import project_support_outline
+        with Image.open(colab_scene_dir / "support_mask.png") as image:
+            mask_image = image.convert("L").resize(
+                (registered_views[0].camera.width, registered_views[0].camera.height),
+                Image.Resampling.NEAREST,
+            )
+            table.outline_xy_m = project_support_outline(
+                np.asarray(mask_image) > 127, registered_views[0].camera,
+            )
+        table.shape = "polygon"
+        table.pedestal_style = "none"
 
     depth_path = colab_scene_dir / "depth.npy"
     table_mask_path = colab_scene_dir / "table_mask.png"
@@ -436,7 +478,17 @@ def run_colab_assets_pipeline(
     T_wc = None
     plane_rmse_mm = 0.0
 
-    if depth_m is not None:
+    if registered_views:
+        # The labeled tabletop corners set the common frame, including for single-view fallbacks.
+        T_wc = registered_views[0].camera.camera_to_world_matrix()
+    elif support and support.get("use_estimated_plane") and "world_from_camera" in support:
+        T_wc = np.asarray(support["world_from_camera"], dtype=float)
+        camera.eye = T_wc[:3, 3].tolist()
+        distance = max(float(np.linalg.norm(T_wc[:3, 3])), 0.1)
+        camera.target = (T_wc[:3, 3] + distance * T_wc[:3, 2]).tolist()
+        camera.up = (-T_wc[:3, 1]).tolist()
+        plane_rmse_mm = support["plane_rmse_mm"]
+    elif depth_m is not None:
         t_mask = None
         if table_mask_path.exists():
             t_mask = (np.asarray(Image.open(table_mask_path).convert("L"), dtype=np.float32) / 255.0)
@@ -463,6 +515,7 @@ def run_colab_assets_pipeline(
         raw_mesh = load_mesh(mesh_file)
         # Preserve neural mesh aspect ratio, UVs & embedded textures while scaling to lifted metric extent
         canon = raw_mesh.canonicalize()
+        raw_vertices = canon.vertices.copy()
         raw_ext = np.maximum(canon.extents, 1e-4)
         scale_u = float(np.median(est_ext / raw_ext))
         scale_u = max(0.03, min(scale_u, 2.5))
@@ -484,6 +537,34 @@ def run_colab_assets_pipeline(
             dro_coarse_curves[item.get("name", oid)] = (res.coarse_yaws_deg, res.coarse_losses)
             dro_fine_histories[item.get("name", oid)] = res.fine_loss_history
 
+        yaw = float(res.best_yaw_deg)
+        if multiview_report is not None:
+            # DRO's canonical camera looks from -Y. Convert its angle to this scene's table frame.
+            direction = np.asarray(camera.eye) - pos
+            yaw = (yaw + math.degrees(math.atan2(direction[0], -direction[1]))) % 360
+            track = tracks.get(oid, [])
+            fitted = fit_mesh_pose(raw_vertices, registered_views, track, table, scale_u, yaw)
+            used = fitted[3] if fitted is not None else []
+            shape_scales = None
+            if fitted is not None:
+                pos, scale_u, yaw, _ = fitted
+                shape_scales = refine_mesh_dimensions(
+                    raw_vertices, registered_views, [(i, obs) for i, obs in track if i in used],
+                    pos, scale_u, yaw,
+                )
+                if shape_scales is None:
+                    canon = raw_mesh.canonicalize().canonicalize(
+                        target_extents=(raw_ext * scale_u).tolist()
+                    )
+                else:
+                    canon = raw_mesh.canonicalize().transformed(np.diag([*shape_scales, 1.0]))
+            multiview_report["objects"][oid] = {
+                "matched_views": [index + 1 for index, _ in track],
+                "fitted_views": [index + 1 for index in used],
+                "shape_scale_xyz": shape_scales.round(5).tolist() if shape_scales is not None else None,
+            }
+        canonical_meshes[oid] = canon
+
         objects.append(
             ObjectInstance(
                 instance_id=oid,
@@ -492,7 +573,7 @@ def run_colab_assets_pipeline(
                 mesh_path=f"assets/{oid}.glb",
                 pose=ObjectPose(
                     position_m=[float(pos[0]), float(pos[1]), float(table.surface_z)],
-                    yaw_deg=float(res.best_yaw_deg),
+                    yaw_deg=yaw,
                     scale_xyz=[1.0, 1.0, 1.0],
                 ),
                 canonical_extents_m=[float(x) for x in canon.extents],
@@ -502,7 +583,7 @@ def run_colab_assets_pipeline(
                 optimization_stats={
                     "initial_iou": round(res.initial_iou, 4),
                     "final_iou": round(res.final_iou, 4),
-                    "optimized_yaw_deg": round(res.best_yaw_deg, 2),
+                    "optimized_yaw_deg": round(yaw, 2),
                 },
             )
         )
@@ -524,6 +605,48 @@ def run_colab_assets_pipeline(
             "plane_fit_rmse_mm": round(plane_rmse_mm, 3),
         },
     )
+    init_layout.metadata["mesh_backend"] = manifest.get("mesh_backend", "unspecified")
+    if support is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        init_layout.metadata["support_surface"] = support
+        save_metrics_json(support, out_dir / "support_surface.json")
+        for name in ("support_mask.png", "stage1_2_overview.png"):
+            source = colab_scene_dir / name
+            if source.is_file():
+                shutil.copy2(source, out_dir / name)
+    if multiview_report is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with Image.open(src_img_path) as reference_photo:
+            reference_photo.convert("RGB").save(out_dir / "reference_photo.png")
+        init_layout.pipeline_mode = "colab_multiview"
+        init_layout.metadata["display_title"] = f"{scene_id} (Multiview Layout)"
+        init_layout.metadata["plane_fit_rmse_mm"] = None
+        init_layout.metadata["multiview"] = multiview_report
+    if registered_views:
+        from .grounded_pose import fit_grounded_pose
+
+        for obj in init_layout.objects:
+            if not any(word in obj.category.casefold() for word in ("cap", "hat")):
+                continue
+            cameras, masks = [], []
+            for index, spec in enumerate(manifest["multiview"]):
+                detections = manifest["objects"] if index == 0 else spec["objects"]
+                matches = [item for item in detections if item.get("category") == obj.category]
+                if len(matches) != 1:
+                    continue
+                with Image.open(colab_scene_dir / matches[0]["mask_file"]) as image:
+                    masks.append(np.asarray(image.convert("L")) > 127)
+                cameras.append(registered_views[index].camera)
+            if len(cameras) >= 2:
+                grounded_mesh, position, contact_report = fit_grounded_pose(
+                    canonical_meshes[obj.instance_id], cameras, masks, table,
+                    obj.pose.position_m, obj.pose.yaw_deg, broad_contact=True,
+                )
+                canonical_meshes[obj.instance_id] = grounded_mesh
+                obj.pose.position_m = position.tolist()
+                obj.pose.yaw_deg = obj.pose.pitch_deg = obj.pose.roll_deg = 0.0
+                obj.canonical_extents_m = grounded_mesh.extents.tolist()
+                obj.optimization_stats["grounded_multiview"] = contact_report
     solved_layout, solve_report = solve_collision_free_layout(init_layout)
     exported = assemble_and_export_scene(solved_layout, canonical_meshes, out_dir)
     phys = validate_scene_physics(solved_layout, sim_dir=exported["sim_dir"], prefer_pybullet=True)
@@ -545,13 +668,19 @@ def run_colab_assets_pipeline(
 
     metrics = {
         "scene_id": scene_id,
-        "pipeline_mode": "colab_neural",
-        "plane_fit_rmse_mm": round(plane_rmse_mm, 3),
+        "pipeline_mode": init_layout.pipeline_mode,
+        "plane_fit_rmse_mm": None if multiview_report is not None else round(plane_rmse_mm, 3),
         "collisions_before": solve_report.collisions_before,
         "collisions_after": solve_report.collisions_after,
         "stability_rate": round(phys.stability_rate, 4),
         "physics_backend": phys.backend,
     }
+    if multiview_report is not None:
+        metrics["registered_views"] = len(registered_views)
+        metrics["multiview_objects"] = sum(
+            bool(report["fitted_views"]) for report in multiview_report["objects"].values()
+        )
+        save_metrics_json(multiview_report, out_dir / "multiview_report.json")
     save_metrics_json(metrics, out_dir / "scene_metrics.json")
     return metrics
 

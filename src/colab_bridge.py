@@ -63,6 +63,10 @@ def refresh_viewer_manifest(lab_root: Path) -> Path:
         top_img = scene_dir / "render_top_view.png"
         gif_img = scene_dir / "turntable.gif"
         phys_file = scene_dir / "physics_report.json"
+        bundled_photo = scene_dir / "reference_photo.png"
+        source_image = data.get("source_image", "")
+        if data.get("pipeline_mode") == "colab_multiview" and bundled_photo.is_file():
+            source_image = bundled_photo.relative_to(lab_root).as_posix()
 
         phys_summary = {}
         if phys_file.exists():
@@ -74,7 +78,7 @@ def refresh_viewer_manifest(lab_root: Path) -> Path:
                 "scene_id": data.get("scene_id", scene_dir.name),
                 "label": data.get("metadata", {}).get("display_title", scene_dir.name),
                 "pipeline_mode": data.get("pipeline_mode", "full"),
-                "source_image": data.get("source_image", ""),
+                "source_image": source_image,
                 "glb_url": f"/{rel_glb}",
                 "layout_url": f"/{rel_layout}",
                 "comparison_url": f"/{comp_img.relative_to(lab_root).as_posix()}" if comp_img.exists() else "",
