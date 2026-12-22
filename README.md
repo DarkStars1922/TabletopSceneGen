@@ -2,7 +2,9 @@
 
 计算机图形学课程大作业（主题：桌面场景生成）代码仓库。项目面向「从真实桌面照片生成可用于物理仿真的实例级 3D 场景」任务，参考 [D-Robotics-AI-Lab/TabletopGen](https://github.com/D-Robotics-AI-Lab/TabletopGen) 与 [facebookresearch/ShapeR](https://github.com/facebookresearch/ShapeR) 的方法框架，实现了一套基于开源预训练模型与几何布局优化的重建与仿真流水线。
 
-[在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [模型和方法架构](https://darkstars1922.github.io/TabletopSceneGen/#architecture) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
+[观看 60 秒短片《一张桌面，两套网格》](https://darkstars1922.github.io/TabletopSceneGen/?film=1) · [在线探索四组重建场景](https://darkstars1922.github.io/TabletopSceneGen/) · [模型和方法架构](https://darkstars1922.github.io/TabletopSceneGen/#architecture) · [查看红苹果的位姿与支撑物](https://darkstars1922.github.io/TabletopSceneGen/?scene=2&explore=1&object=03_red_apple) · [下载场景与仿真包](https://darkstars1922.github.io/TabletopSceneGen/#showcase)
+
+短片用办公桌的 9 件模型演示旋转搜索代理：三角面总数从 112,664 降到 17,985，导出的带材质网格不变。[查看减面复算、轮廓对照与音频署名](site/media/README.md)。
 
 技术详解　[PT 1 视觉感知与空间定位](https://darkstars1922.github.io/TabletopSceneGen/?part=1#architecture) · [PT 2 三维生成与朝向对齐](https://darkstars1922.github.io/TabletopSceneGen/?part=2&scene=2#architecture) · [PT 3 物理布局与实验验证](https://darkstars1922.github.io/TabletopSceneGen/?part=3#architecture)
 

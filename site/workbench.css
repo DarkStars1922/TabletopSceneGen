@@ -17,12 +17,56 @@
 .lede { text-align: center; }
 h1 { font-size: clamp(40px,3.65vw,61px); font-weight: 690; letter-spacing: -.028em; line-height: 1.3; }
 em { font-style: normal; color: #82e9c7; }
-.lede p { margin: 12px auto 0; line-height: 1.75; color: #b6bfbe; font-size: clamp(15px,1.1vw,17px); }
+.intro-line, .intro-links, .intro-links a { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.intro-line { margin-top: 10px; flex-wrap: wrap; row-gap: 10px; }
+.lede p { line-height: 1.75; color: #b6bfbe; font-size: clamp(15px,1.1vw,17px); }
 .lede p span { display: inline-block; }
-.lede a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-left: 12px; color: #a2ddcb; font-weight: 520; }
-.lede a:hover { color: white; }
-.lede a .icon { width: 15px; height: 15px; transition: transform .25s; }
-.lede a:hover .icon { transform: translateY(3px); }
+.intro-links a { gap: 6px; font-size: 14px; min-height: 36px; color: #a2ddcb; font-weight: 550; }
+.intro-links a:hover { color: white; }
+.intro-links .icon { width: 15px; height: 15px; transition: transform .25s; }
+.intro-links a[href="#method"]:hover .icon { transform: translateY(3px); }
+#watch-film { gap: 8px; padding: 0 13px; color: var(--deep); background: #74e7c110; border: 1px solid #74e7c152; border-radius: 99px; }
+#watch-film .icon { fill: currentColor; width: 14px; height: 14px; }
+#watch-film small { font: 13px var(--mono); opacity: .85; }
+#watch-film:hover { color: #0b2721; background: var(--accent); }
+
+#film { width: min(96vw, (100dvh - 90px) * 16 / 9, 1920px); border-radius: 14px; overflow: hidden; container-type: inline-size; }
+#film::backdrop { background: #06090af2; }
+#film .lab-head > span { color: var(--muted); font: 14px var(--mono); }
+#film-notes { margin-left: auto; min-width: 34px; margin-right: 10px; }
+#film .text-link { color: var(--deep); }
+#film .text-link:hover { color: white; }
+.film-screen { position: relative; }
+#film video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: black; }
+#film video:focus-visible { outline-offset: -3px; }
+#play-film { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; }
+#play-film .icon {
+  --size: clamp(52px, 7vw, 78px);
+  width: var(--size); height: var(--size); padding: calc(var(--size) * .22);
+  color: #fff8e7; fill: currentColor; background: #201d18; border: 2px solid; border-radius: 50%;
+  box-shadow: 0 4px 24px #211c1555; transition: transform .2s, background-color .2s;
+}
+#play-film:focus-visible { outline: none; }
+#play-film:focus-visible .icon { outline: 2px solid #201d18; }
+#play-film:hover .icon { background: #d83714; transform: scale(1.08); }
+#film-error { position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%); padding: 4px 12px; font-size: 14px; white-space: nowrap; background: #0d1012; color: white; }
+@container (max-width: 490px) { #film .lab-head > span { display: none; } }
+@container (max-width: 430px) { #film .text-link .icon { display: none; } }
+@container (max-width: 378px) {
+  #film-notes span span { display: none; }
+  #film-notes { margin-right: 4px; }
+  #film .square { width: 34px; }
+}
+@media (max-width: 880px), (max-height: 600px) {
+  /* Keep the native transport clear of the formula, measurements and final QR. */
+  #film { --transport: 46px; width: min(100vw, (100dvh - 54px - var(--transport)) * 16 / 9); border-radius: 0; }
+  #film video[controls]:not(:fullscreen) { height: calc(56.25cqw + var(--transport)); object-position: center top; }
+  #film .lab-head { font-size: 14px; padding: 6px 9px 6px 14px; gap: 4px; }
+  #watch-film { min-height: 40px; }
+}
+@container (max-width: 336px) {
+  #film .lab-head { padding-inline: 8px 4px; }
+}
 .workbench {
   position: relative;
   margin-top: 16px;
@@ -266,9 +310,9 @@ canvas:active { cursor: grabbing; }
 @media (max-width: 760px) {
   .intro { width: 91%; padding: 26px 0 14px; }
   h1 { font-size: clamp(23px,7.16vw,39px); }
-  .lede p { margin-top: 9px; font-size: 14px; line-height: 1.7; }
+  .lede p { font-size: 14px; line-height: 1.7; }
   .lede p span { display: block; }
-  .lede a { display: none; }
+  .intro-line { flex-direction: column; margin-top: 9px; }
   .hero { --dock: 94px; }
   .workbench { margin-top: 6px; gap: 14px; }
   #stage-home { margin-inline: -4vw; height: min(114vw,514px); }

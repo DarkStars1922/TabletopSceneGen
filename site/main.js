@@ -4,6 +4,7 @@ import { createSlideshow } from './slideshow.js';
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const lab = $('#lab');
+const film = $('#film');
 const stage = $('#stage');
 const photo = id => 'data/raw_images/real_world/real_image_' + id + '.png';
 const base = id => 'outputs/colab_vlm_refined/real_image_' + id + '/';
@@ -110,11 +111,13 @@ for (const btn of stepButtons) {
 
 function updateMotion() {
   clearInterval(timer);
-  const blocked = document.hidden || lab.open || $('#lightbox').open;
+  const covered = document.hidden || film.open || $('#lightbox').open;
+  const blocked = covered || lab.open;
   slideshow.block(blocked);
   const active = inView && !blocked;
   hero.classList.toggle('sleeping', !active);
-  studio?.motion(moving && (active || lab.open) && !$('#lightbox').open && stage.dataset.state === 'ready');
+  if (pressed(action('spin'))) studio?.spin(!covered);
+  studio?.motion(moving && (active || lab.open) && !covered && stage.dataset.state === 'ready');
   if (!moving || !active) return;
   timer = setInterval(() => {
     if (!layout || $('.source').matches(':hover, :focus-within') || $('#pins').matches(':hover, :focus-within')) return;
@@ -379,12 +382,18 @@ function selectObject(id) {
   const url = new URL(location.href);
   if (current !== 4 || lab.open || url.searchParams.has('scene')) url.searchParams.set('scene', current);
   if (lab.open) url.searchParams.set('explore', '1');
-  else url.searchParams.delete('explore');
+  else {
+    url.searchParams.delete('explore');
+    url.searchParams.delete('wire');
+  }
   if (id) url.searchParams.set('object', id);
   else url.searchParams.delete('object');
+  if (lab.open && pressed(action('wire'))) url.searchParams.set('wire', '1');
   if (url.href !== location.href) history.replaceState(null, '', url);
   $('#region').hidden = true;
   studio?.highlight(id);
+  $('#view option[value=detail]').disabled = !id;
+  if ($('#view').value === 'detail' && stage.dataset.state === 'ready') resetView(id ? 'detail' : 'hero');
   all('#objects button').forEach(b => press(b, b.dataset.id === id));
   const info = $('#properties');
   info.replaceChildren();
@@ -453,7 +462,7 @@ async function loadScene(id) {
   $('#object-count').textContent = '';
   all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = true);
   const data = sceneData(id);
-  const assets = Promise.all([import('./studio.js'), request(base(id) + 'scene_assembled.glb', signal).then(r => r.arrayBuffer())]);
+  const assets = Promise.all([import('./studio.js?v=2'), request(base(id) + 'scene_assembled.glb', signal).then(r => r.arrayBuffer())]);
   // Keep the audit and downloads usable even when WebGL or the binary fails.
   const inspector = data.then(([json, physics]) => {
     if (signal.aborted) return;
@@ -481,6 +490,10 @@ async function loadScene(id) {
     await studio.load(layout, buffer, signal);
     if (signal.aborted) return;
     if (selection) studio.highlight(selection);
+    if (lab.open && new URL(location.href).searchParams.get('wire') === '1') {
+      displayMode('wire');
+      if (selection) resetView('detail');
+    }
     stage.dataset.state = 'ready';
     updateMotion();
     all('[data-action], [data-mode], .lab-tools select').forEach(b => b.disabled = false);
@@ -522,6 +535,12 @@ function displayMode(mode) {
   syncButtons('mode', mode);
   for (const name of ['wire', 'points']) press(action(name), mode === name);
   studio.setMode(mode);
+  if (lab.open) {
+    const url = new URL(location.href);
+    if (mode === 'wire') url.searchParams.set('wire', '1');
+    else url.searchParams.delete('wire');
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
 }
 function toggleTool(name) {
   const enabled = !pressed(action(name));
@@ -583,7 +602,7 @@ all('[data-mode]').forEach(btn => btn.onclick = () => displayMode(btn.dataset.mo
 for (const name of ['wire','points','bounds','grid']) action(name).onclick = () => toggleTool(name);
 const defaultScene = params.get('part') === '1' ? 1 : 4;
 goToScene(/^[1-4]$/.test(params.get('scene')) ? Number(params.get('scene')) : defaultScene);
-if (params.get('explore') === '1' || initialObject) explore(null);
+if (params.get('explore') === '1' || initialObject) explore(initialObject);
 
 // Preserve the relative OBJ references used by both URDF and MJCF.
 $('#pack').onclick = async () => {
@@ -723,6 +742,59 @@ all('[data-sample]').forEach(button => button.onclick = () => {
 });
 
 // Use native dialogs for keyboard focus containment, Escape and focus return.
+const watch = $('#watch-film');
+const video = $('#film video');
+const playFilm = $('#play-film');
+const filmError = $('#film-error');
+function syncFilm() {
+  const url = new URL(location.href);
+  if (film.open) url.searchParams.set('film', '1');
+  else url.searchParams.delete('film');
+  if (url.href !== location.href) history.replaceState(null, '', url);
+  updateMotion();
+}
+function cueFilm() {
+  video.controls = false;
+  playFilm.hidden = false;
+  playFilm.focus();
+}
+function startFilm() {
+  filmError.hidden = playFilm.hidden = true;
+  video.controls = true;
+  video.src = watch.href;
+  video.focus();
+  video.play().catch(error => {
+    if (film.open && error.name === 'NotAllowedError') cueFilm();
+  });
+}
+playFilm.onclick = startFilm;
+video.onerror = () => {
+  if (!film.open) return;
+  filmError.hidden = false;
+  cueFilm();
+};
+function openFilm(autoplay) {
+  video.poster = video.dataset.poster;
+  film.showModal();
+  syncFilm();
+  if (autoplay) startFilm();
+  else cueFilm();
+}
+watch.onclick = event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openFilm(true);
+};
+film.onclick = e => { if (e.target === film) film.close(); };
+film.onclose = () => {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  playFilm.hidden = filmError.hidden = true;
+  syncFilm();
+};
+if (params.get('film') === '1' && !lab.open) openFilm(false);
+
 const box = $('#lightbox');
 let slides, index;
 function displayImage(i) {

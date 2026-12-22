@@ -161,7 +161,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   // lines with the view-space normals to retain surface relief at small sizes.
   const lines = new T.ShaderMaterial({
     wireframe: true,
-    uniforms: {tint: {value: new T.Color()}},
+    uniforms: {tint: {value: new T.Color()}, gain: {value: 1}},
     vertexShader: `
       varying vec3 direction;
       void main() {
@@ -171,14 +171,45 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     fragmentShader: `
       varying vec3 direction;
       uniform vec3 tint;
+      uniform float gain;
       void main() {
         vec3 n = normalize(direction);
         float diffuse = .5 + .5 * dot(n, vec3(-.46,.82,.34));
         float edge = pow(1. - abs(n.z), 2.);
-        gl_FragColor = vec4(tint * (.18 + diffuse * .78) + edge * vec3(.24,.15,.28), 1.);
+        gl_FragColor = vec4(gain * (tint * (.18 + diffuse * .78) + edge * vec3(.24,.15,.28)), 1.);
         #include <colorspace_fragment>
       }`
   });
+  // In close-up, seeing both sides of the mesh at once obscures the topology.
+  // Fill each visible triangle, then trace its edges in screen pixels.
+  const detailLines = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    uniforms: {pixelRatio: {value: 1}},
+    vertexShader: `
+      varying vec3 bary, direction;
+      void main() {
+        bary = vec3(0.);
+        bary[gl_VertexID % 3] = 1.;
+        direction = normalMatrix * normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec3 bary, direction;
+      uniform float pixelRatio;
+      void main() {
+        vec3 dx = dFdx(bary), dy = dFdy(bary);
+        vec3 rate = max(vec3(.00001), sqrt(dx * dx + dy * dy)) * pixelRatio;
+        vec3 d = bary / rate;
+        float edge = 1. - smoothstep(.02, 1.02, min(d.x, min(d.y, d.z)));
+        float dense = clamp(max(rate.x, max(rate.y, rate.z)), 0., 1.);
+        vec3 n = normalize(direction);
+        float key = .5 + .5 * dot(n, vec3(-.46,.82,.34));
+        vec3 fill = mix(vec3(.10,.075,.06), vec3(.43,.16,.085), key * key);
+        vec3 ink = mix(vec3(.94,.33,.13), vec3(1.,.87,.59), key);
+        gl_FragColor = vec4(mix(fill, ink, edge * (1. - .61 * dense)), 1.);
+      }`
+  });
+  const indexed = new Map();
   let model, shadow, layout, selected, points, down;
   let frame = 0, visible = true, lastTime = 0, view = 'hero';
   let mode = 'surface', bounds = false, cloud;
@@ -285,6 +316,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     const {camera: cam, table} = layout;
     const top = mode === 'top';
     const desk = layout.scene_id === 'real_image_4';
+    const detail = mode === 'detail' && model.getObjectByName(selected);
     camera.fov = mode === 'photo' ? cam.fov_y_deg : 27;
     const target = controls.target;
     if (mode === 'photo') {
@@ -296,8 +328,16 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     } else {
       const direction = top ? new T.Vector3(0, 1, .0001) :
         new T.Vector3(desk ? -.60 : .54, desk ? .64 : .89, 1);
+      if (detail) {
+        // Look inward from the near edge of the tabletop. On a phone a
+        // whole-scene view reduces the apple from the film to a few pixels.
+        target.copy(points.get(selected));
+        if (Math.hypot(target.x, target.z) > .01) {
+          direction.set(target.x, 0, target.z).normalize();
+          direction.y = .56;
+        }
+      } else target.set(0, top ? 0 : -.22, 0);
       direction.normalize();
-      target.set(0, top ? 0 : -.22, 0);
       camera.position.copy(target).add(direction);
       camera.lookAt(target);
       camera.updateMatrixWorld();
@@ -307,7 +347,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
       // Find the four limiting planes in camera space, then center between them.
       let l = -Infinity, r = -Infinity, b = -Infinity, t = -Infinity;
       const p = new T.Vector3();
-      model.traverse(node => {
+      (detail || model).traverse(node => {
         if (!node.isMesh) return;
         const pos = node.geometry.attributes.position;
         for (let i = 0; i < pos.count; i += 3) {
@@ -332,7 +372,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
       const distance = Math.max((l + r) / 2, (t + b) / 2);
       target.addScaledVector(up, (t - b) * f / 2);
       target.addScaledVector(right, (r - l) * f * camera.aspect / 2);
-      camera.position.copy(target).addScaledVector(direction, distance * (desk ? 1.14 : 1.18));
+      camera.position.copy(target).addScaledVector(direction, Math.max(.15, distance * (detail ? 1.93 : desk ? 1.14 : 1.18)));
       controls.maxDistance = Math.max(distance * 2, table.width_m * 5);
     }
     // Zoom is relative to the fitted preset for this scene and viewport.
@@ -348,6 +388,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.sqrt(3400000 / (w*h))));
+    detailLines.uniforms.pixelRatio.value = renderer.getPixelRatio();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -357,10 +398,31 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
+  function paintMeshes(wire) {
+    lines.uniforms.gain.value = wire && selected ? .065 : 1;
+    for (const object of model.children) {
+      const focused = wire && object.name === selected;
+      object.traverse(node => {
+        if (!node.isMesh) return;
+        // gl_VertexID labels triangle corners only on a non-indexed draw.
+        // Keep a temporary copy for the selected object, not the whole desk.
+        if (focused && node.geometry.index) {
+          indexed.set(node, node.geometry);
+          node.geometry = node.geometry.toNonIndexed();
+        } else if (!focused && indexed.has(node)) {
+          node.geometry.dispose();
+          node.geometry = indexed.get(node);
+          indexed.delete(node);
+        }
+        node.material = focused ? detailLines : wire ? lines : surfaces.get(node);
+      });
+    }
+  }
   function highlight(id) {
     selected = id;
     dispose(boxes);
     if (!model) return;
+    if (mode === 'wire') paintMeshes(true);
     for (const node of model.children) {
       if (node.name !== 'table' && (bounds || selected === node.name)) {
         const box = new T.Box3().setFromObject(node).expandByScalar(.002);
@@ -379,9 +441,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     }
     if (cloud) cloud.visible = mode === 'points';
     model.visible = mode !== 'points';
-    model.traverse(node => {
-      if (node.isMesh) node.material = mode === 'wire' ? lines : surfaces.get(node);
-    });
+    paintMeshes(mode === 'wire');
     shadow.visible = mode === 'surface';
     invalidate();
   }
@@ -400,7 +460,7 @@ export function createStudio(canvas, {onPick, onMove, onDraw, onLost}) {
     const gltf = await loader.parseAsync(buffer, '');
     if (signal.aborted) return dispose(gltf.scene);
     if (model) {
-      model.traverse(node => { if (node.isMesh) node.material = surfaces.get(node); });
+      paintMeshes(false);
       if (cloud) {
         scene.remove(cloud);
         dispose(cloud);

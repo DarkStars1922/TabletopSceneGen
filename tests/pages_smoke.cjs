@@ -4,6 +4,57 @@ const fs = require('node:fs');
 const {chromium} = require('playwright-core');
 const {unzipSync} = require('fflate');
 
+async function checkFilm(page, url) {
+  const video = page.locator('#film video');
+  assert.equal(await video.getAttribute('src'), null);
+  assert.equal(await video.getAttribute('poster'), null);
+  await page.click('#watch-film');
+  assert(await page.isVisible('#film[open]'));
+  assert.equal(new URL(page.url()).searchParams.get('film'), '1');
+  assert.equal(await video.getAttribute('src'), await page.locator('#film [download]').evaluate(a => a.href));
+  if (await video.evaluate(v => v.canPlayType('video/mp4; codecs="avc1.64002A,mp4a.40.2"'))) {
+    await page.waitForFunction(() => document.querySelector('#film video').currentTime > .1);
+    assert.deepEqual(await video.evaluate(v => [v.videoWidth, v.videoHeight, Math.round(v.duration)]), [1920, 1080, 60]);
+    await video.evaluate(v => { v.pause(); v.currentTime = 59; });
+    await page.waitForFunction(() => {
+      const v = document.querySelector('#film video');
+      return !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - 59) < .05;
+    });
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has('film'));
+  assert(await video.evaluate(v => v.paused && !v.hasAttribute('src')));
+  assert(await page.isVisible('#watch-film:focus'));
+
+  await page.goto(new URL('?scene=3&film=1', url).href);
+  await page.waitForSelector('#film[open] #play-film');
+  assert(await video.evaluate(v => v.paused && !v.hasAttribute('src')));
+  const apple = '?scene=2&explore=1&object=03_red_apple&wire=1';
+  assert.equal(await page.getAttribute('#film-apple', 'href'), apple);
+  assert.equal(await page.getAttribute('#film-notes', 'href'), 'https://github.com/DarkStars1922/TabletopSceneGen/blob/main/site/media/README.md');
+  assert.match(fs.readFileSync('site/media/README.md', 'utf8'), /Cold Funk.*Kevin MacLeod.*creativecommons\.org\/licenses\/by\/4\.0/);
+  await page.click('#film [data-close]');
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has('film'));
+  assert.equal(new URL(page.url()).searchParams.get('scene'), '3');
+  await page.goto(new URL(apple, url).href);
+  await page.waitForSelector('#lab[open] #stage[data-state=ready]');
+  assert.equal(await page.getAttribute('[data-action=wire]', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('#objects [aria-pressed=true]', 'data-id'), '03_red_apple');
+  assert.equal(await page.inputValue('#view'), 'detail');
+  await page.click('[data-action=reset]');
+  assert.equal(await page.inputValue('#view'), 'hero');
+  await page.selectOption('#view', 'detail');
+  await page.click('#objects [data-id="03_red_apple"]');
+  assert.equal(await page.inputValue('#view'), 'hero');
+  assert(await page.isDisabled('#view option[value=detail]'));
+  await page.click('[data-action=wire]');
+  assert(!new URL(page.url()).searchParams.has('wire'));
+  await page.click('[data-action=wire]');
+  assert.equal(new URL(page.url()).searchParams.get('wire'), '1');
+  await page.click('#lab [data-close]');
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has('wire'));
+}
+
 async function checkHomeCamera(page) {
   const zoom = percent => page.waitForFunction(expected =>
     document.querySelector('#zoom-level').textContent === expected, percent + '%');
@@ -132,6 +183,8 @@ async function checkLecture(page, comparison) {
         assert.equal(await page.inputValue('#lesson-range'), '1');
         await page.locator('#lesson-range').fill('30');
         assert.equal(await page.textContent('.lesson-svg .answer'), '100.0%');
+        // Arrow keys adjust the focused slider. Return to the topic before testing chapter navigation.
+        await page.focus('#lesson [data-topic][aria-pressed=true]');
       }
       if (tag === '3.2') {
         await page.press('#lesson-range', 'End');
@@ -327,6 +380,7 @@ async function check(browser, url) {
   await page.unroute('**/scene_assembled.glb');
   await page.click('.stage-status button');
   await ready.waitFor();
+  await checkFilm(page, url);
 
   await page.goto(new URL('viewer/index.html', url).href);
   await page.waitForFunction(() => document.querySelector('#status-toast')?.textContent.startsWith('Loaded'));

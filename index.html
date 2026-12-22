@@ -12,11 +12,11 @@
   <link rel="preload" as="font" href="site/manrope.woff2" type="font/woff2" crossorigin>
   <meta name="theme-color" content="#101315">
   <link rel="stylesheet" href="site/style.css">
-  <link rel="stylesheet" href="site/workbench.css">
+  <link rel="stylesheet" href="site/workbench.css?v=2">
   <link rel="stylesheet" href="site/architecture.css">
   <link rel="stylesheet" href="site/lecture.css?v=2">
   <link rel="preload" as="image" href="site/preview/scene-4.webp">
-  <script type="module" src="site/main.js?v=2"></script>
+  <script type="module" src="site/main.js?v=3"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -45,7 +45,13 @@
         <div class="wrap intro">
           <div class="lede">
             <h1 id="headline">从一张照片重建<em>三维场景</em></h1>
-            <p>还原物体的形状、材质与位姿，<span>识别支撑关系，导出可仿真的场景。</span><a href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a></p>
+            <div class="intro-line">
+              <p>还原物体的形状、材质与位姿，<span>识别支撑关系，导出可仿真的场景。</span></p>
+              <div class="intro-links">
+                <a id="watch-film" href="site/media/tabletopscenegen.mp4" aria-haspopup="dialog" aria-controls="film"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#play"/></svg>观看短片 <small>01:00</small></a>
+                <a href="#method">查看生成流程 <svg class="icon" aria-hidden="true"><use href="site/icons.svg#down"/></svg></a>
+              </div>
+            </div>
           </div>
           <div class="workbench">
             <div class="library">
@@ -471,6 +477,20 @@
     <div class="links"><a class="text-link" href="https://github.com/D-Robotics-AI-Lab/TabletopGen" target="_blank" rel="noopener">TabletopGen <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/facebookresearch/ShapeR" target="_blank" rel="noopener">ShapeR <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a><a class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a></div>
   </div></footer>
 
+  <dialog id="film" aria-labelledby="film-title">
+    <div class="lab-head">
+      <b id="film-title">一张桌面，两套网格</b><span>01:00</span>
+      <a id="film-notes" class="text-link" href="https://github.com/DarkStars1922/TabletopSceneGen/blob/main/site/media/README.md" target="_blank" rel="noopener" title="减面数据、音乐和音效署名" aria-label="数据与署名（在新标签页打开）"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#notebook"/></svg><span><span>数据与</span>署名</span></a>
+      <a id="film-apple" class="text-link" href="?scene=2&amp;explore=1&amp;object=03_red_apple&amp;wire=1"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>苹果线框</a>
+      <a class="square" href="site/media/tabletopscenegen.mp4" download="TabletopSceneGen-1080p60.mp4" aria-label="下载短片 MP4" title="下载短片 MP4 · 1080p60"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg></a>
+      <button class="square" data-close autofocus aria-label="关闭短片"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#x"/></svg></button>
+    </div>
+    <div class="film-screen">
+      <video controls playsinline preload="none" width="1920" height="1080" data-poster="site/media/apple.webp" aria-labelledby="film-title" aria-description="从红苹果的表面进入整桌线框，放大水壶网格，观察体素内顶点合并。比较导出网格与旋转搜索代理的三角面数、轮廓交并比，最后用 MuJoCo 回放苹果落桌。中文图文，配乐及环境录音，无旁白。"></video>
+      <button id="play-film" hidden aria-label="播放短片，时长一分钟"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#play"/></svg></button>
+      <p id="film-error" role="alert" hidden>未能播放短片，请重试或下载 MP4。</p>
+    </div>
+  </dialog>
   <dialog id="lab" aria-label="探索 3D 场景">
     <div class="lab-head">
       <svg class="icon" aria-hidden="true"><use href="site/icons.svg#cube"/></svg>
@@ -486,7 +506,7 @@
     <div id="viewport"></div>
     <div class="lab-tools">
       <select id="view" aria-label="相机视角">
-        <option value="hero">透视视角</option><option value="photo">照片视角</option><option value="top">俯视布局</option><option value="free" disabled>自由视角</option>
+        <option value="hero">透视视角</option><option value="photo">照片视角</option><option value="top">俯视布局</option><option value="detail" disabled>物体特写</option><option value="free" disabled>自由视角</option>
       </select>
       <select id="lighting" aria-label="灯光环境">
         <option value="bright">明亮影棚</option><option value="warm">温暖日光</option><option value="soft">柔光展厅</option><option value="dark">暗色检查</option>
